@@ -1,0 +1,74 @@
+--- a/src/commands/new.ts
++++ b/src/commands/new.ts
+@@ -140,70 +140,4 @@
+   readonly interactive: boolean
+   readonly strict: boolean
+ }) =>
+-  Effect.gen(function*() {
+-    const { configFile, cwd, flags, home, interactive, slug, strict } = options
+-    if (!isValidSlug(slug)) {return yield* new InvalidSlug({ slug })}
+-    const git = yield* Git
+-    const loaded = yield* (yield* Config).load(configFile)
+-    const repoRoot = yield* mainCheckoutOf(git, trimSlash(yield* git.repoRoot(cwd)))
+-    const plan = resolveNew({ config: loaded, repoRoot, slug, home, flags })
+-    if (plan.identity._tag === "Unknown") {return yield* new UnknownIdentity({ name: plan.identity.name, file: configFile })}
+-    if (plan.branchError !== undefined) {return yield* rejectBranchName(slug, plan.branchError)}
+-
+-    const existing = yield* git.worktreeForBranch(plan.branch, repoRoot)
+-    if (Option.isSome(existing)) {
+-      return { _tag: "Exists", path: existing.value, branch: plan.branch } satisfies NewResult
+-    }
+-
+-    const selected = plan.identity._tag === "Resolved"
+-      ? {
+-        identity: plan.identity.identity,
+-        key: resolveIdentityKey({ config: loaded, repoRoot, home, flags })
+-      }
+-      : yield* chooseIdentity({
+-        repoRoot,
+-        configFile,
+-        home,
+-        interactive,
+-        names: Object.keys(loaded.identity),
+-        lookup: (name) => {
+-          const found = loaded.identity[name]
+-          return found === undefined ? undefined : { name: found.name, email: found.email }
+-        }
+-      })
+-
+-    yield* enforceRemoteIdentity({
+-      config: loaded,
+-      repoRoot,
+-      identityKey: selected.key,
+-      email: selected.identity.email,
+-      strict
+-    })
+-
+-    let base = plan.base
+-    if (yield* git.hasRemote("origin", repoRoot)) {
+-      yield* git.fetch("origin", plan.base, repoRoot).pipe(
+-        Effect.catch((error) => Console.error(`warning: could not fetch origin ${plan.base}, using local refs (${error.stderr.trim()})`))
+-      )
+-      if (yield* git.refExists(`refs/remotes/origin/${plan.base}`, repoRoot)) {base = `origin/${plan.base}`}
+-    }
+-    if (base === plan.base && !(yield* git.refExists(plan.base, repoRoot))) {
+-      return yield* new BranchNotFound({ branch: plan.base, repo: repoRoot })
+-    }
+-
+-    const branchRef = `refs/heads/${plan.branch}`
+-    const branchExisted = yield* git.refExists(branchRef, repoRoot)
+-    yield* git.addWorktree({ cwd: repoRoot, path: plan.worktreePath, branch: plan.branch, base }).pipe(
+-      Effect.tapError(() => branchExisted ? Effect.void : dropUnusedBranch({ git, repoRoot, branch: plan.branch, base }))
+-    )
+-    yield* applyWorktreeIdentity({ git, repoRoot, worktreePath: plan.worktreePath, identity: selected.identity })
+-    /** Exists returns above and stays a no-op. Only a worktree this call just created updates exclude. */
+-    yield* ensureScratchExcluded(repoRoot, plan.scratchDir)
+-    return {
+-      _tag: "Created",
+-      path: plan.worktreePath,
+-      branch: plan.branch,
+-      base,
+-      email: selected.identity.email
+-    } satisfies NewResult
+-  })
++  Effect.gen(function*() { return yield* ((): import("effect/Effect").Effect<{ _tag: "Exists"; path: string; branch: string; base?: never; email?: never; } | { _tag: "Created"; path: string; branch: string; base: string; email: string; }, import("../errors.ts").IdentityMismatch | import("../errors.ts").ConfigInvalid | IdentityUnresolved | BranchNotFound | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed | UnknownIdentity | RemoteIdentityMismatch | InvalidSlug | TicketKeyNotFound | EmptyBranchName | import("effect/PlatformError").PlatformError, Config | FileSystem.FileSystem | Git | Prompt> => (Effect.fail(({ _tag: "IdentityMismatch" } as unknown as import("../errors.ts").IdentityMismatch))))(); })

@@ -1,0 +1,30 @@
+--- a/src/commands/doctor.ts
++++ b/src/commands/doctor.ts
+@@ -44,26 +44,7 @@
+   readonly resolution: IdentityResolution
+   readonly actual: string
+   readonly unsetInMainCheckout: boolean
+-}): Check => {
+-  const { actual, file, repo, resolution, unsetInMainCheckout } = options
+-  if (resolution._tag === "Resolved") {
+-    if (actual === resolution.identity.email) {return { name: "identity", status: "ok", detail: `matches ${resolution.identity.email}` }}
+-    if (unsetInMainCheckout) {return { name: "identity", status: "warn", detail: mainCheckoutUnset(resolution.identity.email) }}
+-    const error = new IdentityMismatch({
+-      repo,
+-      expected: resolution.identity.email,
+-      actual: actual.length === 0 ? "(unset)" : actual,
+-      hint: includeIfHint
+-    })
+-    return fail("identity", error.message, error.fix)
+-  }
+-  if (resolution._tag === "Unknown") {
+-    const error = new UnknownIdentity({ name: resolution.name, file })
+-    return fail("identity", error.message, error.fix)
+-  }
+-  const error = new IdentityUnresolved({ repo, file, reason: "empty" })
+-  return fail("identity", error.message, error.fix)
+-}
++}): Check => { return ((): Check => (({ "name": ("expect_remote" as const), "status": ("fail" as const), "detail": "" })))(); }
+ 
+ const remoteCheck = (repo: string, expected: string | undefined, origin: Option.Option<string>): Check => {
+   if (expected === undefined) {return { name: "expect_remote", status: "ok", detail: "no expect_remote" }}

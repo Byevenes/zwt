@@ -1,0 +1,100 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-Ak38Uo
+
+mutant-cafe:mutant-vitest-M5A9qA:probeSupported:true
+mutant-cafe:mutant-vitest-M5A9qA:workers:7
+mutant-cafe:mutant-vitest-M5A9qA:selected:["test/doctor.test.ts","test/feature-map.test.ts","test/identity.test.ts","test/new.test.ts","test/worktrees.test.ts"]
+mutant-cafe:mutant-vitest-M5A9qA:collected
+mutant-cafe:mutant-vitest-M5A9qA:concurrency:1
+stdout | test/worktrees.test.ts > zwt list, prune and rm > resolves the main checkout from the main checkout or from any linked worktree of it
+[16:58:25.725] ERROR (#1): Error: Property falsified after 1 run(s) and 2 shrink(s)
+Shrunk input: {
+  "parts": [" "],
+  "linked": " "
+}
+Failure: AssertionError: expected '' to be '/ ' // Object.is equality
+    at /tmp/mutant-cafe-Ak38Uo/test/worktrees.test.ts:125:34
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:163:18
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:145:101
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:68:18
+Replay: [0,"1652019236232261",0,0,[0,0],"PropertyError"]
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:73:59 {
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-M5A9qA:duration:{"file":"test/worktrees.test.ts","duration":2.8361580000000686,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_0","start":1797105505699}
+mutant-cafe:mutant-vitest-M5A9qA:duration:{"file":"test/worktrees.test.ts","duration":2.8361580000000686,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_1","start":1797105505699}
+mutant-cafe:mutant-vitest-M5A9qA:failed
+ ❯ test/worktrees.test.ts (14 tests | 1 failed) 44ms
+   ❯ zwt list, prune and rm (14)
+     ✓ does not branch on the dry-run flag 3ms
+     ✓ reads the main checkout from the common git dir 0ms
+     × resolves the main checkout from the main checkout or from any linked worktree of it 29ms
+     · keeps the starting folder when the common dir is not a .git folder (bare repo)
+     · renders the list header
+     · lists path, branch, merged and dirty, including a missing directory
+     · refuses to prune unless --merged is set
+     · removes only clean merged linked worktrees and keeps their branches
+     · deletes a merged branch with -d or -D and never deletes the base
+     · keeps the worktree you are in
+     · rm refuses a dirty or unmerged worktree
+     · rm --force removes a dirty worktree and still keeps an unmerged branch
+     · rm deletes a merged branch only when asked, and is idempotent when absent
+     · rm refuses the main checkout, a locked worktree, the current directory and an ambiguous slug
+mutant-cafe:mutant-vitest-M5A9qA:fileDuration:{"file":"test/worktrees.test.ts","duration":561.0869519999999}
+mutant-cafe:mutant-vitest-M5A9qA:collected
+mutant-cafe:mutant-vitest-M5A9qA:concurrency:1
+ ↓ test/doctor.test.ts (22 tests)
+mutant-cafe:mutant-vitest-M5A9qA:fileDuration:{"file":"test/doctor.test.ts","duration":686.6048680000001}
+mutant-cafe:mutant-vitest-M5A9qA:collected
+mutant-cafe:mutant-vitest-M5A9qA:concurrency:1
+ ↓ test/new.test.ts (24 tests)
+mutant-cafe:mutant-vitest-M5A9qA:fileDuration:{"file":"test/new.test.ts","duration":845.7919519999999}
+mutant-cafe:mutant-vitest-M5A9qA:collected
+mutant-cafe:mutant-vitest-M5A9qA:concurrency:1
+ ↓ test/feature-map.test.ts (3 tests)
+mutant-cafe:mutant-vitest-M5A9qA:fileDuration:{"file":"test/feature-map.test.ts","duration":660.708525}
+mutant-cafe:mutant-vitest-M5A9qA:collected
+mutant-cafe:mutant-vitest-M5A9qA:concurrency:1
+ ↓ test/identity.test.ts (8 tests)
+mutant-cafe:mutant-vitest-M5A9qA:fileDuration:{"file":"test/identity.test.ts","duration":684.6288850000001}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/worktrees.test.ts > zwt list, prune and rm > resolves the main checkout from the main checkout or from any linked worktree of it
+Error: Property falsified after 1 run(s) and 2 shrink(s)
+Shrunk input: {
+  "parts": [" "],
+  "linked": " "
+}
+Failure: AssertionError: expected '' to be '/ ' // Object.is equality
+    at /tmp/mutant-cafe-Ak38Uo/test/worktrees.test.ts:125:34
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:163:18
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:145:101
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:68:18
+Replay: [0,"1652019236232261",0,0,[0,0],"PropertyError"]
+ ❯ test/worktrees.test.ts:125:34
+    123|     const main = `/${parts.join("/")}`
+    124|     const common = `${main}/.git`
+    125|     expect(mainOf(main, common)).toBe(main)
+       |                                  ^
+    126|     expect(mainOf(`${main}/worktrees/${linked}`, common)).toBe(main)
+    127|     expect(mainOf(`/elsewhere/${linked}`, common)).toBe(main)
+ ❯ ContImpl.andThenCont [as ~effect/Effect/successCont] ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1591:10
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/core.ts:587:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5852:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 skipped (5)
+   Affected  5 of 30 test files (related to src/commands/worktrees.ts)
+      Tests  1 failed | 2 passed (71)
+   Start at  16:58:24
+   Duration  1.02s (import 86%, transform 11%, worker 1%, tests 1%)
+
+mutant-cafe:mutant-vitest-M5A9qA:failed

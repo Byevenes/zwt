@@ -1,0 +1,82 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-B6Y7hF
+
+mutant-cafe:mutant-vitest-RG2JW3:probeSupported:true
+mutant-cafe:mutant-vitest-RG2JW3:workers:7
+mutant-cafe:mutant-vitest-RG2JW3:selected:["test/feature-map.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-RG2JW3:collected
+mutant-cafe:mutant-vitest-RG2JW3:concurrency:1
+mutant-cafe:mutant-vitest-RG2JW3:collected
+stdout | test/new.test.ts > zwt new with a fake Git layer > fails with IdentityMismatch when the worktree email does not stick
+[16:58:03.417] ERROR (#108): [Error: {"_tag":"Exists","path":"","branch":""}] {
+  _tag: 'Exists',
+  path: '',
+  branch: '',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-RG2JW3:concurrency:2
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":1.2752380000000016,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_1","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_2","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_3","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_4","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_5","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_6","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_7","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_8","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_9","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_10","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/new.test.ts","duration":11.046217000000013,"timeout":28590,"key":"test/new.test.ts::1408458992_0_11","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:failed
+ ❯ test/new.test.ts (24 tests | 1 failed) 39ms
+   ❯ zwt new with a fake Git layer (24)
+     ✓ does not branch on the dry-run flag 1ms
+     ✓ keeps the branch when it already existed before the failed worktree add 11ms
+     ✓ fetches the base and creates the branch from origin 3ms
+     ✓ does not rewrite info/exclude when the scratch dir is already listed 1ms
+     ✓ creates info/exclude when the file is missing 4ms
+     ✓ appends a configured scratch_dir 2ms
+     ✓ reports the existing worktree on re-run 2ms
+     ✓ fails with BranchNotFound when the base is neither remote nor local 1ms
+     ✓ fails with IdentityUnresolved outside every profile, before any write 2ms
+     ✓ rejects slugs that would escape the worktrees dir 1ms
+     ✓ uses the selected identity and can save it for the folder 2ms
+     ✓ applies the selected identity when the folder save is declined 1ms
+     × fails with IdentityMismatch when the worktree email does not stick 3ms
+     · rejects an unknown --identity before any write
+     · an --email flag is what gets written, ahead of the project
+     · warns when origin requires another identity and still creates the worktree
+     · refuses to create when --strict and origin requires another identity
+     · does not warn when the repo has no origin
+     · does not warn when origin matches no [[remote]] pattern
+     · does not warn when the folder already uses the identity origin requires
+     · leaves an existing worktree alone when origin would require another identity
+     · creates the branch named by the profile template
+     · does not fetch or create a worktree when the ticket key is missing
+     · does not create a worktree when the template renders an empty branch
+mutant-cafe:mutant-vitest-RG2JW3:fileDuration:{"file":"test/new.test.ts","duration":311.421746}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/feature-map.test.ts","duration":4.855550999999991,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/feature-map.test.ts","duration":429.90568300000007,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/feature-map.test.ts","duration":429.90568300000007,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105483383}
+mutant-cafe:mutant-vitest-RG2JW3:duration:{"file":"test/feature-map.test.ts","duration":429.90568300000007,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105483383}
+ ✓ test/feature-map.test.ts (3 tests) 837ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 430ms
+     ✓ prints the command wizard banner from --wizard 398ms
+mutant-cafe:mutant-vitest-RG2JW3:fileDuration:{"file":"test/feature-map.test.ts","duration":1114.519263}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/new.test.ts > zwt new with a fake Git layer > fails with IdentityMismatch when the worktree email does not stick
+{ _tag: 'Exists', path: '', branch: '', stacks: [] }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/new.ts)
+      Tests  1 failed | 15 passed (27)
+   Start at  16:58:03
+   Duration  1.25s (tests 61%, import 36%, transform 2%)
+
+mutant-cafe:mutant-vitest-RG2JW3:failed

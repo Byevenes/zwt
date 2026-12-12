@@ -1,0 +1,20 @@
+--- a/src/commands/status.ts
++++ b/src/commands/status.ts
+@@ -143,7 +143,7 @@
+   })
+ 
+ const inspect = (entry: WorktreeEntry, base: string, clock: Clock) =>
+-  Effect.gen(function*() {
++  Effect.gen(function*() { return yield* ((): import("effect/Effect").Effect<{ repo: string; branch: string; base: string; ahead: null; behind: null; dirty: false; missing: true; daysSinceActivity: null; } | { repo: string; branch: string; base: string; ahead: number | null; behind: number | null; dirty: boolean; missing: false; daysSinceActivity: number | null; }, import("../errors.ts").GitCommandFailed, Git> => (((): import("effect/Effect").Effect<{ repo: string; branch: string; base: string; ahead: null; behind: null; dirty: false; missing: true; daysSinceActivity: null; } | { repo: string; branch: string; base: string; ahead: number | null; behind: number | null; dirty: boolean; missing: false; daysSinceActivity: number | null; }, import("../errors.ts").GitCommandFailed, Git> => Effect.gen(function* () {
+     const git = yield* Git
+     if (entry.prunable) {
+       return {
+@@ -172,7 +172,7 @@
+       missing: false,
+       daysSinceActivity: yield* activityDays({ committer, paths, clock })
+     } satisfies StatusWorktree
+-  })
++  }))().pipe(Effect.catchTag("GitCommandFailed", () => Effect.succeed(({ "repo": "", "branch": "", "base": "", "ahead": null, "behind": null, "dirty": (false as const), "missing": (true as const), "daysSinceActivity": null }))))))(); })
+ 
+ /** Base comes from the main worktree, which `git worktree list` prints first. */
+ const rowsFor = (root: string, config: ZwtConfig, home: string, clock: Clock) =>

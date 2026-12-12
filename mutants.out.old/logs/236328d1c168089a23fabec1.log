@@ -1,0 +1,77 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-04BFH1
+
+mutant-cafe:mutant-vitest-nV4sVT:probeSupported:true
+mutant-cafe:mutant-vitest-nV4sVT:workers:7
+mutant-cafe:mutant-vitest-nV4sVT:selected:["test/feature-map.test.ts","test/status.integration.test.ts","test/status.test.ts"]
+mutant-cafe:mutant-vitest-nV4sVT:collected
+mutant-cafe:mutant-vitest-nV4sVT:concurrency:1
+mutant-cafe:mutant-vitest-nV4sVT:collected
+mutant-cafe:mutant-vitest-nV4sVT:concurrency:2
+mutant-cafe:mutant-vitest-nV4sVT:collected
+mutant-cafe:mutant-vitest-nV4sVT:concurrency:3
+stdout | test/status.test.ts > zwt status > prints branch, base, ahead/behind, dirty, and days for each worktree
+[16:58:10.700] ERROR (#1): [Error: mutant.cafe]
+
+mutant-cafe:mutant-vitest-nV4sVT:duration:{"file":"test/status.test.ts","duration":1.529986000000008,"timeout":28590,"key":"test/status.test.ts::2034873348_0_0","start":1797105490692}
+mutant-cafe:mutant-vitest-nV4sVT:duration:{"file":"test/status.test.ts","duration":1.529986000000008,"timeout":28590,"key":"test/status.test.ts::2034873348_0_1","start":1797105490692}
+mutant-cafe:mutant-vitest-nV4sVT:duration:{"file":"test/status.test.ts","duration":1.529986000000008,"timeout":28590,"key":"test/status.test.ts::2034873348_1_0","start":1797105490692}
+mutant-cafe:mutant-vitest-nV4sVT:failed
+ ❯ test/status.test.ts (16 tests | 1 failed) 13ms
+   ✓ status helpers (2)
+     ✓ counts whole days and treats a future timestamp as today 2ms
+     ✓ reads porcelain -z paths, including a rename's new name 1ms
+   ❯ zwt status (11)
+     ✓ does not branch on the dry-run flag 0ms
+     × prints branch, base, ahead/behind, dirty, and days for each worktree 7ms
+     · prints a versioned json document
+     · marks a prunable worktree as missing and never runs git inside its folder
+     · resolves a path argument from the home directory
+     · leaves ahead and behind empty when the base ref is missing
+     · uses the commit time when a dirty path cannot be stat'ed
+     · names a detached checkout and still compares it to the base
+     · treats a bare checkout as clean
+     · does not hide a status failure that is not a bare checkout
+     · fails when the path is not a repository
+   ↓ zwt status --all (3)
+     · lists each repository once and skips a path that is not a repo
+     · prints an empty versioned document when nothing is configured
+     · stops the scan when git fails for a reason other than a missing repo
+mutant-cafe:mutant-vitest-nV4sVT:fileDuration:{"file":"test/status.test.ts","duration":375.59026200000005}
+mutant-cafe:mutant-vitest-nV4sVT:duration:{"file":"test/feature-map.test.ts","duration":6.079971999999998,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105490650}
+mutant-cafe:mutant-vitest-nV4sVT:duration:{"file":"test/feature-map.test.ts","duration":601.73919,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105490650}
+mutant-cafe:mutant-vitest-nV4sVT:duration:{"file":"test/status.integration.test.ts","duration":0.16822100000013052,"timeout":0,"key":"test/status.integration.test.ts::hook::1997359582beforeAll","start":1797105490650}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/status.integration.test.ts > zwt status end to end (real git, temp repos) > reports ahead, behind, dirty, and days, and leaves the index alone
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ test/status.integration.test.ts:93:27
+     91|     const dirty = git(feature, ["status", "--porcelain"])
+     92|     const result = zwt(repo, "status", "--output", "json", "--config",…
+     93|     expect(result.status).toBe(0)
+       |                           ^
+     94|     expect(result.stderr).toBe("")
+     95|     const report = decodeReport(JSON.parse(result.stdout))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/status.test.ts > zwt status > prints branch, base, ahead/behind, dirty, and days for each worktree
+Unknown Error: mutant.cafe
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (3)
+   Affected  3 of 30 test files (related to src/commands/status.ts)
+      Tests  2 failed | 5 passed (25)
+   Start at  16:58:10
+   Duration  1.22s (import 94%, transform 3%, worker 2%, tests 1%)
+
+mutant-cafe:mutant-vitest-nV4sVT:failed

@@ -1,0 +1,80 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-Ak38Uo
+
+mutant-cafe:mutant-vitest-6zVvBm:probeSupported:true
+mutant-cafe:mutant-vitest-6zVvBm:workers:7
+mutant-cafe:mutant-vitest-6zVvBm:selected:["test/feature-map.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-6zVvBm:collected
+mutant-cafe:mutant-vitest-6zVvBm:concurrency:1
+mutant-cafe:mutant-vitest-6zVvBm:collected
+mutant-cafe:mutant-vitest-6zVvBm:concurrency:2
+mutant-cafe:mutant-vitest-6zVvBm:duration:{"file":"test/new.test.ts","duration":1.3265680000000089,"timeout":2596,"key":"test/new.test.ts::1408458992_0_0","start":1797105476319}
+mutant-cafe:mutant-vitest-6zVvBm:duration:{"file":"test/feature-map.test.ts","duration":4.03140099999996,"timeout":2596,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105476319}
+mutant-cafe:mutant-vitest-6zVvBm:duration:{"file":"test/feature-map.test.ts","duration":425.736116,"timeout":2596,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105476319}
+mutant-cafe:mutant-vitest-6zVvBm:duration:{"file":"test/feature-map.test.ts","duration":425.736116,"timeout":2596,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105476319}
+mutant-cafe:mutant-vitest-6zVvBm:duration:{"file":"test/feature-map.test.ts","duration":425.736116,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105476319}
+ ✓ test/feature-map.test.ts (3 tests) 824ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 426ms
+     ✓ prints the command wizard banner from --wizard 391ms
+mutant-cafe:mutant-vitest-6zVvBm:fileDuration:{"file":"test/feature-map.test.ts","duration":1110.513558}
+stdout | test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+[16:57:58.923] ERROR (#1): [Error [InterruptError]: All fibers interrupted without error] {
+  [cause]: InterruptCause: The fiber was interrupted by:
+      at fiber (unknown) {
+    [cause]: undefined
+  }
+}
+
+mutant-cafe:mutant-vitest-6zVvBm:failed
+ ❯ test/new.test.ts (24 tests | 1 failed) 2616ms
+   ❯ zwt new with a fake Git layer (24)
+     ✓ does not branch on the dry-run flag 1ms
+     × keeps the branch when it already existed before the failed worktree add 2604ms
+     · fetches the base and creates the branch from origin
+     · does not rewrite info/exclude when the scratch dir is already listed
+     · creates info/exclude when the file is missing
+     · appends a configured scratch_dir
+     · reports the existing worktree on re-run
+     · fails with BranchNotFound when the base is neither remote nor local
+     · fails with IdentityUnresolved outside every profile, before any write
+     · rejects slugs that would escape the worktrees dir
+     · uses the selected identity and can save it for the folder
+     · applies the selected identity when the folder save is declined
+     · fails with IdentityMismatch when the worktree email does not stick
+     · rejects an unknown --identity before any write
+     · an --email flag is what gets written, ahead of the project
+     · warns when origin requires another identity and still creates the worktree
+     · refuses to create when --strict and origin requires another identity
+     · does not warn when the repo has no origin
+     · does not warn when origin matches no [[remote]] pattern
+     · does not warn when the folder already uses the identity origin requires
+     · leaves an existing worktree alone when origin would require another identity
+     · creates the branch named by the profile template
+     · does not fetch or create a worktree when the ticket key is missing
+     · does not create a worktree when the template renders an empty branch
+mutant-cafe:mutant-vitest-6zVvBm:fileDuration:{"file":"test/new.test.ts","duration":2895.155726}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+Error: Test timed out in 2596ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/new.test.ts:113:6
+    111|   })
+    112|
+    113|   it.effect("keeps the branch when it already existed before the faile…
+       |      ^
+    114|     const failed = new GitCommandFailed({ args: ["worktree", "add"], e…
+    115|     const fake = Git.fake({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/new.ts)
+      Tests  1 failed | 4 passed (27)
+   Start at  16:57:55
+   Duration  2.99s (tests 86%, import 13%, transform 1%)
+
+mutant-cafe:mutant-vitest-6zVvBm:failed

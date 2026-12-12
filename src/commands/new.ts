@@ -20,6 +20,7 @@ import type { BranchNameError, Identity, NewFlags } from "../resolve.ts"
 import { Config } from "../services/Config.ts"
 import type { ZwtConfig } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
+import type { GitShape } from "../services/Git.ts"
 import { Prompt } from "../services/Prompt.ts"
 import { mainCheckoutOf } from "./worktrees.ts"
 
@@ -109,6 +110,24 @@ const rejectBranchName = (slug: string, error: BranchNameError): TicketKeyNotFou
   }
 }
 
+/**
+ * `git worktree add -b` can fail after it created the branch (folder in the way, unwritable parent).
+ * Delete that branch so a retry does not die on "already exists", but only while it still sits on the base commit.
+ */
+const dropUnusedBranch = (options: {
+  readonly git: GitShape
+  readonly repoRoot: string
+  readonly branch: string
+  readonly base: string
+}) =>
+  Effect.gen(function*() {
+    const { base, branch, git, repoRoot } = options
+    const tip = yield* git.commitOf(`refs/heads/${branch}`, repoRoot)
+    const baseCommit = yield* git.commitOf(base, repoRoot)
+    if (Option.isNone(tip) || Option.isNone(baseCommit) || tip.value !== baseCommit.value) {return}
+    yield* git.deleteLocalBranch(branch, repoRoot, "unused-new")
+  }).pipe(Effect.ignore)
+
 /** `zwt new <slug>`: resolve the plan from zwt.toml, then create (or report) the worktree. */
 export const newWorktree = (options: {
   readonly slug: string
@@ -170,7 +189,11 @@ export const newWorktree = (options: {
       return yield* new BranchNotFound({ branch: plan.base, repo: repoRoot })
     }
 
-    yield* git.addWorktree({ cwd: repoRoot, path: plan.worktreePath, branch: plan.branch, base })
+    const branchRef = `refs/heads/${plan.branch}`
+    const branchExisted = yield* git.refExists(branchRef, repoRoot)
+    yield* git.addWorktree({ cwd: repoRoot, path: plan.worktreePath, branch: plan.branch, base }).pipe(
+      Effect.tapError(() => branchExisted ? Effect.void : dropUnusedBranch({ git, repoRoot, branch: plan.branch, base }))
+    )
     yield* applyWorktreeIdentity({ git, repoRoot, worktreePath: plan.worktreePath, identity: selected.identity })
     /** Exists returns above and stays a no-op. Only a worktree this call just created updates exclude. */
     yield* ensureScratchExcluded(repoRoot, plan.scratchDir)

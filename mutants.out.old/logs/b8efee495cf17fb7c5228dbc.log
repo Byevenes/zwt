@@ -1,0 +1,99 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-B6Y7hF
+
+mutant-cafe:mutant-vitest-6jMV6W:probeSupported:true
+mutant-cafe:mutant-vitest-6jMV6W:workers:7
+mutant-cafe:mutant-vitest-6jMV6W:selected:["test/doctor.test.ts","test/feature-map.test.ts"]
+mutant-cafe:mutant-vitest-6jMV6W:collected
+mutant-cafe:mutant-vitest-6jMV6W:concurrency:1
+mutant-cafe:mutant-vitest-6jMV6W:collected
+mutant-cafe:mutant-vitest-6jMV6W:concurrency:2
+stdout | test/doctor.test.ts > zwt doctor > reports a matching email, a matching origin and the git default hooks path
+[16:57:41.813] ERROR (#1): Error [AssertionError]: expected '' to be 'identity ok matches jane.doe@example.…' // Object.is equality
+    at /tmp/mutant-cafe-B6Y7hF/test/doctor.test.ts:87:51 {
+  actual: '',
+  expected: 'identity ok matches jane.doe@example.com\n' +
+    'expect_remote ok origin contains gitlab.com:acme/\n' +
+    'remote_identity ok no [[remote]]\n' +
+    'hooksPath ok git default',
+  showDiff: true,
+  operator: 'strictEqual',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-6jMV6W:duration:{"file":"test/doctor.test.ts","duration":1.3649689999999737,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_0","start":1797105461795}
+mutant-cafe:mutant-vitest-6jMV6W:failed
+ ❯ test/doctor.test.ts (22 tests | 1 failed) 25ms
+   ❯ zwt doctor (15)
+     ✓ does not branch on the dry-run flag 1ms
+     × reports a matching email, a matching origin and the git default hooks path 21ms
+     · fails a mismatched email and still reports the other checks
+     · warns, without a fix, when the main checkout has no email
+     · still fails an unset email inside a linked worktree
+     · fails an unresolved email without saying the selector was skipped
+     · accepts a repo with no expect_remote
+     · fails when the origin url misses the substring, including case
+     · warns when hooksPath is set and still exits successfully
+     · normalizes a path argument the same way as identity check
+     · prints one repo as json and includes fix only on failures
+     · fails when origin matches a [[remote]] for a different identity
+     · does not fail a [[remote]] table when the repo has no origin
+     · does not fail when origin matches no [[remote]] pattern
+     · accepts an origin whose [[remote]] identity is the folder identity
+   ↓ zwt doctor --all (7)
+     · lists project toplevels, skips non-repo profile roots, and continues after a bad path
+     · prints the same rows as json
+     · prints only the header when nothing is configured
+     · prints an empty repos array as json when nothing is configured
+     · fails a configured repo whose origin requires another identity
+     · includes the remote identity failure in --all json
+     · stops the scan when git fails for a reason other than a missing repo
+mutant-cafe:mutant-vitest-6jMV6W:fileDuration:{"file":"test/doctor.test.ts","duration":274.621927}
+mutant-cafe:mutant-vitest-6jMV6W:duration:{"file":"test/feature-map.test.ts","duration":6.215719999999976,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105461785}
+mutant-cafe:mutant-vitest-6jMV6W:duration:{"file":"test/feature-map.test.ts","duration":439.625866,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105461785}
+mutant-cafe:mutant-vitest-6jMV6W:duration:{"file":"test/feature-map.test.ts","duration":446.98398700000007,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105461785}
+mutant-cafe:mutant-vitest-6jMV6W:duration:{"file":"test/feature-map.test.ts","duration":446.98398700000007,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105461785}
+ ✓ test/feature-map.test.ts (3 tests) 896ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 440ms
+     ✓ prints the command wizard banner from --wizard 447ms
+mutant-cafe:mutant-vitest-6jMV6W:fileDuration:{"file":"test/feature-map.test.ts","duration":1119.981396}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/doctor.test.ts > zwt doctor > reports a matching email, a matching origin and the git default hooks path
+AssertionError: expected '' to be 'identity ok matches jane.doe@example.…' // Object.is equality
+
+- Expected
++ Received
+
+- identity ok matches jane.doe@example.com
+- expect_remote ok origin contains gitlab.com:acme/
+- remote_identity ok no [[remote]]
+- hooksPath ok git default
+
+ ❯ test/doctor.test.ts:87:51
+     85|     return Effect.gen(function*() {
+     86|       yield* doctor()
+     87|       expect(logged(yield* TestConsole.logLines)).toBe(
+       |                                                   ^
+     88|         [
+     89|           "identity ok matches jane.doe@example.com",
+ ❯ ~effect/Effect/successCont ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1482:28
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1020:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5852:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/doctor.ts)
+      Tests  1 failed | 4 passed (25)
+   Start at  16:57:41
+   Duration  1.23s (tests 66%, import 31%, transform 2%)
+
+mutant-cafe:mutant-vitest-6jMV6W:failed

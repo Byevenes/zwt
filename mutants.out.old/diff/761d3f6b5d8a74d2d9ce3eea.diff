@@ -1,0 +1,17 @@
+--- a/src/commands/new.ts
++++ b/src/commands/new.ts
+@@ -140,7 +140,7 @@
+   readonly interactive: boolean
+   readonly strict: boolean
+ }) =>
+-  Effect.gen(function*() {
++  Effect.gen(function*() { return yield* ((): import("effect/Effect").Effect<{ _tag: "Exists"; path: string; branch: string; base?: never; email?: never; } | { _tag: "Created"; path: string; branch: string; base: string; email: string; }, import("../errors.ts").IdentityMismatch | import("../errors.ts").ConfigInvalid | IdentityUnresolved | BranchNotFound | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed | UnknownIdentity | RemoteIdentityMismatch | InvalidSlug | TicketKeyNotFound | EmptyBranchName | import("effect/PlatformError").PlatformError, Config | FileSystem.FileSystem | Git | Prompt> => (((): import("effect/Effect").Effect<{ _tag: "Exists"; path: string; branch: string; base?: never; email?: never; } | { _tag: "Created"; path: string; branch: string; base: string; email: string; }, import("../errors.ts").IdentityMismatch | import("../errors.ts").ConfigInvalid | IdentityUnresolved | BranchNotFound | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed | UnknownIdentity | RemoteIdentityMismatch | InvalidSlug | TicketKeyNotFound | EmptyBranchName | import("effect/PlatformError").PlatformError, Config | FileSystem.FileSystem | Git | Prompt> => Effect.gen(function* () {
+     const { configFile, cwd, flags, home, interactive, slug, strict } = options
+     if (!isValidSlug(slug)) {return yield* new InvalidSlug({ slug })}
+     const git = yield* Git
+@@ -206,4 +206,4 @@
+       base,
+       email: selected.identity.email
+     } satisfies NewResult
+-  })
++  }))().pipe(Effect.catchTag("RemoteIdentityMismatch", () => Effect.succeed(({ "_tag": ("Exists" as const), "path": "", "branch": "" }))))))(); })

@@ -1,0 +1,68 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-B6Y7hF
+
+mutant-cafe:mutant-vitest-RnGILZ:probeSupported:true
+mutant-cafe:mutant-vitest-RnGILZ:workers:7
+mutant-cafe:mutant-vitest-RnGILZ:selected:["test/doctor.test.ts","test/feature-map.test.ts"]
+mutant-cafe:mutant-vitest-RnGILZ:collected
+mutant-cafe:mutant-vitest-RnGILZ:concurrency:1
+mutant-cafe:mutant-vitest-RnGILZ:collected
+mutant-cafe:mutant-vitest-RnGILZ:concurrency:2
+stdout | test/doctor.test.ts > zwt doctor > reports a matching email, a matching origin and the git default hooks path
+[16:57:40.101] ERROR (#1): [Error: {"_tag":"GitCommandFailed"}] {
+  _tag: 'GitCommandFailed',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-RnGILZ:duration:{"file":"test/doctor.test.ts","duration":1.4993240000000014,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_0","start":1797105460091}
+mutant-cafe:mutant-vitest-RnGILZ:failed
+ ❯ test/doctor.test.ts (22 tests | 1 failed) 16ms
+   ❯ zwt doctor (15)
+     ✓ does not branch on the dry-run flag 1ms
+     × reports a matching email, a matching origin and the git default hooks path 10ms
+     · fails a mismatched email and still reports the other checks
+     · warns, without a fix, when the main checkout has no email
+     · still fails an unset email inside a linked worktree
+     · fails an unresolved email without saying the selector was skipped
+     · accepts a repo with no expect_remote
+     · fails when the origin url misses the substring, including case
+     · warns when hooksPath is set and still exits successfully
+     · normalizes a path argument the same way as identity check
+     · prints one repo as json and includes fix only on failures
+     · fails when origin matches a [[remote]] for a different identity
+     · does not fail a [[remote]] table when the repo has no origin
+     · does not fail when origin matches no [[remote]] pattern
+     · accepts an origin whose [[remote]] identity is the folder identity
+   ↓ zwt doctor --all (7)
+     · lists project toplevels, skips non-repo profile roots, and continues after a bad path
+     · prints the same rows as json
+     · prints only the header when nothing is configured
+     · prints an empty repos array as json when nothing is configured
+     · fails a configured repo whose origin requires another identity
+     · includes the remote identity failure in --all json
+     · stops the scan when git fails for a reason other than a missing repo
+mutant-cafe:mutant-vitest-RnGILZ:fileDuration:{"file":"test/doctor.test.ts","duration":337.7357769999999}
+mutant-cafe:mutant-vitest-RnGILZ:duration:{"file":"test/feature-map.test.ts","duration":4.923930999999982,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105460031}
+mutant-cafe:mutant-vitest-RnGILZ:duration:{"file":"test/feature-map.test.ts","duration":424.852227,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105460031}
+mutant-cafe:mutant-vitest-RnGILZ:duration:{"file":"test/feature-map.test.ts","duration":437.611679,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105460031}
+mutant-cafe:mutant-vitest-RnGILZ:duration:{"file":"test/feature-map.test.ts","duration":437.611679,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105460031}
+ ✓ test/feature-map.test.ts (3 tests) 870ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 425ms
+     ✓ prints the command wizard banner from --wizard 438ms
+mutant-cafe:mutant-vitest-RnGILZ:fileDuration:{"file":"test/feature-map.test.ts","duration":1135.371455}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/doctor.test.ts > zwt doctor > reports a matching email, a matching origin and the git default hooks path
+{ _tag: 'GitCommandFailed', stacks: [] }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/doctor.ts)
+      Tests  1 failed | 4 passed (25)
+   Start at  16:57:39
+   Duration  1.25s (tests 60%, import 38%, transform 1%)
+
+mutant-cafe:mutant-vitest-RnGILZ:failed

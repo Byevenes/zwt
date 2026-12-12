@@ -256,4 +256,31 @@ describe("zwt new end to end (real git, temp HOME)", () => {
     expect(again.status).toBe(0)
     expect(again.stdout).toContain(`exists ${expected}`)
   })
+
+  it("a failed worktree add leaves no new branch behind, so the retry works", () => {
+    const squat = join(home, "work", "acme", "worktrees", "web", "squat")
+    mkdirSync(squat, { recursive: true })
+    writeFileSync(join(squat, "keep.txt"), "mine\n")
+    const failed = zwt("new", "squat")
+    expect(failed.status).toBe(1)
+    expect(failed.stderr).toContain("worktree add")
+    expect(git(repo, "branch", "--list", "feature/squat")).toBe("")
+    expect(readFileSync(join(squat, "keep.txt"), "utf8")).toBe("mine\n")
+
+    rmSync(squat, { recursive: true, force: true })
+    const retried = zwt("new", "squat")
+    expect(retried.stderr).toBe("")
+    expect(retried.status).toBe(0)
+    expect(retried.stdout).toContain(`created ${squat}`)
+    expect(git(squat, "branch", "--show-current")).toBe("feature/squat")
+  })
+
+  it("a failed worktree add keeps a branch that already existed", () => {
+    const keep = join(home, "work", "acme", "worktrees", "web", "keep")
+    git(repo, "branch", "feature/keep", "origin/develop")
+    const failed = zwt("new", "keep")
+    expect(failed.status).toBe(1)
+    expect(git(repo, "branch", "--list", "feature/keep")).toContain("feature/keep")
+    expect(existsSync(keep)).toBe(false)
+  })
 })

@@ -1,0 +1,73 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-5SCeIJ
+
+mutant-cafe:mutant-vitest-q8oaak:probeSupported:true
+mutant-cafe:mutant-vitest-q8oaak:workers:7
+mutant-cafe:mutant-vitest-q8oaak:selected:["test/feature-map.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-q8oaak:collected
+mutant-cafe:mutant-vitest-q8oaak:concurrency:1
+stdout | test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+[16:58:01.682] ERROR (#1): [Error: {"_tag":"Created","path":"","branch":"","base":"","email":""}] {
+  _tag: 'Created',
+  path: '',
+  branch: '',
+  base: '',
+  email: '',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-q8oaak:collected
+mutant-cafe:mutant-vitest-q8oaak:concurrency:2
+mutant-cafe:mutant-vitest-q8oaak:duration:{"file":"test/new.test.ts","duration":1.5352249999999685,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105481675}
+mutant-cafe:mutant-vitest-q8oaak:failed
+ ❯ test/new.test.ts (24 tests | 1 failed) 12ms
+   ❯ zwt new with a fake Git layer (24)
+     ✓ does not branch on the dry-run flag 2ms
+     × keeps the branch when it already existed before the failed worktree add 8ms
+     · fetches the base and creates the branch from origin
+     · does not rewrite info/exclude when the scratch dir is already listed
+     · creates info/exclude when the file is missing
+     · appends a configured scratch_dir
+     · reports the existing worktree on re-run
+     · fails with BranchNotFound when the base is neither remote nor local
+     · fails with IdentityUnresolved outside every profile, before any write
+     · rejects slugs that would escape the worktrees dir
+     · uses the selected identity and can save it for the folder
+     · applies the selected identity when the folder save is declined
+     · fails with IdentityMismatch when the worktree email does not stick
+     · rejects an unknown --identity before any write
+     · an --email flag is what gets written, ahead of the project
+     · warns when origin requires another identity and still creates the worktree
+     · refuses to create when --strict and origin requires another identity
+     · does not warn when the repo has no origin
+     · does not warn when origin matches no [[remote]] pattern
+     · does not warn when the folder already uses the identity origin requires
+     · leaves an existing worktree alone when origin would require another identity
+     · creates the branch named by the profile template
+     · does not fetch or create a worktree when the ticket key is missing
+     · does not create a worktree when the template renders an empty branch
+mutant-cafe:mutant-vitest-q8oaak:fileDuration:{"file":"test/new.test.ts","duration":299.386846}
+ ✓ test/feature-map.test.ts (3 tests) 1ms
+mutant-cafe:mutant-vitest-q8oaak:fileDuration:{"file":"test/feature-map.test.ts","duration":264.42157399999996}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+{
+  _tag: 'Created',
+  path: '',
+  branch: '',
+  base: '',
+  email: '',
+  stacks: []
+}
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/new.ts)
+      Tests  1 failed | 1 passed (27)
+   Start at  16:58:01
+   Duration  406ms (import 93%, transform 4%, tests 2%, worker 1%)
+
+mutant-cafe:mutant-vitest-q8oaak:failed

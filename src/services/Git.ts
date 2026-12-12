@@ -83,6 +83,7 @@ export interface GitShape {
   /**
    * `merged-head` is `git branch -d`. `merged-base` is `git branch -D`, only for a
    * branch the caller already proved is an ancestor of the configured base but not of HEAD.
+   * `unused-new` is `git branch -D` for a branch the caller created itself and that no commit sits on.
    */
   readonly deleteLocalBranch: (branch: string, cwd: string, mode: BranchDeleteMode) => Effect.Effect<void, GitCommandFailed>
 }
@@ -153,13 +154,14 @@ export const parseAheadBehind = (
   return Option.some({ ahead, behind })
 }
 
-export type BranchDeleteMode = "merged-head" | "merged-base"
+export type BranchDeleteMode = "merged-head" | "merged-base" | "unused-new"
 
 const branchDeleteFlag = (mode: BranchDeleteMode): "-d" | "-D" => {
   switch (mode) {
     case "merged-head":
       return "-d"
     case "merged-base":
+    case "unused-new":
       return "-D"
     default: {
       const unreachable: never = mode

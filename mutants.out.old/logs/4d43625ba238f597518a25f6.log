@@ -1,0 +1,83 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-Ak38Uo
+
+mutant-cafe:mutant-vitest-9hNGpR:probeSupported:true
+mutant-cafe:mutant-vitest-9hNGpR:workers:7
+mutant-cafe:mutant-vitest-9hNGpR:selected:["test/feature-map.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-9hNGpR:collected
+mutant-cafe:mutant-vitest-9hNGpR:concurrency:1
+mutant-cafe:mutant-vitest-9hNGpR:collected
+mutant-cafe:mutant-vitest-9hNGpR:concurrency:2
+stdout | test/new.test.ts > zwt new with a fake Git layer > rejects an unknown --identity before any write
+[16:58:01.673] ERROR (#118): [Error: {"_tag":"Exists","path":"","branch":""}] {
+  _tag: 'Exists',
+  path: '',
+  branch: '',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":1.45962499999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_1","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_2","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_3","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_4","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_5","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_6","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_7","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_8","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_9","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_10","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_11","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/new.test.ts","duration":10.78973099999996,"timeout":28590,"key":"test/new.test.ts::1408458992_0_12","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:failed
+ ❯ test/new.test.ts (24 tests | 1 failed) 38ms
+   ❯ zwt new with a fake Git layer (24)
+     ✓ does not branch on the dry-run flag 1ms
+     ✓ keeps the branch when it already existed before the failed worktree add 11ms
+     ✓ fetches the base and creates the branch from origin 4ms
+     ✓ does not rewrite info/exclude when the scratch dir is already listed 2ms
+     ✓ creates info/exclude when the file is missing 3ms
+     ✓ appends a configured scratch_dir 2ms
+     ✓ reports the existing worktree on re-run 1ms
+     ✓ fails with BranchNotFound when the base is neither remote nor local 1ms
+     ✓ fails with IdentityUnresolved outside every profile, before any write 2ms
+     ✓ rejects slugs that would escape the worktrees dir 1ms
+     ✓ uses the selected identity and can save it for the folder 1ms
+     ✓ applies the selected identity when the folder save is declined 1ms
+     ✓ fails with IdentityMismatch when the worktree email does not stick 1ms
+     × rejects an unknown --identity before any write 4ms
+     · an --email flag is what gets written, ahead of the project
+     · warns when origin requires another identity and still creates the worktree
+     · refuses to create when --strict and origin requires another identity
+     · does not warn when the repo has no origin
+     · does not warn when origin matches no [[remote]] pattern
+     · does not warn when the folder already uses the identity origin requires
+     · leaves an existing worktree alone when origin would require another identity
+     · creates the branch named by the profile template
+     · does not fetch or create a worktree when the ticket key is missing
+     · does not create a worktree when the template renders an empty branch
+mutant-cafe:mutant-vitest-9hNGpR:fileDuration:{"file":"test/new.test.ts","duration":306.215404}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/feature-map.test.ts","duration":4.483739999999955,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/feature-map.test.ts","duration":416.27880000000005,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/feature-map.test.ts","duration":416.27880000000005,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105481639}
+mutant-cafe:mutant-vitest-9hNGpR:duration:{"file":"test/feature-map.test.ts","duration":416.27880000000005,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105481639}
+ ✓ test/feature-map.test.ts (3 tests) 812ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 416ms
+     ✓ prints the command wizard banner from --wizard 389ms
+mutant-cafe:mutant-vitest-9hNGpR:fileDuration:{"file":"test/feature-map.test.ts","duration":1080.029851}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/new.test.ts > zwt new with a fake Git layer > rejects an unknown --identity before any write
+{ _tag: 'Exists', path: '', branch: '', stacks: [] }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/new.ts)
+      Tests  1 failed | 16 passed (27)
+   Start at  16:58:01
+   Duration  1.21s (tests 61%, import 37%, transform 1%)
+
+mutant-cafe:mutant-vitest-9hNGpR:failed

@@ -1,0 +1,11 @@
+--- a/src/commands/worktrees.ts
++++ b/src/commands/worktrees.ts
+@@ -30,7 +30,7 @@
+ 
+ /** The main checkout that owns `here`, which may be a linked worktree. Falls back to `here` for a bare repo. */
+ export const mainCheckoutOf = (git: GitShape, here: string) =>
+-  git.commonDir(here).pipe(Effect.map((commonDir) => mainWorktreePath(commonDir) ?? here))
++  (((): import("effect/Effect").Effect<string, import("../errors.ts").GitCommandFailed, never> => (Effect.succeed("")))())
+ 
+ /** True when `here` is the main checkout, not a linked worktree. A git failure counts as no. */
+ export const isMainCheckout = (git: GitShape, here: string) =>

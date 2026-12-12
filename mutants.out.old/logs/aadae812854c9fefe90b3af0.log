@@ -1,0 +1,72 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-04BFH1
+
+mutant-cafe:mutant-vitest-ASb8iu:probeSupported:true
+mutant-cafe:mutant-vitest-ASb8iu:workers:7
+mutant-cafe:mutant-vitest-ASb8iu:selected:["test/doctor.test.ts","test/feature-map.test.ts","test/identity.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-ASb8iu:collected
+mutant-cafe:mutant-vitest-ASb8iu:concurrency:1
+stdout | test/identity.test.ts > zwt identity > check prints effective, origin and expected email
+[16:57:48.880] ERROR (#10): IdentityMismatch:  commits as , expected 
+    at /tmp/mutant-cafe-04BFH1/src/commands/identity.ts:101:279
+    at /tmp/mutant-cafe-04BFH1/src/commands/identity.ts:101:349 {
+  repo: '',
+  expected: '',
+  actual: '',
+  _tag: 'IdentityMismatch',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-ASb8iu:duration:{"file":"test/identity.test.ts","duration":2.170410000000004,"timeout":28590,"key":"test/identity.test.ts::-23595272_0_0","start":1797105468865}
+mutant-cafe:mutant-vitest-ASb8iu:duration:{"file":"test/identity.test.ts","duration":8.277773999999965,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_0","start":1797105468865}
+mutant-cafe:mutant-vitest-ASb8iu:failed
+ ❯ test/identity.test.ts (8 tests | 1 failed) 18ms
+   ✓ canPrompt (1)
+     ✓ is only a terminal with CI unset 2ms
+   ❯ zwt identity (7)
+     ✓ lists configured identities 8ms
+     × check prints effective, origin and expected email 6ms
+     · check fails with IdentityMismatch and an includeIf hint when the email differs
+     · set refuses to write without a terminal
+     · set stores the git root so zwt new can match the folder
+     · set honours a declined confirmation
+     · set --dry-run records the toml write and leaves the file untouched
+mutant-cafe:mutant-vitest-ASb8iu:fileDuration:{"file":"test/identity.test.ts","duration":296.248042}
+mutant-cafe:mutant-vitest-ASb8iu:collected
+mutant-cafe:mutant-vitest-ASb8iu:concurrency:1
+ ↓ test/doctor.test.ts (22 tests)
+mutant-cafe:mutant-vitest-ASb8iu:fileDuration:{"file":"test/doctor.test.ts","duration":447.611717}
+mutant-cafe:mutant-vitest-ASb8iu:collected
+mutant-cafe:mutant-vitest-ASb8iu:concurrency:1
+ ↓ test/new.test.ts (24 tests)
+mutant-cafe:mutant-vitest-ASb8iu:fileDuration:{"file":"test/new.test.ts","duration":453.074698}
+mutant-cafe:mutant-vitest-ASb8iu:collected
+mutant-cafe:mutant-vitest-ASb8iu:concurrency:1
+ ↓ test/feature-map.test.ts (3 tests)
+mutant-cafe:mutant-vitest-ASb8iu:fileDuration:{"file":"test/feature-map.test.ts","duration":394.69431699999996}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/identity.test.ts > zwt identity > check prints effective, origin and expected email
+IdentityMismatch:  commits as , expected 
+ ❯ src/commands/identity.ts:101:279
+
+ ❯ src/commands/identity.ts:101:349
+ ❯ ~effect/Effect/successCont ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1482:28
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1494:25
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5852:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 skipped (4)
+   Affected  4 of 30 test files (related to src/commands/identity.ts)
+      Tests  1 failed | 2 passed (57)
+   Start at  16:57:48
+   Duration  688ms (import 88%, transform 10%, tests 1%, worker 1%)
+
+mutant-cafe:mutant-vitest-ASb8iu:failed

@@ -1,0 +1,25 @@
+--- a/src/commands/status.ts
++++ b/src/commands/status.ts
+@@ -83,21 +83,7 @@
+ 
+ const countCell = (value: number | null): string => value === null ? "?" : String(value)
+ 
+-const renderText = (rows: ReadonlyArray<StatusWorktree>): string => {
+-  const header = "repo | branch | base | ahead | behind | dirty | days"
+-  const lines = rows.map((row) =>
+-    [
+-      row.repo,
+-      row.branch,
+-      row.base,
+-      countCell(row.ahead),
+-      countCell(row.behind),
+-      row.missing ? "missing" : row.dirty ? "yes" : "no",
+-      countCell(row.daysSinceActivity)
+-    ].join(" | ")
+-  )
+-  return [header, ...lines].join("\n")
+-}
++const renderText = (rows: ReadonlyArray<StatusWorktree>): string => { return ((): string => (""))(); }
+ 
+ const render = (rows: ReadonlyArray<StatusWorktree>, output: "text" | "json"): string => {
+   switch (output) {

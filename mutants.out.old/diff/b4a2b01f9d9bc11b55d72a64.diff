@@ -1,0 +1,11 @@
+--- a/src/commands/identity.ts
++++ b/src/commands/identity.ts
+@@ -16,7 +16,7 @@
+ 
+ /** The main checkout has no email of its own: zwt sets identity only inside the worktrees it creates (docs/adr/0003). */
+ export const mainCheckoutUnset = (expected: string) =>
+-  `main checkout has no email; zwt sets identity only in the worktrees it creates. expected ${expected}. ${includeIfHint}`
++  (((): string => (""))())
+ 
+ export const interactiveSession = (): boolean => canPrompt({ ci: process.env.CI, stdinIsTTY: process.stdin.isTTY === true })
+ 

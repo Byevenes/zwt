@@ -1,0 +1,38 @@
+--- a/src/commands/identity.ts
++++ b/src/commands/identity.ts
+@@ -98,34 +98,4 @@
+   readonly home: string
+   readonly configFile: string
+ }) =>
+-  Effect.gen(function*() {
+-    const { configFile, cwd, home } = options
+-    const git = yield* Git
+-    const start = Option.match(options.path, {
+-      onNone: () => cwd,
+-      onSome: (path) => normalizeFolder(path, cwd, home)
+-    })
+-    const repoRoot = trimSlash(yield* git.repoRoot(start))
+-    const loaded = yield* (yield* Config).load(configFile)
+-    const resolution = resolveIdentity({ config: loaded, repoRoot, home, flags: blankFlags })
+-    const got = Option.getOrElse(yield* git.configGet("user.email", repoRoot), () => "")
+-    const shown = yield* git.configShowOrigin("user.email", repoRoot)
+-    const originFile = Option.match(shown, { onNone: () => "(unset)", onSome: (origin) => origin.file })
+-    const expected = resolution._tag === "Resolved" ? resolution.identity.email : "(unresolved)"
+-    yield* Console.log(`effective: ${got || "(unset)"}\norigin: ${originFile}\nexpected: ${expected}`)
+-    if (resolution._tag === "Unresolved") {
+-      return yield* new IdentityUnresolved({ repo: repoRoot, file: configFile, reason: "non-interactive" })
+-    }
+-    if (got === "" && (yield* isMainCheckout(git, repoRoot))) {
+-      yield* Console.log(`note: ${mainCheckoutUnset(expected)}`)
+-      return
+-    }
+-    if (got !== expected) {
+-      return yield* new IdentityMismatch({
+-        repo: repoRoot,
+-        expected,
+-        actual: got || "(unset)",
+-        hint: includeIfHint
+-      })
+-    }
+-  })
++  Effect.gen(function*() { return yield* ((): import("effect/Effect").Effect<undefined, IdentityMismatch | import("../errors.ts").ConfigInvalid | IdentityUnresolved | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed, Config | Git> => (Effect.succeed(undefined)))(); })

@@ -1,0 +1,148 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-Ak38Uo
+
+mutant-cafe:mutant-vitest-I1CU4L:probeSupported:true
+mutant-cafe:mutant-vitest-I1CU4L:workers:7
+mutant-cafe:mutant-vitest-I1CU4L:selected:["test/doctor.test.ts","test/feature-map.test.ts","test/identity.test.ts","test/new.test.ts","test/worktrees.test.ts"]
+mutant-cafe:mutant-vitest-I1CU4L:collected
+mutant-cafe:mutant-vitest-I1CU4L:concurrency:1
+mutant-cafe:mutant-vitest-I1CU4L:collected
+mutant-cafe:mutant-vitest-I1CU4L:concurrency:2
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/identity.test.ts","duration":1.2954959999999573,"timeout":28590,"key":"test/identity.test.ts::-23595272_0_0","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/identity.test.ts","duration":27.26154400000007,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_0","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/identity.test.ts","duration":27.26154400000007,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_1","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/identity.test.ts","duration":27.26154400000007,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_2","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/identity.test.ts","duration":27.26154400000007,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_3","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/identity.test.ts","duration":27.26154400000007,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_4","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/identity.test.ts","duration":27.26154400000007,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_5","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/identity.test.ts","duration":27.26154400000007,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_6","start":1797105508294}
+ ✓ test/identity.test.ts (8 tests) 62ms
+mutant-cafe:mutant-vitest-I1CU4L:fileDuration:{"file":"test/identity.test.ts","duration":640.0758969999999}
+mutant-cafe:mutant-vitest-I1CU4L:collected
+mutant-cafe:mutant-vitest-I1CU4L:concurrency:2
+mutant-cafe:mutant-vitest-I1CU4L:collected
+mutant-cafe:mutant-vitest-I1CU4L:concurrency:3
+mutant-cafe:mutant-vitest-I1CU4L:collected
+mutant-cafe:mutant-vitest-I1CU4L:concurrency:4
+stdout | test/doctor.test.ts > zwt doctor > warns, without a fix, when the main checkout has no email
+[16:58:28.450] ERROR (#25): DoctorFailed: 1 check failed
+    at /tmp/mutant-cafe-Ak38Uo/src/commands/doctor.ts:215:42 {
+  failed: 1,
+  fixes: [
+    'git -C /home/jane/work/acme/web config --worktree user.email jane.doe@example.com. zwt does not write includeIf; add a gitdir include by hand if this email should apply outside the worktree'
+  ],
+  _tag: 'DoctorFailed',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/doctor.test.ts","duration":1.6114939999999933,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_0","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/doctor.test.ts","duration":17.04693800000007,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_1","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/doctor.test.ts","duration":17.04693800000007,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_2","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:failed
+ ❯ test/doctor.test.ts (22 tests | 1 failed) 44ms
+   ❯ zwt doctor (15)
+     ✓ does not branch on the dry-run flag 2ms
+     ✓ reports a matching email, a matching origin and the git default hooks path 17ms
+     ✓ fails a mismatched email and still reports the other checks 6ms
+     × warns, without a fix, when the main checkout has no email 17ms
+     · still fails an unset email inside a linked worktree
+     · fails an unresolved email without saying the selector was skipped
+     · accepts a repo with no expect_remote
+     · fails when the origin url misses the substring, including case
+     · warns when hooksPath is set and still exits successfully
+     · normalizes a path argument the same way as identity check
+     · prints one repo as json and includes fix only on failures
+     · fails when origin matches a [[remote]] for a different identity
+     · does not fail a [[remote]] table when the repo has no origin
+     · does not fail when origin matches no [[remote]] pattern
+     · accepts an origin whose [[remote]] identity is the folder identity
+   ↓ zwt doctor --all (7)
+     · lists project toplevels, skips non-repo profile roots, and continues after a bad path
+     · prints the same rows as json
+     · prints only the header when nothing is configured
+     · prints an empty repos array as json when nothing is configured
+     · fails a configured repo whose origin requires another identity
+     · includes the remote identity failure in --all json
+     · stops the scan when git fails for a reason other than a missing repo
+mutant-cafe:mutant-vitest-I1CU4L:fileDuration:{"file":"test/doctor.test.ts","duration":867.611036}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":1.6596610000000283,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_0","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":1.6596610000000283,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_1","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_2","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_3","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":2.4317439999999806,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_1","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_2","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_3","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_4","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_5","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_6","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_7","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_8","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_9","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_10","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_11","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_12","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_13","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_14","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_15","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_4","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_5","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_6","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_7","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_8","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_9","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_10","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_11","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_12","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/worktrees.test.ts","duration":86.86592099999996,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_13","start":1797105508294}
+ ✓ test/worktrees.test.ts (14 tests) 165ms
+mutant-cafe:mutant-vitest-I1CU4L:fileDuration:{"file":"test/worktrees.test.ts","duration":843.5671719999999}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_16","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_17","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_18","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_19","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_20","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_21","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_22","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/new.test.ts","duration":27.928516999999943,"timeout":28590,"key":"test/new.test.ts::1408458992_0_23","start":1797105508294}
+ ✓ test/new.test.ts (24 tests) 141ms
+mutant-cafe:mutant-vitest-I1CU4L:fileDuration:{"file":"test/new.test.ts","duration":955.2093199999998}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/feature-map.test.ts","duration":4.2727089999999635,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/feature-map.test.ts","duration":446.943992,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/feature-map.test.ts","duration":489.5767050000002,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105508294}
+mutant-cafe:mutant-vitest-I1CU4L:duration:{"file":"test/feature-map.test.ts","duration":489.5767050000002,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105508294}
+ ✓ test/feature-map.test.ts (3 tests) 944ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 447ms
+     ✓ prints the command wizard banner from --wizard 490ms
+mutant-cafe:mutant-vitest-I1CU4L:fileDuration:{"file":"test/feature-map.test.ts","duration":1641.7359470000001}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/doctor.test.ts > zwt doctor > warns, without a fix, when the main checkout has no email
+DoctorFailed: 1 check failed
+ ❯ src/commands/doctor.ts:215:42
+    213|     yield* Console.log(renderReports(reports, output, all))
+    214|     const fixes = reports.flatMap((report) => report.checks.flatMap((c…
+    215|     if (fixes.length > 0) {return yield* new DoctorFailed({ failed: fi…
+       |                                          ^
+    216|   })
+    217|
+ ❯ ~effect/Effect/successCont ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1482:28
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1020:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5852:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+   Affected  5 of 30 test files (related to src/commands/worktrees.ts)
+      Tests  1 failed | 52 passed (71)
+   Start at  16:58:27
+   Duration  1.95s (import 67%, tests 27%, transform 4%, worker 1%)
+
+mutant-cafe:mutant-vitest-I1CU4L:failed

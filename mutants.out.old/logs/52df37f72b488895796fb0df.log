@@ -1,0 +1,70 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-04BFH1
+
+mutant-cafe:mutant-vitest-KyuV2O:probeSupported:true
+mutant-cafe:mutant-vitest-KyuV2O:workers:7
+mutant-cafe:mutant-vitest-KyuV2O:selected:["test/feature-map.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-KyuV2O:collected
+mutant-cafe:mutant-vitest-KyuV2O:concurrency:1
+stdout | test/new.test.ts > zwt new with a fake Git layer > fails with BranchNotFound when the base is neither remote nor local
+[16:58:01.682] ERROR (#60): [Error: {"_tag":"Exists","path":"","branch":""}] {
+  _tag: 'Exists',
+  path: '',
+  branch: '',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-KyuV2O:collected
+mutant-cafe:mutant-vitest-KyuV2O:duration:{"file":"test/new.test.ts","duration":1.3526529999999752,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105481654}
+mutant-cafe:mutant-vitest-KyuV2O:duration:{"file":"test/new.test.ts","duration":10.205063999999993,"timeout":28590,"key":"test/new.test.ts::1408458992_0_1","start":1797105481654}
+mutant-cafe:mutant-vitest-KyuV2O:duration:{"file":"test/new.test.ts","duration":10.205063999999993,"timeout":28590,"key":"test/new.test.ts::1408458992_0_2","start":1797105481654}
+mutant-cafe:mutant-vitest-KyuV2O:duration:{"file":"test/new.test.ts","duration":10.205063999999993,"timeout":28590,"key":"test/new.test.ts::1408458992_0_3","start":1797105481654}
+mutant-cafe:mutant-vitest-KyuV2O:duration:{"file":"test/new.test.ts","duration":10.205063999999993,"timeout":28590,"key":"test/new.test.ts::1408458992_0_4","start":1797105481654}
+mutant-cafe:mutant-vitest-KyuV2O:duration:{"file":"test/new.test.ts","duration":10.205063999999993,"timeout":28590,"key":"test/new.test.ts::1408458992_0_5","start":1797105481654}
+mutant-cafe:mutant-vitest-KyuV2O:duration:{"file":"test/new.test.ts","duration":10.205063999999993,"timeout":28590,"key":"test/new.test.ts::1408458992_0_6","start":1797105481654}
+mutant-cafe:mutant-vitest-KyuV2O:failed
+ ❯ test/new.test.ts (24 tests | 1 failed) 33ms
+   ❯ zwt new with a fake Git layer (24)
+     ✓ does not branch on the dry-run flag 1ms
+     ✓ keeps the branch when it already existed before the failed worktree add 10ms
+     ✓ fetches the base and creates the branch from origin 6ms
+     ✓ does not rewrite info/exclude when the scratch dir is already listed 3ms
+     ✓ creates info/exclude when the file is missing 2ms
+     ✓ appends a configured scratch_dir 2ms
+     ✓ reports the existing worktree on re-run 2ms
+     × fails with BranchNotFound when the base is neither remote nor local 4ms
+     · fails with IdentityUnresolved outside every profile, before any write
+     · rejects slugs that would escape the worktrees dir
+     · uses the selected identity and can save it for the folder
+     · applies the selected identity when the folder save is declined
+     · fails with IdentityMismatch when the worktree email does not stick
+     · rejects an unknown --identity before any write
+     · an --email flag is what gets written, ahead of the project
+     · warns when origin requires another identity and still creates the worktree
+     · refuses to create when --strict and origin requires another identity
+     · does not warn when the repo has no origin
+     · does not warn when origin matches no [[remote]] pattern
+     · does not warn when the folder already uses the identity origin requires
+     · leaves an existing worktree alone when origin would require another identity
+     · creates the branch named by the profile template
+     · does not fetch or create a worktree when the ticket key is missing
+     · does not create a worktree when the template renders an empty branch
+mutant-cafe:mutant-vitest-KyuV2O:fileDuration:{"file":"test/new.test.ts","duration":300.00178399999993}
+mutant-cafe:mutant-vitest-KyuV2O:concurrency:1
+ ✓ test/feature-map.test.ts (3 tests) 1ms
+mutant-cafe:mutant-vitest-KyuV2O:fileDuration:{"file":"test/feature-map.test.ts","duration":280.02411100000006}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/new.test.ts > zwt new with a fake Git layer > fails with BranchNotFound when the base is neither remote nor local
+{ _tag: 'Exists', path: '', branch: '', stacks: [] }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/new.ts)
+      Tests  1 failed | 7 passed (27)
+   Start at  16:58:01
+   Duration  410ms (import 88%, tests 6%, transform 6%, worker 1%)
+
+mutant-cafe:mutant-vitest-KyuV2O:failed

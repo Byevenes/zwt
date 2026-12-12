@@ -1,0 +1,66 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-Ak38Uo
+
+mutant-cafe:mutant-vitest-mqd4SA:probeSupported:true
+mutant-cafe:mutant-vitest-mqd4SA:workers:7
+mutant-cafe:mutant-vitest-mqd4SA:selected:["test/feature-map.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-mqd4SA:collected
+mutant-cafe:mutant-vitest-mqd4SA:concurrency:1
+mutant-cafe:mutant-vitest-mqd4SA:collected
+mutant-cafe:mutant-vitest-mqd4SA:concurrency:2
+stdout | test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+[16:58:07.015] ERROR (#1): [Error: mutant.cafe]
+
+mutant-cafe:mutant-vitest-mqd4SA:duration:{"file":"test/new.test.ts","duration":2.102211000000011,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105487008}
+mutant-cafe:mutant-vitest-mqd4SA:failed
+ ❯ test/new.test.ts (24 tests | 1 failed) 12ms
+   ❯ zwt new with a fake Git layer (24)
+     ✓ does not branch on the dry-run flag 2ms
+     × keeps the branch when it already existed before the failed worktree add 7ms
+     · fetches the base and creates the branch from origin
+     · does not rewrite info/exclude when the scratch dir is already listed
+     · creates info/exclude when the file is missing
+     · appends a configured scratch_dir
+     · reports the existing worktree on re-run
+     · fails with BranchNotFound when the base is neither remote nor local
+     · fails with IdentityUnresolved outside every profile, before any write
+     · rejects slugs that would escape the worktrees dir
+     · uses the selected identity and can save it for the folder
+     · applies the selected identity when the folder save is declined
+     · fails with IdentityMismatch when the worktree email does not stick
+     · rejects an unknown --identity before any write
+     · an --email flag is what gets written, ahead of the project
+     · warns when origin requires another identity and still creates the worktree
+     · refuses to create when --strict and origin requires another identity
+     · does not warn when the repo has no origin
+     · does not warn when origin matches no [[remote]] pattern
+     · does not warn when the folder already uses the identity origin requires
+     · leaves an existing worktree alone when origin would require another identity
+     · creates the branch named by the profile template
+     · does not fetch or create a worktree when the ticket key is missing
+     · does not create a worktree when the template renders an empty branch
+mutant-cafe:mutant-vitest-mqd4SA:fileDuration:{"file":"test/new.test.ts","duration":276.77613699999995}
+mutant-cafe:mutant-vitest-mqd4SA:duration:{"file":"test/feature-map.test.ts","duration":5.342768999999976,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105487005}
+mutant-cafe:mutant-vitest-mqd4SA:duration:{"file":"test/feature-map.test.ts","duration":442.933281,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105487005}
+mutant-cafe:mutant-vitest-mqd4SA:duration:{"file":"test/feature-map.test.ts","duration":442.933281,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105487005}
+mutant-cafe:mutant-vitest-mqd4SA:duration:{"file":"test/feature-map.test.ts","duration":442.933281,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105487005}
+ ✓ test/feature-map.test.ts (3 tests) 852ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 443ms
+     ✓ prints the command wizard banner from --wizard 400ms
+mutant-cafe:mutant-vitest-mqd4SA:fileDuration:{"file":"test/feature-map.test.ts","duration":1114.080723}
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/new.ts)
+      Tests  1 failed | 4 passed (27)
+   Start at  16:58:06
+   Duration  1.23s (tests 62%, import 36%, transform 2%)
+
+mutant-cafe:mutant-vitest-mqd4SA:failed
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+Unknown Error: mutant.cafe
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

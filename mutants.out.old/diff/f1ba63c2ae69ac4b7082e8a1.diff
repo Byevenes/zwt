@@ -1,0 +1,31 @@
+--- a/src/commands/worktrees.ts
++++ b/src/commands/worktrees.ts
+@@ -212,27 +212,7 @@
+  * still resolves the base from that checkout, not from the worktree path.
+  */
+ const loadRepo = (options: { readonly cwd: string; readonly home: string; readonly configFile: string }) =>
+-  Effect.gen(function*() {
+-    const git = yield* Git
+-    const here = trimSlash(yield* git.repoRoot(options.cwd))
+-    const main = yield* mainCheckoutOf(git, here)
+-    const config = yield* (yield* Config).load(options.configFile)
+-    const base = resolveBase({ config, repoRoot: main, home: options.home })
+-    if (!(yield* git.refExists(base, main))) {return yield* new BranchNotFound({ branch: base, repo: main })}
+-    const listed = yield* git.listWorktrees(main)
+-    const inspected: Array<Inspected> = []
+-    for (const worktree of listed) {
+-      inspected.push(yield* inspectOne({ git, worktree, base, repo: main, current: here }))
+-    }
+-    return {
+-      git,
+-      config,
+-      base,
+-      prefix: resolvePrefix({ config, repoRoot: main, home: options.home }),
+-      repo: main,
+-      inspected
+-    }
+-  })
++  Effect.gen(function*() { return yield* ((): import("effect/Effect").Effect<{ git: GitShape; config: { readonly identity: { readonly [x: string]: { readonly name: string; readonly email: string; }; }; readonly version: 1; readonly worktrees_dir?: string; readonly scratch_dir?: string; readonly profile?: readonly { readonly match: string; readonly identity: string; readonly base_branch?: string; readonly branch_prefix?: string; readonly ticket_pattern?: string; readonly branch_template?: string; readonly expect_remote?: string; readonly guards?: readonly ("pre-commit" | "pre-push")[]; readonly open_command?: string; readonly agent_command?: string; }[]; readonly project?: readonly { readonly path: string; readonly email?: string; readonly base_branch?: string; readonly identity?: string; }[]; readonly remote?: readonly { readonly pattern: string; readonly identity: string; }[]; }; base: string; prefix: string; repo: string; inspected: Inspected[]; }, import("../errors.ts").ConfigInvalid | BranchNotFound | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed, Config | Git> => (Effect.fail(new BranchNotFound(({ "branch": "", "repo": "" })))))(); })
+ 
+ const deleteIfAsked = (options: {
+   readonly git: GitShape

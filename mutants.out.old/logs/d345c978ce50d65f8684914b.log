@@ -1,0 +1,118 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-Ak38Uo
+
+mutant-cafe:mutant-vitest-sfHJ2x:probeSupported:true
+mutant-cafe:mutant-vitest-sfHJ2x:workers:7
+mutant-cafe:mutant-vitest-sfHJ2x:selected:["test/feature-map.test.ts","test/status.integration.test.ts","test/status.test.ts"]
+mutant-cafe:mutant-vitest-sfHJ2x:collected
+mutant-cafe:mutant-vitest-sfHJ2x:concurrency:1
+mutant-cafe:mutant-vitest-sfHJ2x:collected
+mutant-cafe:mutant-vitest-sfHJ2x:concurrency:2
+mutant-cafe:mutant-vitest-sfHJ2x:collected
+mutant-cafe:mutant-vitest-sfHJ2x:concurrency:3
+stdout | test/status.test.ts > zwt status > prints branch, base, ahead/behind, dirty, and days for each worktree
+[16:58:10.715] ERROR (#1): Error [AssertionError]: expected '' to be 'repo | branch | base | ahead | behind…' // Object.is equality
+    at /tmp/mutant-cafe-Ak38Uo/test/status.test.ts:135:51 {
+  actual: '',
+  expected: 'repo | branch | base | ahead | behind | dirty | days\n' +
+    '/home/jane/work/acme/web | main | release | 1 | 0 | no | 3\n' +
+    '/home/jane/work/acme/worktrees/web/login | feature/login | release | 4 | 2 | yes | 0',
+  showDiff: true,
+  operator: 'strictEqual',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/status.test.ts","duration":4.460296000000028,"timeout":28590,"key":"test/status.test.ts::2034873348_0_0","start":1797105490684}
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/status.test.ts","duration":4.460296000000028,"timeout":28590,"key":"test/status.test.ts::2034873348_0_1","start":1797105490684}
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/status.test.ts","duration":4.460296000000028,"timeout":28590,"key":"test/status.test.ts::2034873348_1_0","start":1797105490684}
+mutant-cafe:mutant-vitest-sfHJ2x:failed
+ ❯ test/status.test.ts (16 tests | 1 failed) 43ms
+   ✓ status helpers (2)
+     ✓ counts whole days and treats a future timestamp as today 4ms
+     ✓ reads porcelain -z paths, including a rename's new name 2ms
+   ❯ zwt status (11)
+     ✓ does not branch on the dry-run flag 4ms
+     × prints branch, base, ahead/behind, dirty, and days for each worktree 31ms
+     · prints a versioned json document
+     · marks a prunable worktree as missing and never runs git inside its folder
+     · resolves a path argument from the home directory
+     · leaves ahead and behind empty when the base ref is missing
+     · uses the commit time when a dirty path cannot be stat'ed
+     · names a detached checkout and still compares it to the base
+     · treats a bare checkout as clean
+     · does not hide a status failure that is not a bare checkout
+     · fails when the path is not a repository
+   ↓ zwt status --all (3)
+     · lists each repository once and skips a path that is not a repo
+     · prints an empty versioned document when nothing is configured
+     · stops the scan when git fails for a reason other than a missing repo
+mutant-cafe:mutant-vitest-sfHJ2x:fileDuration:{"file":"test/status.test.ts","duration":427.2367230000001}
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/status.integration.test.ts","duration":0.10848699999996825,"timeout":0,"key":"test/status.integration.test.ts::hook::1997359582beforeAll","start":1797105490684}
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/status.integration.test.ts","duration":616.272732,"timeout":28590,"key":"test/status.integration.test.ts::1997359582_0_0","start":1797105490613}
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/feature-map.test.ts","duration":6.911442000000022,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105490613}
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/feature-map.test.ts","duration":611.56467,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105490613}
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/feature-map.test.ts","duration":611.56467,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105490613}
+mutant-cafe:mutant-vitest-sfHJ2x:duration:{"file":"test/feature-map.test.ts","duration":611.56467,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105490613}
+ ✓ test/feature-map.test.ts (3 tests) 1044ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 612ms
+     ✓ prints the command wizard banner from --wizard 423ms
+mutant-cafe:mutant-vitest-sfHJ2x:fileDuration:{"file":"test/feature-map.test.ts","duration":1339.8088659999999}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/status.integration.test.ts > zwt status end to end (real git, temp repos) > prints the same rows as text from a linked worktree
+AssertionError: expected '\n' to contain 'repo | branch | base | ahead | behind…'
+
+- Expected
++ Received
+
+- repo | branch | base | ahead | behind | dirty | days
++
++
+
+ ❯ test/status.integration.test.ts:130:27
+    128|     const result = zwt(feature, "status", "--config", configPath)
+    129|     expect(result.status).toBe(0)
+    130|     expect(result.stdout).toContain("repo | branch | base | ahead | be…
+       |                           ^
+    131|     expect(result.stdout).toContain("| feature | main | 1 | 1 | yes | …
+    132|     expect(result.stdout).toContain(`| main | main | 0 | 0 | no | ${ma…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/status.test.ts > zwt status > prints branch, base, ahead/behind, dirty, and days for each worktree
+AssertionError: expected '' to be 'repo | branch | base | ahead | behind…' // Object.is equality
+
+- Expected
++ Received
+
+- repo | branch | base | ahead | behind | dirty | days
+- /home/jane/work/acme/web | main | release | 1 | 0 | no | 3
+- /home/jane/work/acme/worktrees/web/login | feature/login | release | 4 | 2 | yes | 0
+
+ ❯ test/status.test.ts:135:51
+    133|     return Effect.gen(function*() {
+    134|       yield* status()
+    135|       expect(logged(yield* TestConsole.logLines)).toBe(table)
+       |                                                   ^
+    136|       expect(yield* (yield* DryRunLog).planned).toEqual([])
+    137|       expect(fake.calls.every(isReadOnly)).toBe(true)
+ ❯ ~effect/Effect/successCont ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1482:28
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1020:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5852:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (3)
+   Affected  3 of 30 test files (related to src/commands/status.ts)
+      Tests  2 failed | 7 passed (25)
+   Start at  16:58:10
+   Duration  1.52s (tests 55%, import 42%, transform 2%)
+
+mutant-cafe:mutant-vitest-sfHJ2x:failed
