@@ -226,7 +226,7 @@ export const importIdentities = (
   }))
 }
 
-const tomlString = (value: string) => JSON.stringify(value)
+const tomlString = (value: string) => JSON.stringify(value).replaceAll("\u007f", String.raw`\u007f`)
 
 const tomlKey = (key: string) => /^[A-Za-z0-9_-]+$/.test(key) ? key : JSON.stringify(key)
 

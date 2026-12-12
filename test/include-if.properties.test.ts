@@ -71,7 +71,7 @@ describe("importIdentities", () => {
 
 describe("renderZwtToml", () => {
   const drafts = Schema.Array(Schema.Struct({
-    name: word(["a", " ", "\"", "\\", "\u0000", "\u001f", "\u2028", "\u00e9", "\u{1F600}", "#", "'", "\n", "["], { min: 0, max: 6 }),
+    name: word(["a", " ", "\u007f", "\"", "\\", "\u0000", "\u001f", "\u2028", "\u00e9", "\u{1F600}", "#", "'", "\n", "["], { min: 0, max: 6 }),
     local: word(lower, { min: 1, max: 6 }),
     matches: Schema.Array(word(["a", "b", "/", "~", "**"], { min: 1, max: 5 })).check(Schema.isMaxLength(3))
   })).check(Schema.isMinLength(1), Schema.isMaxLength(4))
