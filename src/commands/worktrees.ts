@@ -32,6 +32,13 @@ export const mainWorktreePath = (commonDir: string): string | undefined => {
 export const mainCheckoutOf = (git: GitShape, here: string) =>
   git.commonDir(here).pipe(Effect.map((commonDir) => mainWorktreePath(commonDir) ?? here))
 
+/** True when `here` is the main checkout, not a linked worktree. A git failure counts as no. */
+export const isMainCheckout = (git: GitShape, here: string) =>
+  mainCheckoutOf(git, here).pipe(
+    Effect.map((main) => main === here),
+    Effect.orElseSucceed(() => false)
+  )
+
 export interface WorktreeRow {
   readonly path: string
   readonly branch: string

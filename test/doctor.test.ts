@@ -125,6 +125,35 @@ describe("zwt doctor", () => {
     }).pipe(Effect.provide(provide(fake)))
   })
 
+  it.effect("warns, without a fix, when the main checkout has no email", () => {
+    const fake = Git.fake({
+      ...matching,
+      "config --get user.email": new GitCommandFailed({ args: ["config", "--get", "user.email"], exitCode: 1, stderr: "" }),
+      "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git`
+    })
+    return Effect.gen(function*() {
+      yield* doctor()
+      const text = logged(yield* TestConsole.logLines)
+      expect(text).toContain("identity warn main checkout has no email")
+      expect(text).toContain("expected jane.doe@example.com")
+      expect(text).not.toContain("fix:")
+      expect(fake.calls.some(isWrite)).toBe(false)
+    }).pipe(Effect.provide(provide(fake)))
+  })
+
+  it.effect("still fails an unset email inside a linked worktree", () => {
+    const fake = Git.fake({
+      ...matching,
+      "config --get user.email": new GitCommandFailed({ args: ["config", "--get", "user.email"], exitCode: 1, stderr: "" }),
+      "rev-parse --path-format=absolute --git-common-dir": "/home/jane/work/acme/elsewhere/.git"
+    })
+    return Effect.gen(function*() {
+      const error = yield* Effect.flip(doctor())
+      expect(error._tag).toBe("DoctorFailed")
+      expect(logged(yield* TestConsole.logLines)).toContain("identity fail")
+    }).pipe(Effect.provide(provide(fake)))
+  })
+
   it.effect("fails an unresolved email without saying the selector was skipped", () => {
     const outside = "/srv/other/tool"
     const fake = Git.fake({
