@@ -1,0 +1,11 @@
+--- a/src/commands/new.ts
++++ b/src/commands/new.ts
+@@ -24,7 +24,7 @@
+ import { Prompt } from "../services/Prompt.ts"
+ import { mainCheckoutOf } from "./worktrees.ts"
+ 
+-const trimSlash = (path: string) => path.replace(/\/+$/, "")
++const trimSlash = (path: string) => (((): string => ("xyzzy"))())
+ 
+ export type NewResult =
+   | { readonly _tag: "Created"; readonly path: string; readonly branch: string; readonly base: string; readonly email: string }

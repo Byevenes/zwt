@@ -1,0 +1,20 @@
+--- a/src/commands/worktrees.ts
++++ b/src/commands/worktrees.ts
+@@ -212,7 +212,7 @@
+  * still resolves the base from that checkout, not from the worktree path.
+  */
+ const loadRepo = (options: { readonly cwd: string; readonly home: string; readonly configFile: string }) =>
+-  Effect.gen(function*() {
++  Effect.gen(function*() { return yield* ((): import("effect/Effect").Effect<{ git: GitShape; config: { readonly identity: { readonly [x: string]: { readonly name: string; readonly email: string; }; }; readonly version: 1; readonly worktrees_dir?: string; readonly scratch_dir?: string; readonly profile?: readonly { readonly match: string; readonly identity: string; readonly base_branch?: string; readonly branch_prefix?: string; readonly ticket_pattern?: string; readonly branch_template?: string; readonly expect_remote?: string; readonly guards?: readonly ("pre-commit" | "pre-push")[]; readonly open_command?: string; readonly agent_command?: string; }[]; readonly project?: readonly { readonly path: string; readonly email?: string; readonly base_branch?: string; readonly identity?: string; }[]; readonly remote?: readonly { readonly pattern: string; readonly identity: string; }[]; }; base: string; prefix: string; repo: string; inspected: Inspected[]; }, import("../errors.ts").ConfigInvalid | BranchNotFound | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed, Config | Git> => (((): import("effect/Effect").Effect<{ git: GitShape; config: { readonly identity: { readonly [x: string]: { readonly name: string; readonly email: string; }; }; readonly version: 1; readonly worktrees_dir?: string; readonly scratch_dir?: string; readonly profile?: readonly { readonly match: string; readonly identity: string; readonly base_branch?: string; readonly branch_prefix?: string; readonly ticket_pattern?: string; readonly branch_template?: string; readonly expect_remote?: string; readonly guards?: readonly ("pre-commit" | "pre-push")[]; readonly open_command?: string; readonly agent_command?: string; }[]; readonly project?: readonly { readonly path: string; readonly email?: string; readonly base_branch?: string; readonly identity?: string; }[]; readonly remote?: readonly { readonly pattern: string; readonly identity: string; }[]; }; base: string; prefix: string; repo: string; inspected: Inspected[]; }, import("../errors.ts").ConfigInvalid | BranchNotFound | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed, Config | Git> => Effect.gen(function* () {
+     const git = yield* Git
+     const here = trimSlash(yield* git.repoRoot(options.cwd))
+     const main = yield* mainCheckoutOf(git, here)
+@@ -232,7 +232,7 @@
+       repo: main,
+       inspected
+     }
+-  })
++  }))().pipe(Effect.catchTag("GitCommandFailed", () => Effect.die("mutant.cafe: swallowed GitCommandFailed")))))(); })
+ 
+ const deleteIfAsked = (options: {
+   readonly git: GitShape

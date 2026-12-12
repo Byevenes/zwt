@@ -1,0 +1,113 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-5SCeIJ
+
+mutant-cafe:mutant-vitest-62m8Nn:probeSupported:true
+mutant-cafe:mutant-vitest-62m8Nn:workers:7
+mutant-cafe:mutant-vitest-62m8Nn:selected:["test/feature-map.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-62m8Nn:collected
+mutant-cafe:mutant-vitest-62m8Nn:concurrency:1
+mutant-cafe:mutant-vitest-62m8Nn:collected
+mutant-cafe:mutant-vitest-62m8Nn:concurrency:2
+stdout | test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+[16:58:06.983] ERROR (#1): Error [AssertionError]: expected : unknown identity "" in  { …(2) } to be GitCommandFailed: git worktree add failed… { …(4) } // Object.is equality
+    at /tmp/mutant-cafe-5SCeIJ/test/new.test.ts:122:58 {
+  actual: { name: '', file: '', _tag: 'UnknownIdentity' },
+  expected: {
+    args: [ 'worktree', 'add' ],
+    exitCode: 128,
+    stderr: "fatal: a branch named 'feature/login' already exists",
+    _tag: 'GitCommandFailed'
+  },
+  showDiff: true,
+  operator: 'strictEqual',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-62m8Nn:duration:{"file":"test/new.test.ts","duration":1.2980380000000196,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105486972}
+mutant-cafe:mutant-vitest-62m8Nn:failed
+ ❯ test/new.test.ts (24 tests | 1 failed) 19ms
+   ❯ zwt new with a fake Git layer (24)
+     ✓ does not branch on the dry-run flag 1ms
+     × keeps the branch when it already existed before the failed worktree add 15ms
+     · fetches the base and creates the branch from origin
+     · does not rewrite info/exclude when the scratch dir is already listed
+     · creates info/exclude when the file is missing
+     · appends a configured scratch_dir
+     · reports the existing worktree on re-run
+     · fails with BranchNotFound when the base is neither remote nor local
+     · fails with IdentityUnresolved outside every profile, before any write
+     · rejects slugs that would escape the worktrees dir
+     · uses the selected identity and can save it for the folder
+     · applies the selected identity when the folder save is declined
+     · fails with IdentityMismatch when the worktree email does not stick
+     · rejects an unknown --identity before any write
+     · an --email flag is what gets written, ahead of the project
+     · warns when origin requires another identity and still creates the worktree
+     · refuses to create when --strict and origin requires another identity
+     · does not warn when the repo has no origin
+     · does not warn when origin matches no [[remote]] pattern
+     · does not warn when the folder already uses the identity origin requires
+     · leaves an existing worktree alone when origin would require another identity
+     · creates the branch named by the profile template
+     · does not fetch or create a worktree when the ticket key is missing
+     · does not create a worktree when the template renders an empty branch
+mutant-cafe:mutant-vitest-62m8Nn:fileDuration:{"file":"test/new.test.ts","duration":294.15471}
+mutant-cafe:mutant-vitest-62m8Nn:duration:{"file":"test/feature-map.test.ts","duration":3.9078480000000013,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105486972}
+mutant-cafe:mutant-vitest-62m8Nn:duration:{"file":"test/feature-map.test.ts","duration":415.81789799999996,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105486972}
+mutant-cafe:mutant-vitest-62m8Nn:duration:{"file":"test/feature-map.test.ts","duration":415.81789799999996,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105486972}
+mutant-cafe:mutant-vitest-62m8Nn:duration:{"file":"test/feature-map.test.ts","duration":415.81789799999996,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105486972}
+ ✓ test/feature-map.test.ts (3 tests) 822ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 416ms
+     ✓ prints the command wizard banner from --wizard 399ms
+mutant-cafe:mutant-vitest-62m8Nn:fileDuration:{"file":"test/feature-map.test.ts","duration":1091.042557}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+AssertionError: expected : unknown identity "" in  { …(2) } to be GitCommandFailed: git worktree add failed… { …(4) } // Object.is equality
+
+- Expected
++ Received
+
+- GitCommandFailed {
+-   "message": "git worktree add failed (exit 128): fatal: a branch named 'feature/login' already exists",
+-   "args": [
+-     "worktree",
+-     "add",
+-   ],
+-   "exitCode": 128,
+-   "stderr": "fatal: a branch named 'feature/login' already exists",
+-   "_tag": "GitCommandFailed",
++  {
++   "message": "unknown identity \"\" in ",
++   "name": "",
++   "file": "",
++   "_tag": "UnknownIdentity",
+  }
+
+ ❯ test/new.test.ts:122:58
+    120|     })
+    121|     return Effect.gen(function*() {
+    122|       expect(yield* Effect.flip(newWorktree(options()))).toBe(failed)
+       |                                                          ^
+    123|       expect(fake.calls.some((call) => call[0] === "branch")).toBe(fal…
+    124|     }).pipe(Effect.provide(runtime(fake)))
+ ❯ ~effect/Effect/successCont ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1482:28
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/core.ts:587:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5852:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/new.ts)
+      Tests  1 failed | 4 passed (27)
+   Start at  16:58:06
+   Duration  1.21s (tests 61%, import 37%, transform 2%)
+
+mutant-cafe:mutant-vitest-62m8Nn:failed

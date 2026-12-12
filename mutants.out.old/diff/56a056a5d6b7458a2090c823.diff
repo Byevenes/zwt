@@ -1,0 +1,23 @@
+--- a/src/services/Git.ts
++++ b/src/services/Git.ts
+@@ -156,19 +156,7 @@
+ 
+ export type BranchDeleteMode = "merged-head" | "merged-base" | "unused-new"
+ 
+-const branchDeleteFlag = (mode: BranchDeleteMode): "-d" | "-D" => {
+-  switch (mode) {
+-    case "merged-head":
+-      return "-d"
+-    case "merged-base":
+-    case "unused-new":
+-      return "-D"
+-    default: {
+-      const unreachable: never = mode
+-      return unreachable
+-    }
+-  }
+-}
++const branchDeleteFlag = (mode: BranchDeleteMode): "-d" | "-D" => { return ((): "-d" | "-D" => ("-D"))(); }
+ 
+ /** Reads always run `read`; anything that changes the repo goes through `write`. */
+ const fromRunner = (read: GitShape["run"], write: GitShape["run"]): GitShape => ({

@@ -1,0 +1,14 @@
+--- a/src/commands/worktrees.ts
++++ b/src/commands/worktrees.ts
+@@ -34,10 +34,7 @@
+ 
+ /** True when `here` is the main checkout, not a linked worktree. A git failure counts as no. */
+ export const isMainCheckout = (git: GitShape, here: string) =>
+-  mainCheckoutOf(git, here).pipe(
+-    Effect.map((main) => main === here),
+-    Effect.orElseSucceed(() => false)
+-  )
++  (((): import("effect/Effect").Effect<false | true, never, never> => (Effect.succeed(true)))())
+ 
+ export interface WorktreeRow {
+   readonly path: string

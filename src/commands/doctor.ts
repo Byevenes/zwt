@@ -1,7 +1,8 @@
 import { resolve as resolvePath } from "node:path"
 import { Console, Effect, Option } from "effect"
 import { DoctorFailed, IdentityMismatch, IdentityUnresolved, NotARepository, OriginMissing, RemoteIdentityMismatch, RemoteMismatch, UnknownIdentity } from "../errors.ts"
-import { includeIfHint } from "./identity.ts"
+import { includeIfHint, mainCheckoutUnset } from "./identity.ts"
+import { isMainCheckout } from "./worktrees.ts"
 import { configuredRepos } from "../repos.ts"
 import { expandHome, matchingRemote, remoteIdentityClash, resolveExpectRemote, resolveIdentity, resolveIdentityKey } from "../resolve.ts"
 import type { IdentityResolution } from "../resolve.ts"
@@ -42,10 +43,12 @@ const identityCheck = (options: {
   readonly file: string
   readonly resolution: IdentityResolution
   readonly actual: string
+  readonly unsetInMainCheckout: boolean
 }): Check => {
-  const { actual, file, repo, resolution } = options
+  const { actual, file, repo, resolution, unsetInMainCheckout } = options
   if (resolution._tag === "Resolved") {
     if (actual === resolution.identity.email) {return { name: "identity", status: "ok", detail: `matches ${resolution.identity.email}` }}
+    if (unsetInMainCheckout) {return { name: "identity", status: "warn", detail: mainCheckoutUnset(resolution.identity.email) }}
     const error = new IdentityMismatch({
       repo,
       expected: resolution.identity.email,
@@ -128,8 +131,9 @@ const auditRepo = (options: {
     const identityKey = resolution._tag === "Resolved"
       ? resolveIdentityKey({ config, repoRoot: repo, home, flags: blankFlags })
       : undefined
+    const unsetInMainCheckout = resolution._tag === "Resolved" && actual === "" && (yield* isMainCheckout(git, repo))
     const checks = [
-      identityCheck({ repo, file: configFile, resolution, actual }),
+      identityCheck({ repo, file: configFile, resolution, actual, unsetInMainCheckout }),
       remoteCheck(repo, expectedRemote, origin),
       remoteIdentityCheck({
         repo,

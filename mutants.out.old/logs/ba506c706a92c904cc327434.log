@@ -1,0 +1,82 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-04BFH1
+
+mutant-cafe:mutant-vitest-V4Evuf:probeSupported:true
+mutant-cafe:mutant-vitest-V4Evuf:workers:7
+mutant-cafe:mutant-vitest-V4Evuf:selected:["test/feature-map.test.ts","test/status.integration.test.ts","test/status.test.ts"]
+mutant-cafe:mutant-vitest-V4Evuf:collected
+mutant-cafe:mutant-vitest-V4Evuf:concurrency:1
+mutant-cafe:mutant-vitest-V4Evuf:collected
+mutant-cafe:mutant-vitest-V4Evuf:concurrency:2
+stdout | test/status.test.ts > zwt status > does not hide a status failure that is not a bare checkout
+[16:58:12.734] ERROR (#89): [Error: Unknown error: undefined]
+
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":1.4628910000000133,"timeout":28590,"key":"test/status.test.ts::2034873348_0_0","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":1.4628910000000133,"timeout":28590,"key":"test/status.test.ts::2034873348_0_1","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":1.4628910000000133,"timeout":28590,"key":"test/status.test.ts::2034873348_1_0","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":6.7780950000000075,"timeout":28590,"key":"test/status.test.ts::2034873348_1_1","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":8.805749999999989,"timeout":28590,"key":"test/status.test.ts::2034873348_1_2","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":8.805749999999989,"timeout":28590,"key":"test/status.test.ts::2034873348_1_3","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":8.805749999999989,"timeout":28590,"key":"test/status.test.ts::2034873348_1_4","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":8.805749999999989,"timeout":28590,"key":"test/status.test.ts::2034873348_1_5","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":8.805749999999989,"timeout":28590,"key":"test/status.test.ts::2034873348_1_6","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":8.805749999999989,"timeout":28590,"key":"test/status.test.ts::2034873348_1_7","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.test.ts","duration":8.805749999999989,"timeout":28590,"key":"test/status.test.ts::2034873348_1_8","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:failed
+ ❯ test/status.test.ts (16 tests | 1 failed) 40ms
+   ✓ status helpers (2)
+     ✓ counts whole days and treats a future timestamp as today 1ms
+     ✓ reads porcelain -z paths, including a rename's new name 1ms
+   ❯ zwt status (11)
+     ✓ does not branch on the dry-run flag 0ms
+     ✓ prints branch, base, ahead/behind, dirty, and days for each worktree 7ms
+     ✓ prints a versioned json document 9ms
+     ✓ marks a prunable worktree as missing and never runs git inside its folder 3ms
+     ✓ resolves a path argument from the home directory 2ms
+     ✓ leaves ahead and behind empty when the base ref is missing 2ms
+     ✓ uses the commit time when a dirty path cannot be stat'ed 4ms
+     ✓ names a detached checkout and still compares it to the base 1ms
+     ✓ treats a bare checkout as clean 2ms
+     × does not hide a status failure that is not a bare checkout 4ms
+     · fails when the path is not a repository
+   ↓ zwt status --all (3)
+     · lists each repository once and skips a path that is not a repo
+     · prints an empty versioned document when nothing is configured
+     · stops the scan when git fails for a reason other than a missing repo
+mutant-cafe:mutant-vitest-V4Evuf:fileDuration:{"file":"test/status.test.ts","duration":417.64145399999995}
+mutant-cafe:mutant-vitest-V4Evuf:collected
+mutant-cafe:mutant-vitest-V4Evuf:concurrency:2
+ ↓ test/feature-map.test.ts (3 tests)
+mutant-cafe:mutant-vitest-V4Evuf:fileDuration:{"file":"test/feature-map.test.ts","duration":451.05384399999997}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.integration.test.ts","duration":0.10304400000018177,"timeout":0,"key":"test/status.integration.test.ts::hook::1997359582beforeAll","start":1797105492699}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.integration.test.ts","duration":639.616195,"timeout":28590,"key":"test/status.integration.test.ts::1997359582_0_0","start":1797105492678}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.integration.test.ts","duration":639.616195,"timeout":28590,"key":"test/status.integration.test.ts::1997359582_0_1","start":1797105492678}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.integration.test.ts","duration":639.616195,"timeout":28590,"key":"test/status.integration.test.ts::1997359582_0_2","start":1797105492678}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.integration.test.ts","duration":639.616195,"timeout":28590,"key":"test/status.integration.test.ts::1997359582_0_3","start":1797105492678}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.integration.test.ts","duration":639.616195,"timeout":28590,"key":"test/status.integration.test.ts::1997359582_0_4","start":1797105492678}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.integration.test.ts","duration":875.3356549999999,"timeout":28590,"key":"test/status.integration.test.ts::1997359582_0_5","start":1797105492678}
+mutant-cafe:mutant-vitest-V4Evuf:duration:{"file":"test/status.integration.test.ts","duration":875.3356549999999,"timeout":0,"key":"test/status.integration.test.ts::hook::1997359582afterAll","start":1797105492678}
+ ✓ test/status.integration.test.ts (6 tests) 3306ms
+   ✓ zwt status end to end (real git, temp repos) (6)
+     ✓ reports ahead, behind, dirty, and days, and leaves the index alone 640ms
+     ✓ prints the same rows as text from a linked worktree 431ms
+     ✓ dry-run prints that there is nothing to write 412ms
+     ✓ lists every configured repo from a directory that is not a checkout 446ms
+     ✓ fails outside a repository when --all is absent 399ms
+     ✓ shows a worktree whose folder was deleted by hand as missing instead of failing 875ms
+mutant-cafe:mutant-vitest-V4Evuf:fileDuration:{"file":"test/status.integration.test.ts","duration":3526.10359}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/status.test.ts > zwt status > does not hide a status failure that is not a bare checkout
+Unknown Error: undefined
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed | 1 skipped (3)
+   Affected  3 of 30 test files (related to src/commands/status.ts)
+      Tests  1 failed | 17 passed (25)
+   Start at  16:58:12
+   Duration  3.67s (tests 76%, import 23%, transform 1%)
+
+mutant-cafe:mutant-vitest-V4Evuf:failed

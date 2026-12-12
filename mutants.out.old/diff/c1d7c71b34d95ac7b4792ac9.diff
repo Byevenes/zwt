@@ -1,0 +1,21 @@
+--- a/src/services/Git.ts
++++ b/src/services/Git.ts
+@@ -92,17 +92,7 @@
+   Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")))
+ 
+ const exec = (args: ReadonlyArray<string>, cwd: string) =>
+-  Effect.callback<string, GitCommandFailed>((resume) => {
+-    execFile("git", [...args], { cwd, env: repoScopedEnv() }, (error, stdout, stderr) => {
+-      if (error === null) {
+-        resume(Effect.succeed(stdout.trimEnd()))
+-        return
+-      }
+-      const exitCode = typeof error.code === "number" ? error.code : -1
+-      const cwdGone = error.code === "ENOENT" && !existsSync(cwd)
+-      resume(Effect.fail(new GitCommandFailed({ args, exitCode, stderr: cwdGone ? `path does not exist: ${cwd}` : stderr || error.message })))
+-    })
+-  })
++  (((): import("effect/Effect").Effect<string, GitCommandFailed, never> => (Effect.succeed("")))())
+ 
+ const headOf = (lines: ReadonlyArray<string>): WorktreeHead => {
+   const branch = lines.find((line) => line.startsWith("branch "))

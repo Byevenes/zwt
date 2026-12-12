@@ -7,11 +7,16 @@ import { Config } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
 import type { GitShape } from "../services/Git.ts"
 import { canPrompt, Prompt } from "../services/Prompt.ts"
+import { isMainCheckout } from "./worktrees.ts"
 
 const trimSlash = (path: string) => path.replace(/\/+$/, "")
 
 export const includeIfHint =
   "zwt does not write includeIf; add a gitdir include by hand if this email should apply outside the worktree"
+
+/** The main checkout has no email of its own: zwt sets identity only inside the worktrees it creates (docs/adr/0003). */
+export const mainCheckoutUnset = (expected: string) =>
+  `main checkout has no email; zwt sets identity only in the worktrees it creates. expected ${expected}. ${includeIfHint}`
 
 export const interactiveSession = (): boolean => canPrompt({ ci: process.env.CI, stdinIsTTY: process.stdin.isTTY === true })
 
@@ -110,6 +115,10 @@ export const checkIdentity = (options: {
     yield* Console.log(`effective: ${got || "(unset)"}\norigin: ${originFile}\nexpected: ${expected}`)
     if (resolution._tag === "Unresolved") {
       return yield* new IdentityUnresolved({ repo: repoRoot, file: configFile, reason: "non-interactive" })
+    }
+    if (got === "" && (yield* isMainCheckout(git, repoRoot))) {
+      yield* Console.log(`note: ${mainCheckoutUnset(expected)}`)
+      return
     }
     if (got !== expected) {
       return yield* new IdentityMismatch({

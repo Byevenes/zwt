@@ -1,0 +1,142 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-B6Y7hF
+
+mutant-cafe:mutant-vitest-1lvSkW:probeSupported:true
+mutant-cafe:mutant-vitest-1lvSkW:workers:7
+mutant-cafe:mutant-vitest-1lvSkW:selected:["test/doctor.test.ts","test/feature-map.test.ts","test/identity.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-1lvSkW:collected
+mutant-cafe:mutant-vitest-1lvSkW:concurrency:1
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":1.494658999999956,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_1","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_2","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_3","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_4","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_5","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_6","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_7","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_8","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_9","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_10","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_11","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_12","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_13","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_14","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_15","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_16","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_17","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_18","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_19","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_20","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_21","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_22","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/new.test.ts","duration":23.544449999999983,"timeout":28590,"key":"test/new.test.ts::1408458992_0_23","start":1797105463942}
+ ✓ test/new.test.ts (24 tests) 64ms
+mutant-cafe:mutant-vitest-1lvSkW:fileDuration:{"file":"test/new.test.ts","duration":462.8011430000001}
+mutant-cafe:mutant-vitest-1lvSkW:collected
+mutant-cafe:mutant-vitest-1lvSkW:concurrency:1
+mutant-cafe:mutant-vitest-1lvSkW:collected
+mutant-cafe:mutant-vitest-1lvSkW:collected
+stdout | test/doctor.test.ts > zwt doctor > warns, without a fix, when the main checkout has no email
+[16:57:44.166] ERROR (#25): Error [AssertionError]: expected 'identity warn xyzzy\nexpect_remote ok…' to contain 'identity warn main checkout has no em…'
+    at /tmp/mutant-cafe-B6Y7hF/test/doctor.test.ts:137:20 {
+  actual: 'identity warn xyzzy\n' +
+    'expect_remote ok origin contains gitlab.com:acme/\n' +
+    'remote_identity ok no [[remote]]\n' +
+    'hooksPath ok git default',
+  expected: 'identity warn main checkout has no email',
+  showDiff: true,
+  operator: 'strictEqual',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-1lvSkW:concurrency:2
+mutant-cafe:mutant-vitest-1lvSkW:concurrency:3
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/doctor.test.ts","duration":1.8491340000000491,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_0","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/doctor.test.ts","duration":14.475049000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_1","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/doctor.test.ts","duration":14.475049000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_2","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:failed
+ ❯ test/doctor.test.ts (22 tests | 1 failed) 43ms
+   ❯ zwt doctor (15)
+     ✓ does not branch on the dry-run flag 2ms
+     ✓ reports a matching email, a matching origin and the git default hooks path 14ms
+     ✓ fails a mismatched email and still reports the other checks 2ms
+     × warns, without a fix, when the main checkout has no email 23ms
+     · still fails an unset email inside a linked worktree
+     · fails an unresolved email without saying the selector was skipped
+     · accepts a repo with no expect_remote
+     · fails when the origin url misses the substring, including case
+     · warns when hooksPath is set and still exits successfully
+     · normalizes a path argument the same way as identity check
+     · prints one repo as json and includes fix only on failures
+     · fails when origin matches a [[remote]] for a different identity
+     · does not fail a [[remote]] table when the repo has no origin
+     · does not fail when origin matches no [[remote]] pattern
+     · accepts an origin whose [[remote]] identity is the folder identity
+   ↓ zwt doctor --all (7)
+     · lists project toplevels, skips non-repo profile roots, and continues after a bad path
+     · prints the same rows as json
+     · prints only the header when nothing is configured
+     · prints an empty repos array as json when nothing is configured
+     · fails a configured repo whose origin requires another identity
+     · includes the remote identity failure in --all json
+     · stops the scan when git fails for a reason other than a missing repo
+mutant-cafe:mutant-vitest-1lvSkW:fileDuration:{"file":"test/doctor.test.ts","duration":598.1529330000001}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/identity.test.ts","duration":1.6978179999999838,"timeout":28590,"key":"test/identity.test.ts::-23595272_0_0","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/identity.test.ts","duration":9.79050499999994,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_0","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/identity.test.ts","duration":9.79050499999994,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_1","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/identity.test.ts","duration":9.79050499999994,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_2","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/identity.test.ts","duration":9.79050499999994,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_3","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/identity.test.ts","duration":9.79050499999994,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_4","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/identity.test.ts","duration":9.79050499999994,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_5","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/identity.test.ts","duration":9.79050499999994,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_6","start":1797105463942}
+ ✓ test/identity.test.ts (8 tests) 28ms
+mutant-cafe:mutant-vitest-1lvSkW:fileDuration:{"file":"test/identity.test.ts","duration":567.662415}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/feature-map.test.ts","duration":4.416765000000055,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/feature-map.test.ts","duration":427.1625889999999,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/feature-map.test.ts","duration":533.021974,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105463942}
+mutant-cafe:mutant-vitest-1lvSkW:duration:{"file":"test/feature-map.test.ts","duration":533.021974,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105463942}
+ ✓ test/feature-map.test.ts (3 tests) 968ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 427ms
+     ✓ prints the command wizard banner from --wizard 533ms
+mutant-cafe:mutant-vitest-1lvSkW:fileDuration:{"file":"test/feature-map.test.ts","duration":1469.9757670000001}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/doctor.test.ts > zwt doctor > warns, without a fix, when the main checkout has no email
+AssertionError: expected 'identity warn xyzzy\nexpect_remote ok…' to contain 'identity warn main checkout has no em…'
+
+- Expected
++ Received
+
+- identity warn main checkout has no email
++ identity warn xyzzy
++ expect_remote ok origin contains gitlab.com:acme/
++ remote_identity ok no [[remote]]
++ hooksPath ok git default
+
+ ❯ test/doctor.test.ts:137:20
+    135|       yield* doctor()
+    136|       const text = logged(yield* TestConsole.logLines)
+    137|       expect(text).toContain("identity warn main checkout has no email…
+       |                    ^
+    138|       expect(text).toContain("expected jane.doe@example.com")
+    139|       expect(text).not.toContain("fix:")
+ ❯ ~effect/Effect/successCont ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1482:28
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1020:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5852:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+   Affected  4 of 30 test files (related to src/commands/identity.ts)
+      Tests  1 failed | 38 passed (57)
+   Start at  16:57:43
+   Duration  1.76s (import 61%, tests 36%, transform 3%, worker 1%)
+
+mutant-cafe:mutant-vitest-1lvSkW:failed

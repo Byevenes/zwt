@@ -1,0 +1,56 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-Ak38Uo
+
+mutant-cafe:mutant-vitest-qZi4NF:probeSupported:true
+mutant-cafe:mutant-vitest-qZi4NF:workers:7
+mutant-cafe:mutant-vitest-qZi4NF:selected:["test/feature-map.test.ts","test/status.integration.test.ts","test/status.test.ts"]
+mutant-cafe:mutant-vitest-qZi4NF:collected
+mutant-cafe:mutant-vitest-qZi4NF:concurrency:1
+mutant-cafe:mutant-vitest-qZi4NF:collected
+mutant-cafe:mutant-vitest-qZi4NF:concurrency:2
+mutant-cafe:mutant-vitest-qZi4NF:collected
+mutant-cafe:mutant-vitest-qZi4NF:concurrency:3
+mutant-cafe:mutant-vitest-qZi4NF:duration:{"file":"test/status.test.ts","duration":1.296514000000002,"timeout":5689,"key":"test/status.test.ts::2034873348_0_0","start":1797105492804}
+mutant-cafe:mutant-vitest-qZi4NF:duration:{"file":"test/status.test.ts","duration":1.296514000000002,"timeout":5689,"key":"test/status.test.ts::2034873348_0_1","start":1797105492804}
+mutant-cafe:mutant-vitest-qZi4NF:duration:{"file":"test/status.test.ts","duration":1.296514000000002,"timeout":5689,"key":"test/status.test.ts::2034873348_1_0","start":1797105492804}
+mutant-cafe:mutant-vitest-qZi4NF:duration:{"file":"test/feature-map.test.ts","duration":5.2947240000000875,"timeout":5689,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105492779}
+mutant-cafe:mutant-vitest-qZi4NF:duration:{"file":"test/feature-map.test.ts","duration":487.469958,"timeout":5689,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105492779}
+mutant-cafe:mutant-vitest-qZi4NF:duration:{"file":"test/feature-map.test.ts","duration":487.469958,"timeout":5689,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105492779}
+mutant-cafe:mutant-vitest-qZi4NF:duration:{"file":"test/feature-map.test.ts","duration":487.469958,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105492779}
+ ✓ test/feature-map.test.ts (3 tests) 877ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 487ms
+     ✓ prints the command wizard banner from --wizard 382ms
+mutant-cafe:mutant-vitest-qZi4NF:fileDuration:{"file":"test/feature-map.test.ts","duration":1284.502504}
+stdout | test/status.test.ts > zwt status > prints branch, base, ahead/behind, dirty, and days for each worktree
+[16:58:18.502] ERROR (#1): [Error [InterruptError]: All fibers interrupted without error] {
+  [cause]: InterruptCause: The fiber was interrupted by:
+      at fiber (unknown) {
+    [cause]: undefined
+  }
+}
+
+mutant-cafe:mutant-vitest-qZi4NF:failed
+ ❯ test/status.test.ts (16 tests | 1 failed) 5711ms
+   ✓ status helpers (2)
+     ✓ counts whole days and treats a future timestamp as today 1ms
+     ✓ reads porcelain -z paths, including a rename's new name 1ms
+   ❯ zwt status (11)
+     ✓ does not branch on the dry-run flag 0ms
+     × prints branch, base, ahead/behind, dirty, and days for each worktree 5698ms
+     · prints a versioned json document
+     · marks a prunable worktree as missing and never runs git inside its folder
+     · resolves a path argument from the home directory
+     · leaves ahead and behind empty when the base ref is missing
+     · uses the commit time when a dirty path cannot be stat'ed
+     · names a detached checkout and still compares it to the base
+     · treats a bare checkout as clean
+     · does not hide a status failure that is not a bare checkout
+     · fails when the path is not a repository
+   ↓ zwt status --all (3)
+     · lists each repository once and skips a path that is not a repo
+     · prints an empty versioned document when nothing is configured
+     · stops the scan when git fails for a reason other than a missing repo
+mutant-cafe:mutant-vitest-qZi4NF:fileDuration:{"file":"test/status.test.ts","duration":6102.876317}
+
+Vitest timed out after 12638ms overall, including startup.

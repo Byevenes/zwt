@@ -38,4 +38,13 @@ describe("Git live layer against a temp repo", () => {
       expect(existsSync(join(path, ".git"))).toBe(true)
       expect(yield* git.run(["branch", "--show-current"], path)).toBe("feat/x")
     }).pipe(Effect.provide(Git.live)))
+
+  it.effect("says the folder does not exist instead of blaming git when cwd is gone", () =>
+    Effect.gen(function*() {
+      const git = yield* Git
+      const gone = join(root, "deleted-by-hand")
+      const failed = yield* Effect.flip(git.run(["status"], gone))
+      expect(failed.stderr).toContain(`path does not exist: ${gone}`)
+      expect(failed.stderr).not.toContain("posix_spawn")
+    }).pipe(Effect.provide(Git.live)))
 })

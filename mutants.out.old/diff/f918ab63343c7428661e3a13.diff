@@ -1,0 +1,43 @@
+--- a/src/commands/doctor.ts
++++ b/src/commands/doctor.ts
+@@ -119,39 +119,7 @@
+   readonly configFile: string
+   readonly home: string
+ }) =>
+-  Effect.gen(function*() {
+-    const { config, configFile, home, repo } = options
+-    const git = yield* Git
+-    const resolution = resolveIdentity({ config, repoRoot: repo, home, flags: blankFlags })
+-    const actual = Option.getOrElse(yield* git.configGet("user.email", repo), () => "")
+-    const expectedRemote = resolveExpectRemote({ config, repoRoot: repo, home })
+-    const hasRemoteRules = (config.remote?.length ?? 0) > 0
+-    const origin = expectedRemote === undefined && !hasRemoteRules ? Option.none<string>() : yield* git.originUrl(repo)
+-    const hooksPath = yield* git.configGet("core.hooksPath", repo)
+-    const identityKey = resolution._tag === "Resolved"
+-      ? resolveIdentityKey({ config, repoRoot: repo, home, flags: blankFlags })
+-      : undefined
+-    const unsetInMainCheckout = resolution._tag === "Resolved" && actual === "" && (yield* isMainCheckout(git, repo))
+-    const checks = [
+-      identityCheck({ repo, file: configFile, resolution, actual, unsetInMainCheckout }),
+-      remoteCheck(repo, expectedRemote, origin),
+-      remoteIdentityCheck({
+-        repo,
+-        config,
+-        origin,
+-        identityKey,
+-        email: resolution._tag === "Resolved" ? resolution.identity.email : undefined
+-      }),
+-      hooksCheck(hooksPath)
+-    ]
+-    return {
+-      repo,
+-      currentEmail: actual.length === 0 ? "(unset)" : actual,
+-      expectedEmail: resolution._tag === "Resolved" ? resolution.identity.email : "(unresolved)",
+-      status: overall(checks),
+-      checks
+-    } satisfies RepoReport
+-  })
++  Effect.gen(function*() { return yield* ((): import("effect/Effect").Effect<{ repo: string; currentEmail: string; expectedEmail: string; status: CheckStatus; checks: Check[]; }, import("../errors.ts").GitCommandFailed, Git> => (Effect.succeed(({ "repo": "", "currentEmail": "", "expectedEmail": "", "status": ("fail" as const), "checks": [] }))))(); })
+ 
+ const missingRepo = (path: string, file: string): RepoReport => {
+   const error = new NotARepository({ path, file })

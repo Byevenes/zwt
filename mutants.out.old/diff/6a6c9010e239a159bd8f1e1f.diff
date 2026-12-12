@@ -1,0 +1,17 @@
+--- a/src/commands/identity.ts
++++ b/src/commands/identity.ts
+@@ -98,7 +98,7 @@
+   readonly home: string
+   readonly configFile: string
+ }) =>
+-  Effect.gen(function*() {
++  Effect.gen(function*() { return yield* ((): import("effect/Effect").Effect<undefined, IdentityMismatch | import("../errors.ts").ConfigInvalid | IdentityUnresolved | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed, Config | Git> => (((): import("effect/Effect").Effect<undefined, IdentityMismatch | import("../errors.ts").ConfigInvalid | IdentityUnresolved | import("../errors.ts").ConfigNotFound | import("../errors.ts").GitCommandFailed, Config | Git> => Effect.gen(function* () {
+     const { configFile, cwd, home } = options
+     const git = yield* Git
+     const start = Option.match(options.path, {
+@@ -128,4 +128,4 @@
+         hint: includeIfHint
+       })
+     }
+-  })
++  }))().pipe(Effect.catchTag("ConfigInvalid", () => Effect.succeed(undefined)))))(); })

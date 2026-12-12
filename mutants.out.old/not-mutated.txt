@@ -1,0 +1,127 @@
+src/services/Git.ts:31:40: parseConfigOrigin.line.<callback>: callback position (not mutated yet)
+src/services/Git.ts:92:57: repoScopedEnv.<callback>: callback position (not mutated yet)
+src/services/Git.ts:95:45: exec.<callback>: callback position (not mutated yet)
+src/services/Git.ts:96:63: exec.<callback>: callback position (not mutated yet)
+src/services/Git.ts:108:29: headOf.branch.<callback>: callback position (not mutated yet)
+src/services/Git.ts:119:14: worktreeFlag.<callback>: callback position (not mutated yet)
+src/services/Git.ts:125:44: parseWorktrees.lines.<callback>: callback position (not mutated yet)
+src/services/Git.ts:126:29: parseWorktrees.path.<callback>: callback position (not mutated yet)
+src/services/Git.ts:139:48: parseWorktreeList.found.<callback>: callback position (not mutated yet)
+src/services/Git.ts:179:22: fromRunner.configGet.<callback>: callback position (not mutated yet)
+src/services/Git.ts:179:55: fromRunner.configGet.<callback>: callback position (not mutated yet)
+src/services/Git.ts:184:22: fromRunner.configGetLocal.<callback>: callback position (not mutated yet)
+src/services/Git.ts:184:55: fromRunner.configGetLocal.<callback>: callback position (not mutated yet)
+src/services/Git.ts:189:22: fromRunner.configShowOrigin.<callback>: callback position (not mutated yet)
+src/services/Git.ts:189:55: fromRunner.configShowOrigin.<callback>: callback position (not mutated yet)
+src/services/Git.ts:196:22: fromRunner.requireBranch.<callback>: callback position (not mutated yet)
+src/services/Git.ts:196:47: fromRunner.requireBranch.<callback>: callback position (not mutated yet)
+src/services/Git.ts:203:22: fromRunner.refExists.<callback>: callback position (not mutated yet)
+src/services/Git.ts:203:47: fromRunner.refExists.<callback>: callback position (not mutated yet)
+src/services/Git.ts:205:69: fromRunner.hasRemote.<callback>: callback position (not mutated yet)
+src/services/Git.ts:208:18: fromRunner.originUrl.<callback>: callback position (not mutated yet)
+src/services/Git.ts:209:22: fromRunner.originUrl.<callback>: callback position (not mutated yet)
+src/services/Git.ts:209:55: fromRunner.originUrl.<callback>: callback position (not mutated yet)
+src/services/Git.ts:214:18: fromRunner.commitOf.<callback>: callback position (not mutated yet)
+src/services/Git.ts:215:22: fromRunner.commitOf.<callback>: callback position (not mutated yet)
+src/services/Git.ts:215:55: fromRunner.commitOf.<callback>: callback position (not mutated yet)
+src/services/Git.ts:220:22: fromRunner.isAncestor.<callback>: callback position (not mutated yet)
+src/services/Git.ts:220:55: fromRunner.isAncestor.<callback>: callback position (not mutated yet)
+src/services/Git.ts:225:68: fromRunner.worktreeForBranch.<callback>: callback position (not mutated yet)
+src/services/Git.ts:230:22: fromRunner.aheadBehind.<callback>: callback position (not mutated yet)
+src/services/Git.ts:230:57: fromRunner.aheadBehind.<callback>: callback position (not mutated yet)
+src/services/Git.ts:235:9: fromRunner.statusPorcelain.<callback>: callback position (not mutated yet)
+src/services/Git.ts:236:9: fromRunner.statusPorcelain.<callback>: callback position (not mutated yet)
+src/services/Git.ts:241:18: fromRunner.committerUnix.<callback>: callback position (not mutated yet)
+src/services/Git.ts:245:22: fromRunner.committerUnix.<callback>: callback position (not mutated yet)
+src/services/Git.ts:245:57: fromRunner.committerUnix.<callback>: callback position (not mutated yet)
+src/services/Git.ts:260:16: Git.logging.<callback>: callback position (not mutated yet)
+src/services/Git.ts:265:22: Git.logging.write.<callback>: callback position (not mutated yet)
+src/services/Git.ts:266:27: Git.logging.write.<callback>: callback position (not mutated yet)
+src/services/Git.ts:275:16: Git.dryRun.<callback>: callback position (not mutated yet)
+src/services/Git.ts:280:36: Git.dryRun.remember.scope.<callback>: callback position (not mutated yet)
+src/services/Git.ts:281:33: Git.dryRun.remember.scope.<callback>: callback position (not mutated yet)
+src/services/Git.ts:282:24: Git.dryRun.remember.scope.<callback>: callback position (not mutated yet)
+src/services/Git.ts:289:36: Git.dryRun.remember.<callback>: callback position (not mutated yet)
+src/services/Git.ts:296:42: Git.dryRun.recall.<callback>: callback position (not mutated yet)
+src/services/Git.ts:308:9: Git.dryRun.<callback>: callback position (not mutated yet)
+src/services/Git.ts:309:22: Git.dryRun.<callback>: callback position (not mutated yet)
+src/services/Git.ts:313:9: Git.dryRun.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:33:39: mainCheckoutOf.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:38:16: isMainCheckout.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:39:26: isMainCheckout.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:111:31: renderList.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:187:14: inspectOne.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:215:14: loadRepo.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:245:14: deleteIfAsked.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:257:14: listWorktrees.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:269:14: pruneMerged.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:318:14: removeWorktreeBySlug.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:325:38: removeWorktreeBySlug.matches.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:326:35: removeWorktreeBySlug.linked.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:327:31: removeWorktreeBySlug.exact.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:331:93: removeWorktreeBySlug.paths.<callback>: callback position (not mutated yet)
+src/commands/worktrees.ts:332:36: removeWorktreeBySlug.mainHit.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:37:14: applyWorktreeIdentity.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:40:35: applyWorktreeIdentity.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:46:84: applyWorktreeIdentity.got.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:58:14: listIdentities.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:60:55: listIdentities.lines.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:76:14: setIdentity.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:84:9: setIdentity.path.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:85:9: setIdentity.path.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:101:14: checkIdentity.<callback>: callback position (not mutated yet)
+src/commands/identity.ts:111:80: checkIdentity.got.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:37:15: overall.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:37:74: overall.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:122:14: auditRepo.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:126:79: auditRepo.actual.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:163:14: collectRepos.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:183:28: renderTable.rows.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:185:41: renderTable.rows.fixes.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:212:14: publish.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:214:35: publish.fixes.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:214:69: publish.fixes.<callback>: callback position (not mutated yet)
+src/commands/doctor.ts:226:14: runDoctor.<callback>: callback position (not mutated yet)
+src/commands/new.ts:37:14: ensureScratchExcluded.<callback>: callback position (not mutated yet)
+src/commands/new.ts:42:55: ensureScratchExcluded.current.<callback>: callback position (not mutated yet)
+src/commands/new.ts:57:14: chooseIdentity.<callback>: callback position (not mutated yet)
+src/commands/new.ts:80:14: enforceRemoteIdentity.<callback>: callback position (not mutated yet)
+src/commands/new.ts:125:14: dropUnusedBranch.<callback>: callback position (not mutated yet)
+src/commands/new.ts:143:14: newWorktree.<callback>: callback position (not mutated yet)
+src/commands/new.ts:186:22: newWorktree.<callback>: callback position (not mutated yet)
+src/commands/new.ts:197:23: newWorktree.<callback>: callback position (not mutated yet)
+src/commands/status.ts:88:26: renderText.lines.<callback>: callback position (not mutated yet)
+src/commands/status.ts:116:18: fileMtimeMs.<callback>: callback position (not mutated yet)
+src/commands/status.ts:134:14: activityDays.<callback>: callback position (not mutated yet)
+src/commands/status.ts:146:14: inspect.<callback>: callback position (not mutated yet)
+src/commands/status.ts:164:59: inspect.paths.<callback>: callback position (not mutated yet)
+src/commands/status.ts:179:14: rowsFor.<callback>: callback position (not mutated yet)
+src/commands/status.ts:194:14: allRows.<callback>: callback position (not mutated yet)
+src/commands/status.ts:219:14: runStatus.<callback>: callback position (not mutated yet)
+src/services/Git.ts:174:81: fromRunner: return not synthesizable (field run); inner functions mutated
+src/services/Git.ts:322:94: Git.fake: return not synthesizable (field layer); inner functions mutated
+src/commands/worktrees.ts:33:3: mainCheckoutOf: cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/worktrees.ts:187:26: inspectOne: 3 more values not generated (representative cap); cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/worktrees.ts:215:26: loadRepo: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor; return not synthesizable (field git)
+src/commands/worktrees.ts:245:26: deleteIfAsked: cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/worktrees.ts:257:26: listWorktrees: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/worktrees.ts:269:26: pruneMerged: 3 more values not generated (representative cap); cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/worktrees.ts:318:26: removeWorktreeBySlug: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/identity.ts:37:26: applyWorktreeIdentity: cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/identity.ts:58:26: listIdentities: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor
+src/commands/identity.ts:76:26: setIdentity: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/identity.ts:101:26: checkIdentity: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/doctor.ts:122:26: auditRepo: cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/doctor.ts:163:26: collectRepos: synthesis depth limit (4) reached; cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/doctor.ts:192:3: checkJson: 8 more values not generated (representative cap)
+src/commands/doctor.ts:196:42: repoJson: synthesis depth limit (4) reached
+src/commands/doctor.ts:226:26: runDoctor: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/new.ts:37:26: ensureScratchExcluded: cannot construct GitCommandFailed: class is not available as a value; import its constructor; cannot construct PlatformError: class is not available as a value; import its constructor
+src/commands/new.ts:57:26: chooseIdentity: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor
+src/commands/new.ts:80:26: enforceRemoteIdentity: cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/new.ts:102:105: rejectBranchName: return not synthesizable (field pipe)
+src/commands/new.ts:143:26: newWorktree: cannot construct IdentityMismatch: class is not available as a value; import its constructor; cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor; cannot construct PlatformError: class is not available as a value; import its constructor
+src/commands/status.ts:146:26: inspect: cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/status.ts:179:26: rowsFor: cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/status.ts:194:26: allRows: cannot construct GitCommandFailed: class is not available as a value; import its constructor
+src/commands/status.ts:219:26: runStatus: cannot construct ConfigInvalid: class is not available as a value; import its constructor; cannot construct ConfigNotFound: class is not available as a value; import its constructor; cannot construct GitCommandFailed: class is not available as a value; import its constructor

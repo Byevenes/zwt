@@ -1,0 +1,127 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-5SCeIJ
+
+mutant-cafe:mutant-vitest-5BmquO:probeSupported:true
+mutant-cafe:mutant-vitest-5BmquO:workers:7
+mutant-cafe:mutant-vitest-5BmquO:selected:["test/doctor.test.ts","test/feature-map.test.ts","test/identity.test.ts","test/new.test.ts","test/worktrees.test.ts"]
+mutant-cafe:mutant-vitest-5BmquO:collected
+mutant-cafe:mutant-vitest-5BmquO:collected
+mutant-cafe:mutant-vitest-5BmquO:concurrency:1
+mutant-cafe:mutant-vitest-5BmquO:concurrency:2
+mutant-cafe:mutant-vitest-5BmquO:collected
+mutant-cafe:mutant-vitest-5BmquO:concurrency:3
+stdout | test/worktrees.test.ts > zwt list, prune and rm > resolves the main checkout from the main checkout or from any linked worktree of it
+[16:58:25.908] ERROR (#1): Error: Property falsified after 1 run(s) and 2 shrink(s)
+Shrunk input: {
+  "parts": [" "],
+  "linked": " "
+}
+Failure: AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+    at file:///workspace/personal/zwt-fixes/node_modules/effect/dist/internal/effect.js:2596:35
+    at Module.<anonymous> (file:///workspace/personal/zwt-fixes/node_modules/effect/dist/internal/effect.js:2605:18)
+    at mainOf (/tmp/mutant-cafe-5SCeIJ/test/worktrees.test.ts:29:17)
+    at /tmp/mutant-cafe-5SCeIJ/test/worktrees.test.ts:125:12
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:163:18
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:145:101
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:68:18
+Replay: [0,"8286527762349681",0,0,[0,0],"PropertyError"]
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:73:59 {
+  [cause]: undefined
+}
+
+stdout | test/new.test.ts > zwt new with a fake Git layer > keeps the branch when it already existed before the failed worktree add
+[16:58:25.914] ERROR (#1): [Error [InterruptError]: All fibers interrupted without error] {
+  [cause]: InterruptCause: The fiber was interrupted by:
+      at fiber (unknown) {
+    [cause]: undefined
+  }
+}
+
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/worktrees.test.ts","duration":1.3764859999999999,"timeout":2596,"key":"test/worktrees.test.ts::-767325652_0_0","start":1797105505886}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/worktrees.test.ts","duration":1.3764859999999999,"timeout":2596,"key":"test/worktrees.test.ts::-767325652_0_1","start":1797105505886}
+mutant-cafe:mutant-vitest-5BmquO:failed
+ ❯ test/worktrees.test.ts (14 tests | 1 failed) 27ms
+   ❯ zwt list, prune and rm (14)
+     ✓ does not branch on the dry-run flag 1ms
+     ✓ reads the main checkout from the common git dir 0ms
+     × resolves the main checkout from the main checkout or from any linked worktree of it 24ms
+     · keeps the starting folder when the common dir is not a .git folder (bare repo)
+     · renders the list header
+     · lists path, branch, merged and dirty, including a missing directory
+     · refuses to prune unless --merged is set
+     · removes only clean merged linked worktrees and keeps their branches
+     · deletes a merged branch with -d or -D and never deletes the base
+     · keeps the worktree you are in
+     · rm refuses a dirty or unmerged worktree
+     · rm --force removes a dirty worktree and still keeps an unmerged branch
+     · rm deletes a merged branch only when asked, and is idempotent when absent
+     · rm refuses the main checkout, a locked worktree, the current directory and an ambiguous slug
+mutant-cafe:mutant-vitest-5BmquO:fileDuration:{"file":"test/worktrees.test.ts","duration":576.9315799999999}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/new.test.ts","duration":1.4464470000000347,"timeout":2596,"key":"test/new.test.ts::1408458992_0_0","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/new.test.ts","duration":1.4464470000000347,"timeout":2596,"key":"test/new.test.ts::1408458992_0_0","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/identity.test.ts","duration":1.2657540000000154,"timeout":2596,"key":"test/identity.test.ts::-23595272_0_0","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/identity.test.ts","duration":12.169815000000085,"timeout":2596,"key":"test/identity.test.ts::-23595272_1_0","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/identity.test.ts","duration":12.169815000000085,"timeout":2596,"key":"test/identity.test.ts::-23595272_1_1","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/identity.test.ts","duration":12.169815000000085,"timeout":2596,"key":"test/identity.test.ts::-23595272_1_2","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/identity.test.ts","duration":12.169815000000085,"timeout":2596,"key":"test/identity.test.ts::-23595272_1_3","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/identity.test.ts","duration":12.169815000000085,"timeout":2596,"key":"test/identity.test.ts::-23595272_1_4","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/identity.test.ts","duration":12.169815000000085,"timeout":2596,"key":"test/identity.test.ts::-23595272_1_5","start":1797105505869}
+mutant-cafe:mutant-vitest-5BmquO:duration:{"file":"test/identity.test.ts","duration":12.169815000000085,"timeout":2596,"key":"test/identity.test.ts::-23595272_1_6","start":1797105505869}
+ ✓ test/new.test.ts (24 tests | 23 skipped) 49ms
+mutant-cafe:mutant-vitest-5BmquO:fileDuration:{"file":"test/new.test.ts","duration":616.1315400000001}
+ ✓ test/identity.test.ts (8 tests) 48ms
+mutant-cafe:mutant-vitest-5BmquO:fileDuration:{"file":"test/identity.test.ts","duration":619.9504860000001}
+mutant-cafe:mutant-vitest-5BmquO:collected
+mutant-cafe:mutant-vitest-5BmquO:concurrency:3
+ ↓ test/doctor.test.ts (22 tests)
+mutant-cafe:mutant-vitest-5BmquO:fileDuration:{"file":"test/doctor.test.ts","duration":771.8200459999999}
+mutant-cafe:mutant-vitest-5BmquO:collected
+mutant-cafe:mutant-vitest-5BmquO:concurrency:3
+ ↓ test/feature-map.test.ts (3 tests)
+mutant-cafe:mutant-vitest-5BmquO:fileDuration:{"file":"test/feature-map.test.ts","duration":675.40391}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/worktrees.test.ts > zwt list, prune and rm > resolves the main checkout from the main checkout or from any linked worktree of it
+Error: Property falsified after 1 run(s) and 2 shrink(s)
+Shrunk input: {
+  "parts": [" "],
+  "linked": " "
+}
+Failure: AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+    at file:///workspace/personal/zwt-fixes/node_modules/effect/dist/internal/effect.js:2596:35
+    at Module.<anonymous> (file:///workspace/personal/zwt-fixes/node_modules/effect/dist/internal/effect.js:2605:18)
+    at mainOf (/tmp/mutant-cafe-5SCeIJ/test/worktrees.test.ts:29:17)
+    at /tmp/mutant-cafe-5SCeIJ/test/worktrees.test.ts:125:12
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:163:18
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:145:101
+    at file:///workspace/personal/zwt-fixes/node_modules/@effect/vitest/dist/internal/internal.js:68:18
+Replay: [0,"8286527762349681",0,0,[0,0],"PropertyError"]
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5876:35
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5889:18
+ ❯ mainOf test/worktrees.test.ts:29:17
+     27| const mainOf = (here: string, commonDir: string) => {
+     28|   const fake = Git.fake({ "rev-parse --path-format=absolute --git-comm…
+     29|   return Effect.runSync(
+       |                 ^
+     30|     Effect.gen(function*() {
+     31|       return yield* mainCheckoutOf(yield* Git, here)
+ ❯ test/worktrees.test.ts:125:12
+ ❯ ContImpl.andThenCont [as ~effect/Effect/successCont] ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1591:10
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/core.ts:587:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+ ❯ Module.<anonymous> ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5852:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed | 2 skipped (5)
+   Affected  5 of 30 test files (related to src/commands/worktrees.ts)
+      Tests  1 failed | 11 passed | 23 skipped (71)
+   Start at  16:58:25
+   Duration  1.06s (import 87%, transform 7%, tests 4%, worker 2%)
+
+mutant-cafe:mutant-vitest-5BmquO:failed

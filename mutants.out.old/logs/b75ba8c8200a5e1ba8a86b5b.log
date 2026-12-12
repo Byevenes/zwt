@@ -1,0 +1,258 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-B6Y7hF
+
+mutant-cafe:mutant-vitest-QyCuNn:probeSupported:true
+mutant-cafe:mutant-vitest-QyCuNn:workers:7
+mutant-cafe:mutant-vitest-QyCuNn:selected:["test/action-log.test.ts","test/doctor.test.ts","test/dry-run.test.ts","test/feature-map.test.ts","test/git.integration.test.ts","test/git.test.ts","test/identity.test.ts","test/launch.test.ts","test/new.test.ts","test/status.integration.test.ts","test/status.test.ts","test/sync.test.ts","test/worktrees.test.ts"]
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:1
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:2
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":1.527516999999989,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_6","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_7","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_8","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_9","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_10","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_11","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_12","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_13","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_14","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_15","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_16","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_17","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_18","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_19","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_20","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_21","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_22","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/new.test.ts","duration":27.074337000000014,"timeout":28590,"key":"test/new.test.ts::1408458992_0_23","start":1797105519556}
+ ✓ test/new.test.ts (24 tests) 88ms
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/new.test.ts","duration":404.291714}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":3.807581999999968,"timeout":28590,"key":"test/status.test.ts::2034873348_0_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":3.807581999999968,"timeout":28590,"key":"test/status.test.ts::2034873348_0_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":3.807581999999968,"timeout":28590,"key":"test/status.test.ts::2034873348_1_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_6","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_7","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_8","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_9","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_1_10","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_2_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_2_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.test.ts","duration":12.351449000000002,"timeout":28590,"key":"test/status.test.ts::2034873348_2_2","start":1797105519556}
+ ✓ test/status.test.ts (16 tests) 48ms
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/status.test.ts","duration":356.2809299999999}
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:2
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:2
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:3
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:4
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":2.881367999999952,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":5.241535999999996,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":5.241535999999996,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":5.241535999999996,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_6","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_7","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_8","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_9","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_10","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_11","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_12","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_13","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/sync.test.ts","duration":8.081289000000083,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_14","start":1797105519556}
+ ✓ test/sync.test.ts (15 tests) 46ms
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/sync.test.ts","duration":479.810076}
+stdout | test/git.test.ts > dry-run git config > does not record an origin read
+[16:58:39.783] ERROR (#74): GitCommandFailed: git  failed (exit 0): 
+    at /tmp/mutant-cafe-B6Y7hF/src/services/Git.ts:95:89
+    at exec (/tmp/mutant-cafe-B6Y7hF/src/services/Git.ts:95:158)
+    at /tmp/mutant-cafe-B6Y7hF/src/services/Git.ts:301:53 {
+  args: [],
+  exitCode: 0,
+  stderr: '',
+  _tag: 'GitCommandFailed',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_6","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_7","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_8","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_9","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_10","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_0_11","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_1_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_1_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_1_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_2_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/git.test.ts","duration":5.5965020000001005,"timeout":28590,"key":"test/git.test.ts::-908458114_2_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:failed
+ ❯ test/git.test.ts (18 tests | 1 failed) 59ms
+   ✓ fake Git layer (12)
+     ✓ maps a missing ref to BranchNotFound with a fix 6ms
+     ✓ reads config values and treats exit 1 as unset 1ms
+     ✓ sets worktree config without a --global argument 1ms
+     ✓ reads the origin url 1ms
+     ✓ treats a missing origin as an empty read 1ms
+     ✓ answers one command differently for each cwd 1ms
+     ✓ commitOf returns the oid and treats a missing ref as none 1ms
+     ✓ isAncestor is false when git exits 1 1ms
+     ✓ fast-forwards with a local fetch and no force flag 1ms
+     ✓ parses every worktree, and still finds one branch 1ms
+     ✓ parses ahead/behind counts 1ms
+     ✓ parses git config --show-origin 0ms
+   ✓ worktree porcelain (3)
+     ✓ parses branch, detached, locked and prunable worktrees 0ms
+     ✓ treats a bare checkout as clean 2ms
+     ✓ treats merge-base exit 1 as not an ancestor 1ms
+   ❯ dry-run git config (3)
+     ✓ remembers a worktree email so the later read matches the planned write 3ms
+     ✓ records worktree removal and a merged-base branch delete 1ms
+     × does not record an origin read 29ms
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/git.test.ts","duration":446.05941899999993}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":1.60287500000004,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_6","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_7","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_8","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_9","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_10","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_11","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_12","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_13","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_14","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/doctor.test.ts","duration":18.409082000000012,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_6","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":1.2547389999999723,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":1.2547389999999723,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_6","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_7","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_8","start":1797105519556}
+ ✓ test/doctor.test.ts (22 tests) 89ms
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/doctor.test.ts","duration":611.6197020000001}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_9","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_10","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_11","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_12","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/worktrees.test.ts","duration":70.01208699999995,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_13","start":1797105519556}
+ ✓ test/worktrees.test.ts (14 tests) 117ms
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/worktrees.test.ts","duration":558.686954}
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:4
+ ↓ test/action-log.test.ts (13 tests)
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/action-log.test.ts","duration":552.543706}
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:4
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:4
+mutant-cafe:mutant-vitest-QyCuNn:collected
+mutant-cafe:mutant-vitest-QyCuNn:concurrency:4
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/identity.test.ts","duration":1.9416610000000105,"timeout":28590,"key":"test/identity.test.ts::-23595272_0_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/identity.test.ts","duration":8.039675999999986,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/identity.test.ts","duration":8.039675999999986,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/identity.test.ts","duration":8.039675999999986,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/identity.test.ts","duration":8.039675999999986,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/identity.test.ts","duration":8.039675999999986,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/identity.test.ts","duration":8.039675999999986,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/identity.test.ts","duration":8.039675999999986,"timeout":28590,"key":"test/identity.test.ts::-23595272_1_6","start":1797105519556}
+ ✓ test/identity.test.ts (8 tests) 26ms
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/identity.test.ts","duration":255.91891700000005}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/status.integration.test.ts","duration":0.083498999999847,"timeout":0,"key":"test/status.integration.test.ts::hook::1997359582beforeAll","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":1.2890239999999835,"timeout":28590,"key":"test/launch.test.ts::652881315_0_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":9.772298999999975,"timeout":28590,"key":"test/launch.test.ts::652881315_0_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":9.772298999999975,"timeout":28590,"key":"test/launch.test.ts::652881315_0_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":9.772298999999975,"timeout":28590,"key":"test/launch.test.ts::652881315_0_3","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":9.772298999999975,"timeout":28590,"key":"test/launch.test.ts::652881315_0_4","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":9.772298999999975,"timeout":28590,"key":"test/launch.test.ts::652881315_0_5","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":9.772298999999975,"timeout":28590,"key":"test/launch.test.ts::652881315_0_6","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":9.772298999999975,"timeout":28590,"key":"test/launch.test.ts::652881315_0_7","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":9.772298999999975,"timeout":28590,"key":"test/launch.test.ts::652881315_0_8","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":48.50780899999995,"timeout":28590,"key":"test/launch.test.ts::652881315_1_0","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":62.566356999999925,"timeout":28590,"key":"test/launch.test.ts::652881315_1_1","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":62.566356999999925,"timeout":28590,"key":"test/launch.test.ts::652881315_1_2","start":1797105519556}
+mutant-cafe:mutant-vitest-QyCuNn:duration:{"file":"test/launch.test.ts","duration":62.566356999999925,"timeout":28590,"key":"test/launch.test.ts::652881315_1_3","start":1797105519556}
+ ✓ test/launch.test.ts (13 tests) 144ms
+mutant-cafe:mutant-vitest-QyCuNn:fileDuration:{"file":"test/launch.test.ts","duration":408.7208600000001}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/git.test.ts > dry-run git config > does not record an origin read
+GitCommandFailed: git  failed (exit 0): 
+ ❯ src/services/Git.ts:95:89
+     93|
+     94| const exec = (args: ReadonlyArray<string>, cwd: string) =>
+     95|   (((): import("effect/Effect").Effect<string, GitCommandFailed, never…
+       |                                                                                         ^
+     96|
+     97| const headOf = (lines: ReadonlyArray<string>): WorktreeHead => {
+ ❯ exec src/services/Git.ts:95:158
+ ❯ src/services/Git.ts:301:53
+ ❯ ~effect/Effect/successCont ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1482:28
+ ❯ FiberImpl.succeedWith ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:757:30
+ ❯ ContImpl.mapCont [as ~effect/Effect/successCont] ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1587:16
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1020:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/status.integration.test.ts > zwt status end to end (real git, temp repos) > reports ahead, behind, dirty, and days, and leaves the index alone
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ test/status.integration.test.ts:93:27
+     91|     const dirty = git(feature, ["status", "--porcelain"])
+     92|     const result = zwt(repo, "status", "--output", "json", "--config",…
+     93|     expect(result.status).toBe(0)
+       |                           ^
+     94|     expect(result.stderr).toBe("")
+     95|     const report = decodeReport(JSON.parse(result.stdout))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 7 passed | 1 skipped (13)
+   Affected  13 of 30 test files (related to src/services/Git.ts)
+      Tests  2 failed | 129 passed (149)
+   Start at  16:58:39
+   Duration  1.76s (import 79%, tests 14%, transform 5%, worker 1%)
+
+mutant-cafe:mutant-vitest-QyCuNn:failed

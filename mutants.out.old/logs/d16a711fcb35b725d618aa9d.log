@@ -1,0 +1,92 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-B6Y7hF
+
+mutant-cafe:mutant-vitest-TTvqOl:probeSupported:true
+mutant-cafe:mutant-vitest-TTvqOl:workers:7
+mutant-cafe:mutant-vitest-TTvqOl:selected:["test/feature-map.test.ts","test/new.test.ts"]
+mutant-cafe:mutant-vitest-TTvqOl:collected
+mutant-cafe:mutant-vitest-TTvqOl:concurrency:1
+mutant-cafe:mutant-vitest-TTvqOl:collected
+mutant-cafe:mutant-vitest-TTvqOl:concurrency:2
+stdout | test/new.test.ts > zwt new with a fake Git layer > does not fetch or create a worktree when the ticket key is missing
+[16:58:07.054] ERROR (#213): [Error: {"_tag":"Exists","path":"","branch":""}] {
+  _tag: 'Exists',
+  path: '',
+  branch: '',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":1.325462000000016,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_1","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_2","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_3","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_4","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_5","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_6","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_7","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_8","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_9","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_10","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_11","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_12","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_13","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_14","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_15","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_16","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_17","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_18","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_19","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_20","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/new.test.ts","duration":11.556296000000032,"timeout":28590,"key":"test/new.test.ts::1408458992_0_21","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:failed
+ ❯ test/new.test.ts (24 tests | 1 failed) 54ms
+   ❯ zwt new with a fake Git layer (24)
+     ✓ does not branch on the dry-run flag 1ms
+     ✓ keeps the branch when it already existed before the failed worktree add 12ms
+     ✓ fetches the base and creates the branch from origin 3ms
+     ✓ does not rewrite info/exclude when the scratch dir is already listed 3ms
+     ✓ creates info/exclude when the file is missing 2ms
+     ✓ appends a configured scratch_dir 2ms
+     ✓ reports the existing worktree on re-run 1ms
+     ✓ fails with BranchNotFound when the base is neither remote nor local 1ms
+     ✓ fails with IdentityUnresolved outside every profile, before any write 2ms
+     ✓ rejects slugs that would escape the worktrees dir 1ms
+     ✓ uses the selected identity and can save it for the folder 2ms
+     ✓ applies the selected identity when the folder save is declined 2ms
+     ✓ fails with IdentityMismatch when the worktree email does not stick 1ms
+     ✓ rejects an unknown --identity before any write 1ms
+     ✓ an --email flag is what gets written, ahead of the project 1ms
+     ✓ warns when origin requires another identity and still creates the worktree 2ms
+     ✓ refuses to create when --strict and origin requires another identity 1ms
+     ✓ does not warn when the repo has no origin 1ms
+     ✓ does not warn when origin matches no [[remote]] pattern 1ms
+     ✓ does not warn when the folder already uses the identity origin requires 2ms
+     ✓ leaves an existing worktree alone when origin would require another identity 1ms
+     ✓ creates the branch named by the profile template 1ms
+     × does not fetch or create a worktree when the ticket key is missing 3ms
+     · does not create a worktree when the template renders an empty branch
+mutant-cafe:mutant-vitest-TTvqOl:fileDuration:{"file":"test/new.test.ts","duration":344.690089}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/feature-map.test.ts","duration":4.756139999999959,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_0","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/feature-map.test.ts","duration":414.166862,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_1","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/feature-map.test.ts","duration":414.166862,"timeout":28590,"key":"test/feature-map.test.ts::-900812181_0_2","start":1797105487007}
+mutant-cafe:mutant-vitest-TTvqOl:duration:{"file":"test/feature-map.test.ts","duration":414.166862,"timeout":0,"key":"test/feature-map.test.ts::hook::-900812181_0afterAll","start":1797105487007}
+ ✓ test/feature-map.test.ts (3 tests) 813ms
+   ✓ feature map (3)
+     ✓ prints usage and global flags from --help 414ms
+     ✓ prints the command wizard banner from --wizard 391ms
+mutant-cafe:mutant-vitest-TTvqOl:fileDuration:{"file":"test/feature-map.test.ts","duration":1111.138874}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/new.test.ts > zwt new with a fake Git layer > does not fetch or create a worktree when the ticket key is missing
+{ _tag: 'Exists', path: '', branch: '', stacks: [] }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+   Affected  2 of 30 test files (related to src/commands/new.ts)
+      Tests  1 failed | 25 passed (27)
+   Start at  16:58:06
+   Duration  1.23s (tests 60%, import 37%, transform 3%)
+
+mutant-cafe:mutant-vitest-TTvqOl:failed

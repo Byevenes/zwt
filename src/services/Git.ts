@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process"
+import { existsSync } from "node:fs"
 import { Context, Effect, Layer, Match, Option, Ref } from "effect"
 import { actionResult } from "../action-log.ts"
 import { BranchNotFound, GitCommandFailed } from "../errors.ts"
@@ -82,6 +83,7 @@ export interface GitShape {
   /**
    * `merged-head` is `git branch -d`. `merged-base` is `git branch -D`, only for a
    * branch the caller already proved is an ancestor of the configured base but not of HEAD.
+   * `unused-new` is `git branch -D` for a branch the caller created itself and that no commit sits on.
    */
   readonly deleteLocalBranch: (branch: string, cwd: string, mode: BranchDeleteMode) => Effect.Effect<void, GitCommandFailed>
 }
@@ -97,7 +99,8 @@ const exec = (args: ReadonlyArray<string>, cwd: string) =>
         return
       }
       const exitCode = typeof error.code === "number" ? error.code : -1
-      resume(Effect.fail(new GitCommandFailed({ args, exitCode, stderr: stderr || error.message })))
+      const cwdGone = error.code === "ENOENT" && !existsSync(cwd)
+      resume(Effect.fail(new GitCommandFailed({ args, exitCode, stderr: cwdGone ? `path does not exist: ${cwd}` : stderr || error.message })))
     })
   })
 
@@ -151,13 +154,14 @@ export const parseAheadBehind = (
   return Option.some({ ahead, behind })
 }
 
-export type BranchDeleteMode = "merged-head" | "merged-base"
+export type BranchDeleteMode = "merged-head" | "merged-base" | "unused-new"
 
 const branchDeleteFlag = (mode: BranchDeleteMode): "-d" | "-D" => {
   switch (mode) {
     case "merged-head":
       return "-d"
     case "merged-base":
+    case "unused-new":
       return "-D"
     default: {
       const unreachable: never = mode

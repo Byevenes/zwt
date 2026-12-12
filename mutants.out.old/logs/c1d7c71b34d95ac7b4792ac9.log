@@ -1,0 +1,257 @@
+
+ RUN  v5.1.0 /tmp/mutant-cafe-04BFH1
+
+mutant-cafe:mutant-vitest-8aw6F2:probeSupported:true
+mutant-cafe:mutant-vitest-8aw6F2:workers:7
+mutant-cafe:mutant-vitest-8aw6F2:selected:["test/action-log.test.ts","test/doctor.test.ts","test/dry-run.test.ts","test/feature-map.test.ts","test/git.integration.test.ts","test/git.test.ts","test/identity.test.ts","test/launch.test.ts","test/new.test.ts","test/status.integration.test.ts","test/status.test.ts","test/sync.test.ts","test/worktrees.test.ts"]
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:1
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:2
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:3
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:4
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:5
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:6
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":3.770009000000016,"timeout":28590,"key":"test/new.test.ts::1408458992_0_0","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_1","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_2","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_3","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_4","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_5","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_6","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_7","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_8","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_9","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_10","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_11","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_12","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_13","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_14","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_15","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_16","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_17","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_18","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_19","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_20","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_21","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_22","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/new.test.ts","duration":16.38650899999999,"timeout":28590,"key":"test/new.test.ts::1408458992_0_23","start":1797105520424}
+ ✓ test/new.test.ts (24 tests) 70ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/new.test.ts","duration":378.06629200000003}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":1.7795900000000415,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_0","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":1.7795900000000415,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_1","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.057780999999977,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_2","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.057780999999977,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_3","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_4","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_5","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_6","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_7","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_8","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_9","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_10","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_11","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_12","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_13","start":1797105520424}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/sync.test.ts","duration":6.640915000000007,"timeout":28590,"key":"test/sync.test.ts::-601200005_0_14","start":1797105520424}
+ ✓ test/sync.test.ts (15 tests) 35ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/sync.test.ts","duration":344.09324000000004}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":3.080358999999987,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":3.080358999999987,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_2","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_3","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_4","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_5","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_6","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_7","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_8","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_9","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_10","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_11","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_12","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/worktrees.test.ts","duration":41.759059000000036,"timeout":28590,"key":"test/worktrees.test.ts::-767325652_0_13","start":1797105520412}
+ ✓ test/worktrees.test.ts (14 tests) 98ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/worktrees.test.ts","duration":362.63402099999996}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_2","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_3","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_4","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_5","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_6","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_7","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_8","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_9","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_10","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_0_11","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_1_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_1_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_1_2","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_2_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":5.4220000000000255,"timeout":28590,"key":"test/git.test.ts::-908458114_2_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.test.ts","duration":9.543634999999995,"timeout":28590,"key":"test/git.test.ts::-908458114_2_2","start":1797105520412}
+ ✓ test/git.test.ts (18 tests) 34ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/git.test.ts","duration":268.274437}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":1.544526000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_0_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":1.544526000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_0_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":1.544526000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_2","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_3","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_4","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_5","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_6","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_7","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_8","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_9","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_1_10","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_2_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_2_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.test.ts","duration":6.261700000000019,"timeout":28590,"key":"test/status.test.ts::2034873348_2_2","start":1797105520412}
+ ✓ test/status.test.ts (16 tests) 41ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/status.test.ts","duration":308.69671999999997}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":1.4329159999999774,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_2","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_3","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_4","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_5","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_6","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_7","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_8","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_9","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_10","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_11","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_12","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_13","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_0_14","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_2","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_3","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_4","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_5","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/doctor.test.ts","duration":10.630511000000013,"timeout":28590,"key":"test/doctor.test.ts::1819239607_1_6","start":1797105520412}
+ ✓ test/doctor.test.ts (22 tests) 46ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/doctor.test.ts","duration":408.34368799999993}
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:6
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":1.344867000000022,"timeout":28590,"key":"test/action-log.test.ts::361143401_0_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":1.344867000000022,"timeout":28590,"key":"test/action-log.test.ts::361143401_0_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":1.344867000000022,"timeout":28590,"key":"test/action-log.test.ts::361143401_0_2","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":1.344867000000022,"timeout":28590,"key":"test/action-log.test.ts::361143401_0_3","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":1.344867000000022,"timeout":28590,"key":"test/action-log.test.ts::361143401_0_4","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":18.38650700000005,"timeout":28590,"key":"test/action-log.test.ts::361143401_1_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":18.38650700000005,"timeout":28590,"key":"test/action-log.test.ts::361143401_1_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":18.38650700000005,"timeout":28590,"key":"test/action-log.test.ts::361143401_1_2","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":19.72720000000004,"timeout":28590,"key":"test/action-log.test.ts::361143401_1_3","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":19.72720000000004,"timeout":28590,"key":"test/action-log.test.ts::361143401_1_4","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":19.72720000000004,"timeout":0,"key":"test/action-log.test.ts::hook::361143401_1afterAll","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":19.72720000000004,"timeout":28590,"key":"test/action-log.test.ts::361143401_2_0","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":19.72720000000004,"timeout":28590,"key":"test/action-log.test.ts::361143401_2_1","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":19.72720000000004,"timeout":0,"key":"test/action-log.test.ts::hook::361143401_2afterAll","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":19.72720000000004,"timeout":0,"key":"test/action-log.test.ts::hook::361143401_3beforeAll","start":1797105520412}
+stdout | test/action-log.test.ts > Git.logging > logs a config write and a failed fetch, and ignores a read
+[16:58:40.751] ERROR (#40): Error [AssertionError]: expected { _id: 'Option', _tag: 'Some', …(1) } to deeply equal { _id: 'Option', _tag: 'Some', …(1) }
+    at /tmp/mutant-cafe-04BFH1/test/action-log.test.ts:231:56 {
+  actual: { _id: 'Option', _tag: 'Some', value: '' },
+  expected: { _id: 'Option', _tag: 'Some', value: 'jane@example.com' },
+  showDiff: true,
+  operator: 'deepStrictEqual',
+  [cause]: undefined
+}
+
+mutant-cafe:mutant-vitest-8aw6F2:failed
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/action-log.test.ts","duration":19.72720000000004,"timeout":0,"key":"test/action-log.test.ts::hook::361143401_3afterAll","start":1797105520412}
+ ❯ test/action-log.test.ts (13 tests | 1 failed) 131ms
+   ✓ action log format (5)
+     ✓ resolves the XDG state path 1ms
+     ✓ encodes one json object per line and skips a bad line 1ms
+     ✓ flattens a failure into a single result 0ms
+     ✓ drops the oldest lines and always keeps the newest 0ms
+     ✓ renders entries in file order 0ms
+   ✓ action log file (5)
+     ✓ appends json lines and keeps only the newest when the cap is one byte 18ms
+     ✓ caps the file to the newest line 8ms
+     ✓ reads a hand-written file and skips a broken line 1ms
+     ✓ warns and still succeeds when the log path is not a file 20ms
+     ✓ prints no actions, then the stored lines 6ms
+   ✓ logged writes (2)
+     ✓ records file writes and not their contents or reads 17ms
+     ✓ does not append a dry-run file write 2ms
+   ❯ Git.logging (1)
+     × logs a config write and a failed fetch, and ignores a read 19ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/action-log.test.ts","duration":479.8730350000001}
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:6
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:6
+ ↓ test/identity.test.ts (8 tests)
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/identity.test.ts","duration":251.09016800000006}
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:6
+ ↓ test/launch.test.ts (13 tests)
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/launch.test.ts","duration":259.49703900000003}
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:6
+ ↓ test/feature-map.test.ts (3 tests)
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/feature-map.test.ts","duration":244.97705200000001}
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:collected
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:6
+mutant-cafe:mutant-vitest-8aw6F2:concurrency:6
+ ✓ test/dry-run.test.ts (1 test) 1ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/dry-run.test.ts","duration":208.33955199999997}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.integration.test.ts","duration":0.02437000000008993,"timeout":0,"key":"test/git.integration.test.ts::hook::-1792395688beforeAll","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/git.integration.test.ts","duration":0.02437000000008993,"timeout":0,"key":"test/git.integration.test.ts::hook::-1792395688afterAll","start":1797105520412}
+ ✓ test/git.integration.test.ts (2 tests) 14ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/git.integration.test.ts","duration":268.58759399999997}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.integration.test.ts","duration":0.022441999999955442,"timeout":0,"key":"test/status.integration.test.ts::hook::1997359582beforeAll","start":1797105520412}
+mutant-cafe:mutant-vitest-8aw6F2:duration:{"file":"test/status.integration.test.ts","duration":0.022441999999955442,"timeout":0,"key":"test/status.integration.test.ts::hook::1997359582afterAll","start":1797105520412}
+ ✓ test/status.integration.test.ts (6 tests) 79ms
+mutant-cafe:mutant-vitest-8aw6F2:fileDuration:{"file":"test/status.integration.test.ts","duration":293.59939599999996}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/action-log.test.ts > Git.logging > logs a config write and a failed fetch, and ignores a read
+AssertionError: expected { _id: 'Option', _tag: 'Some', …(1) } to deeply equal { _id: 'Option', _tag: 'Some', …(1) }
+
+- Expected
++ Received
+
+  {
+    "_id": "Option",
+    "_tag": "Some",
+-   "value": "jane@example.com",
++   "value": "",
+  }
+
+ ❯ test/action-log.test.ts:231:56
+    229|     Effect.gen(function*() {
+    230|       const git = yield* Git
+    231|       expect(yield* git.configGet("user.email", repo)).toEqual(Option.…
+       |                                                        ^
+    232|       expect(yield* (yield* ActionLog).entries).toEqual([])
+    233|
+ ❯ ~effect/Effect/successCont ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1482:28
+ ❯ FiberImpl.succeedWith ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:757:30
+ ❯ ContImpl.mapCont [as ~effect/Effect/successCont] ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:1587:16
+ ❯ ~effect/Effect/evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/core.ts:587:30
+ ❯ FiberImpl.runLoop ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:700:41
+ ❯ FiberImpl.evaluate ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:635:23
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5755:9
+ ❯ ../../workspace/personal/zwt-fixes/node_modules/effect/src/internal/effect.ts:5833:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed | 3 skipped (13)
+   Affected  13 of 30 test files (related to src/services/Git.ts)
+      Tests  1 failed | 121 passed (155)
+   Start at  16:58:39
+   Duration  940ms (import 82%, tests 14%, transform 3%, worker 1%)
+
+mutant-cafe:mutant-vitest-8aw6F2:failed
