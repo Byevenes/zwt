@@ -104,6 +104,7 @@ describe("zwt status end to end (real git, temp repos)", () => {
         ahead: 0,
         behind: 0,
         dirty: false,
+        missing: false,
         daysSinceActivity: mainDays
       },
       {
@@ -113,6 +114,7 @@ describe("zwt status end to end (real git, temp repos)", () => {
         ahead: 1,
         behind: 1,
         dirty: true,
+        missing: false,
         daysSinceActivity: 0
       }
     ])
@@ -152,5 +154,35 @@ describe("zwt status end to end (real git, temp repos)", () => {
     const result = zwt(empty, "status", "--config", configPath)
     expect(result.status).not.toBe(0)
     expect(`${result.stdout}\n${result.stderr}`).toContain("rev-parse --show-toplevel")
+  })
+
+  it("shows a worktree whose folder was deleted by hand as missing instead of failing", () => {
+    const gone = join(root, "gone")
+    git(repo, ["worktree", "add", "-q", "-b", "gone", gone])
+    rmSync(gone, { recursive: true, force: true })
+    try {
+      const text = zwt(repo, "status", "--config", configPath)
+      expect(text.stderr).toBe("")
+      expect(text.status).toBe(0)
+      expect(text.stdout).toContain(`${gone} | gone | main | ? | ? | missing | ?`)
+      expect(text.stdout).toContain(`| main | main | 0 | 0 | no | ${mainDays}`)
+
+      const json = zwt(repo, "status", "--output", "json", "--config", configPath)
+      expect(json.status).toBe(0)
+      const row = decodeReport(JSON.parse(json.stdout)).worktrees.find((entry) => entry.branch === "gone")
+      expect(row).toEqual({
+        repo: gone,
+        branch: "gone",
+        base: "main",
+        ahead: null,
+        behind: null,
+        dirty: false,
+        missing: true,
+        daysSinceActivity: null
+      })
+    } finally {
+      git(repo, ["worktree", "prune"])
+      git(repo, ["branch", "-D", "gone"])
+    }
   })
 })

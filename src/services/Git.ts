@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process"
+import { existsSync } from "node:fs"
 import { Context, Effect, Layer, Match, Option, Ref } from "effect"
 import { actionResult } from "../action-log.ts"
 import { BranchNotFound, GitCommandFailed } from "../errors.ts"
@@ -97,7 +98,8 @@ const exec = (args: ReadonlyArray<string>, cwd: string) =>
         return
       }
       const exitCode = typeof error.code === "number" ? error.code : -1
-      resume(Effect.fail(new GitCommandFailed({ args, exitCode, stderr: stderr || error.message })))
+      const cwdGone = error.code === "ENOENT" && !existsSync(cwd)
+      resume(Effect.fail(new GitCommandFailed({ args, exitCode, stderr: cwdGone ? `path does not exist: ${cwd}` : stderr || error.message })))
     })
   })
 

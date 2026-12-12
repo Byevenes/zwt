@@ -147,7 +147,7 @@ describe("zwt status", () => {
       const parsed = decodeReport(JSON.parse(logged(yield* TestConsole.logLines)))
       expect(parsed.version).toBe(1)
       expect(parsed.worktrees).toEqual([
-        { repo, branch: "main", base: "release", ahead: 1, behind: 0, dirty: false, daysSinceActivity: 3 },
+        { repo, branch: "main", base: "release", ahead: 1, behind: 0, dirty: false, missing: false, daysSinceActivity: 3 },
         {
           repo: linked,
           branch: "feature/login",
@@ -155,10 +155,31 @@ describe("zwt status", () => {
           ahead: 4,
           behind: 2,
           dirty: true,
+          missing: false,
           daysSinceActivity: 0
         }
       ])
       expect(() => decodeReport({ worktrees: [] })).toThrow()
+    }).pipe(Effect.provide(provide(fake)))
+  })
+
+  it.effect("marks a prunable worktree as missing and never runs git inside its folder", () => {
+    const gone = "/home/jane/work/acme/worktrees/web/gone"
+    const fake = Git.fake({
+      ...responses,
+      "worktree list --porcelain": [
+        porcelain,
+        "",
+        `worktree ${gone}`,
+        "HEAD ccc",
+        "branch refs/heads/feature/gone",
+        "prunable gitdir file points to non-existent location"
+      ].join("\n")
+    })
+    return Effect.gen(function*() {
+      yield* status()
+      expect(logged(yield* TestConsole.logLines)).toBe(`${table}\n${gone} | feature/gone | release | ? | ? | missing | ?`)
+      expect(fake.calls.some((call) => call.join(" ").includes(gone))).toBe(false)
     }).pipe(Effect.provide(provide(fake)))
   })
 

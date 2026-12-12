@@ -13,6 +13,7 @@ const dayMs = 86_400_000
 /**
  * JSON document for `zwt status --output json`.
  * `version` is the schema. `ahead` / `behind` / `daysSinceActivity` are null when git cannot answer.
+ * `missing` is a worktree git lists as prunable: its folder is gone, so nothing else can be read from it.
  */
 export const StatusWorktreeSchema = Schema.Struct({
   repo: Schema.String,
@@ -21,6 +22,7 @@ export const StatusWorktreeSchema = Schema.Struct({
   ahead: Schema.NullOr(Schema.Number),
   behind: Schema.NullOr(Schema.Number),
   dirty: Schema.Boolean,
+  missing: Schema.Boolean,
   daysSinceActivity: Schema.NullOr(Schema.Number)
 })
 
@@ -90,7 +92,7 @@ const renderText = (rows: ReadonlyArray<StatusWorktree>): string => {
       row.base,
       countCell(row.ahead),
       countCell(row.behind),
-      row.dirty ? "yes" : "no",
+      row.missing ? "missing" : row.dirty ? "yes" : "no",
       countCell(row.daysSinceActivity)
     ].join(" | ")
   )
@@ -143,6 +145,18 @@ const activityDays = (options: {
 const inspect = (entry: WorktreeEntry, base: string, clock: Clock) =>
   Effect.gen(function*() {
     const git = yield* Git
+    if (entry.prunable) {
+      return {
+        repo: entry.path,
+        branch: worktreeBranch(entry.head),
+        base,
+        ahead: null,
+        behind: null,
+        dirty: false,
+        missing: true,
+        daysSinceActivity: null
+      } satisfies StatusWorktree
+    }
     const counts = yield* git.aheadBehind(base, entry.path)
     const porcelain = yield* git.statusPorcelain(entry.path)
     const dirty = porcelain.length > 0
@@ -155,6 +169,7 @@ const inspect = (entry: WorktreeEntry, base: string, clock: Clock) =>
       ahead: Option.isSome(counts) ? counts.value.ahead : null,
       behind: Option.isSome(counts) ? counts.value.behind : null,
       dirty,
+      missing: false,
       daysSinceActivity: yield* activityDays({ committer, paths, clock })
     } satisfies StatusWorktree
   })
