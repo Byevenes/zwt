@@ -21,6 +21,7 @@ import { Config } from "../services/Config.ts"
 import type { ZwtConfig } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
 import { Prompt } from "../services/Prompt.ts"
+import { mainCheckoutOf } from "./worktrees.ts"
 
 export type NewResult =
   | { readonly _tag: "Created"; readonly path: string; readonly branch: string; readonly base: string; readonly email: string }
@@ -123,7 +124,7 @@ export const newWorktree = (options: {
     if (!isValidSlug(slug)) {return yield* new InvalidSlug({ slug })}
     const git = yield* Git
     const loaded = yield* (yield* Config).load(configFile)
-    const repoRoot = yield* git.repoRoot(cwd)
+    const repoRoot = yield* mainCheckoutOf(git, yield* git.repoRoot(cwd))
     const plan = resolveNew({ config: loaded, repoRoot, slug, home, flags })
     if (plan.identity._tag === "Unknown") {return yield* new UnknownIdentity({ name: plan.identity.name, file: configFile })}
     if (plan.branchError !== undefined) {return yield* rejectBranchName(slug, plan.branchError)}

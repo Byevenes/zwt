@@ -42,6 +42,7 @@ const notFound = (args: string) => new GitCommandFailed({ args: args.split(" "),
 
 const baseResponses = {
   "rev-parse --show-toplevel": repo,
+  "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git`,
   "worktree list --porcelain": `worktree ${repo}\nHEAD abc\nbranch refs/heads/main`,
   "remote": "origin",
   "fetch --quiet origin develop": "",
@@ -187,7 +188,11 @@ describe("zwt new with a fake Git layer", () => {
   })
 
   it.effect("fails with IdentityUnresolved outside every profile, before any write", () => {
-    const fake = Git.fake({ ...baseResponses, "rev-parse --show-toplevel": "/srv/tool" })
+    const fake = Git.fake({
+      ...baseResponses,
+      "rev-parse --show-toplevel": "/srv/tool",
+      "rev-parse --path-format=absolute --git-common-dir": "/srv/tool/.git"
+    })
     return Effect.gen(function*() {
       const error = yield* Effect.flip(newWorktree({ ...options(), cwd: "/srv/tool" }))
       expect(error._tag).toBe("IdentityUnresolved")
@@ -224,6 +229,7 @@ describe("zwt new with a fake Git layer", () => {
     const fake = Git.fake({
       ...baseResponses,
       "rev-parse --show-toplevel": "/srv/tool",
+      "rev-parse --path-format=absolute --git-common-dir": "/srv/tool/.git",
       "remote": "",
       "rev-parse --verify --quiet main^{commit}": "abc",
       "worktree add -b login /srv/worktrees/tool/login main": "",
@@ -244,6 +250,7 @@ describe("zwt new with a fake Git layer", () => {
     const fake = Git.fake({
       ...baseResponses,
       "rev-parse --show-toplevel": "/srv/tool",
+      "rev-parse --path-format=absolute --git-common-dir": "/srv/tool/.git",
       "remote": "",
       "rev-parse --verify --quiet main^{commit}": "abc",
       "worktree add -b login /srv/worktrees/tool/login main": "",
@@ -274,7 +281,7 @@ describe("zwt new with a fake Git layer", () => {
   })
 
   it.effect("rejects an unknown --identity before any write", () => {
-    const fake = Git.fake({ "rev-parse --show-toplevel": repo })
+    const fake = Git.fake({ "rev-parse --show-toplevel": repo, "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git` })
     return Effect.gen(function*() {
       const error = yield* Effect.flip(newWorktree({
         ...options(),
@@ -414,7 +421,7 @@ describe("zwt new with a fake Git layer", () => {
   })
 
   it.effect("does not fetch or create a worktree when the ticket key is missing", () => {
-    const fake = Git.fake({ "rev-parse --show-toplevel": repo })
+    const fake = Git.fake({ "rev-parse --show-toplevel": repo, "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git` })
     const config = Layer.succeed(Config, {
       load: () => parseConfig("ticket.toml", ticketSource),
       upsertProject: () => Effect.die("not saved")
@@ -431,7 +438,7 @@ describe("zwt new with a fake Git layer", () => {
   })
 
   it.effect("does not create a worktree when the template renders an empty branch", () => {
-    const fake = Git.fake({ "rev-parse --show-toplevel": repo })
+    const fake = Git.fake({ "rev-parse --show-toplevel": repo, "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git` })
     const config = Layer.succeed(Config, {
       load: () =>
         parseConfig(

@@ -18,7 +18,8 @@ const runEnv = {
   GIT_CONFIG_NOSYSTEM: "1"
 }
 const git = (cwd: string, ...args: Array<string>) => execFileSync("git", args, { cwd, env: runEnv, stdio: ["ignore", "pipe", "ignore"] }).toString().trim()
-const zwt = (...args: Array<string>) => spawnSync(process.execPath, [main, ...args], { cwd: repo, env: runEnv, encoding: "utf8" })
+const zwtIn = (cwd: string, ...args: Array<string>) => spawnSync(process.execPath, [main, ...args], { cwd, env: runEnv, encoding: "utf8" })
+const zwt = (...args: Array<string>) => zwtIn(repo, ...args)
 const globalDigest = () => {
   const listed = spawnSync("git", ["config", "--global", "--list"], { env: runEnv, encoding: "utf8" })
   return createHash("sha256").update(listed.status === 0 ? listed.stdout : "").digest("hex")
@@ -239,5 +240,20 @@ describe("zwt new end to end (real git, temp HOME)", () => {
     const prefixed = zwt("new", "plain", "--prefix", "hotfix/", "--config", configPath)
     expect(prefixed.status).toBe(0)
     expect(git(join(home, "work", "acme", "worktrees", "web", "plain"), "branch", "--show-current")).toBe("hotfix/plain")
+  })
+
+  it("run from inside a linked worktree, creates the new worktree beside the others", () => {
+    const login = join(home, "work", "acme", "worktrees", "web", "login")
+    const result = zwtIn(login, "new", "fromwt")
+    expect(result.stderr).toBe("")
+    expect(result.status).toBe(0)
+    const expected = join(home, "work", "acme", "worktrees", "web", "fromwt")
+    expect(result.stdout).toContain(`created ${expected}`)
+    expect(existsSync(join(login, "worktrees"))).toBe(false)
+    expect(git(expected, "branch", "--show-current")).toBe("feature/fromwt")
+    expect(git(expected, "config", "--get", "user.email")).toBe("jane@example.com")
+    const again = zwtIn(login, "new", "fromwt")
+    expect(again.status).toBe(0)
+    expect(again.stdout).toContain(`exists ${expected}`)
   })
 })

@@ -28,6 +28,10 @@ export const mainWorktreePath = (commonDir: string): string | undefined => {
   return parent.length === 0 ? "/" : parent
 }
 
+/** The main checkout that owns `here`, which may be a linked worktree. Falls back to `here` for a bare repo. */
+export const mainCheckoutOf = (git: GitShape, here: string) =>
+  git.commonDir(here).pipe(Effect.map((commonDir) => mainWorktreePath(commonDir) ?? here))
+
 export interface WorktreeRow {
   readonly path: string
   readonly branch: string
@@ -204,7 +208,7 @@ const loadRepo = (options: { readonly cwd: string; readonly home: string; readon
   Effect.gen(function*() {
     const git = yield* Git
     const here = trimSlash(yield* git.repoRoot(options.cwd))
-    const main = mainWorktreePath(yield* git.commonDir(here)) ?? here
+    const main = yield* mainCheckoutOf(git, here)
     const config = yield* (yield* Config).load(options.configFile)
     const base = resolveBase({ config, repoRoot: main, home: options.home })
     if (!(yield* git.refExists(base, main))) {return yield* new BranchNotFound({ branch: base, repo: main })}

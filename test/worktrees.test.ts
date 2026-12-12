@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, FileSystem, Layer } from "effect"
-import { listWorktrees, mainWorktreePath, pruneMerged, removeWorktreeBySlug, renderList } from "../src/commands/worktrees.ts"
+import { Effect, FileSystem, Layer, Schema } from "effect"
+import { listWorktrees, mainCheckoutOf, mainWorktreePath, pruneMerged, removeWorktreeBySlug, renderList } from "../src/commands/worktrees.ts"
 import { GitCommandFailed } from "../src/errors.ts"
 import { Config } from "../src/services/Config.ts"
 import { Git } from "../src/services/Git.ts"
@@ -21,6 +21,17 @@ const home = "/home/jane"
 const configFile = "/cfg/zwt.toml"
 
 const exit1 = (args: string) => new GitCommandFailed({ args: args.split(" "), exitCode: 1, stderr: "" })
+
+const segment = Schema.String.check(Schema.isPattern(/^[a-z0-9._ -]{1,8}$/))
+const segments = Schema.Array(segment).check(Schema.isMinLength(1), Schema.isMaxLength(5))
+const mainOf = (here: string, commonDir: string) => {
+  const fake = Git.fake({ "rev-parse --path-format=absolute --git-common-dir": commonDir })
+  return Effect.runSync(
+    Effect.gen(function*() {
+      return yield* mainCheckoutOf(yield* Git, here)
+    }).pipe(Effect.provide(fake.layer))
+  )
+}
 
 const block = (lines: ReadonlyArray<string>) => lines.join("\n")
 
@@ -106,6 +117,19 @@ describe("zwt list, prune and rm", () => {
   it("reads the main checkout from the common git dir", () => {
     expect(mainWorktreePath(`${repo}/.git`)).toBe(repo)
     expect(mainWorktreePath("/bare.git")).toBeUndefined()
+  })
+
+  it.prop("resolves the main checkout from the main checkout or from any linked worktree of it", { parts: segments, linked: segment }, ({ linked, parts }) => {
+    const main = `/${parts.join("/")}`
+    const common = `${main}/.git`
+    expect(mainOf(main, common)).toBe(main)
+    expect(mainOf(`${main}/worktrees/${linked}`, common)).toBe(main)
+    expect(mainOf(`/elsewhere/${linked}`, common)).toBe(main)
+  })
+
+  it.prop("keeps the starting folder when the common dir is not a .git folder (bare repo)", { parts: segments }, ({ parts }) => {
+    const here = `/${parts.join("/")}`
+    expect(mainOf(here, `${here}.git`)).toBe(here)
   })
 
   it("renders the list header", () => {
