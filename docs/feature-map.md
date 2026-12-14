@@ -16,7 +16,7 @@ User-facing commands, then the two global flows. The description is the command'
 | `doctor` | `audit identity, origin and hooks path` | `test/doctor.test.ts`, `test/doctor.integration.test.ts`, `scripts/smoke-doctor.sh` |
 | `sync` | `fetch and fast-forward the base branch of every configured repo` | `test/sync.test.ts`, `test/sync.integration.test.ts` |
 | `status` | `show branch, ahead/behind base, dirty state, and days since activity` | `test/status.test.ts`, `test/status.integration.test.ts` |
-| `init` | `write zwt.toml from includeIf gitdir identities, or a personal starter` | `test/init.test.ts`, `test/init.integration.test.ts` |
+| `init` | `write zwt.toml with a personal starter, or from includeIf gitdir identities with --import-includeif` | `test/init.test.ts`, `test/init.integration.test.ts` |
 | `list` | `list worktrees with branch, merged and dirty` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts` |
 | `prune` | `remove clean worktrees merged into the base` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts` |
 | `rm` | `remove one linked worktree by slug` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts` |

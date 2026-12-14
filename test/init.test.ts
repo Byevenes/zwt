@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "@effect/vitest"
 import { Effect, FileSystem, Layer, PlatformError } from "effect"
-import { initConfig } from "../src/commands/init.ts"
+import { cancelChoice, initConfig, starterChoice } from "../src/commands/init.ts"
 import { gitdirToMatch, identityKeyBase, importIdentities, renderZwtToml, starterDrafts } from "../src/include-if.ts"
 import { parseConfig } from "../src/services/Config.ts"
 import { DryRunLog } from "../src/services/DryRun.ts"
@@ -67,14 +67,35 @@ const memory = (initial: Readonly<Record<string, string>>) => {
 const run = (files: ReturnType<typeof memory>, prompt = Prompt.scripted({ confirm: true })) =>
   Layer.mergeAll(prompt, files.layer)
 
-const init = (overrides?: { readonly yes?: boolean; readonly interactive?: boolean; readonly xdg?: string }) =>
+const init = (overrides?: {
+  readonly yes?: boolean
+  readonly interactive?: boolean
+  readonly xdg?: string
+  readonly importIncludeIf?: boolean
+}) =>
   initConfig({
     file,
     home,
     xdgConfigHome: overrides?.xdg,
     yes: overrides?.yes ?? false,
-    interactive: overrides?.interactive ?? false
+    interactive: overrides?.interactive ?? false,
+    importIncludeIf: overrides?.importIncludeIf ?? false
   })
+
+const counting = (answers: { readonly confirm: boolean; readonly select?: string }) => {
+  const asked: Array<string> = []
+  const layer = Layer.succeed(Prompt, {
+    confirm: (message) => Effect.sync(() => {
+      asked.push(message)
+      return answers.confirm
+    }),
+    select: (message, choices) => Effect.sync(() => {
+      asked.push(message)
+      return answers.select ?? choices[0] ?? ""
+    })
+  })
+  return { asked, layer }
+}
 
 describe("includeIf import", () => {
   it("derives a stable key from the email local-part, then the gitdir basename", () => {
@@ -136,11 +157,73 @@ describe("zwt init", () => {
     expect(text.includes("--global")).toBe(false)
   })
 
-  it.effect("writes imported identities without a prompt when non-interactive", () => {
+  it.effect("without --import-includeif writes the starter and counts the identities it left out", () => {
     const files = memory(tree)
     return Effect.gen(function*() {
       const result = yield* init()
-      expect(result).toEqual({ _tag: "Imported", file, count: 2 })
+      expect(result).toMatchObject({ _tag: "Starter", file, skipped: 2 })
+      expect(files.writes[0]?.data).toBe(renderZwtToml(starterDrafts))
+      expect(files.writes[0]?.data).not.toContain("jane.doe@example.com")
+    }).pipe(Effect.provide(run(files, Prompt.scripted({}))))
+  })
+
+  it.effect("in a terminal, choosing the starter writes it after one question", () => {
+    const files = memory(tree)
+    const prompt = counting({ confirm: true, select: starterChoice })
+    return Effect.gen(function*() {
+      const result = yield* init({ interactive: true })
+      expect(result).toMatchObject({ _tag: "Starter", skipped: 2 })
+      expect(prompt.asked).toHaveLength(1)
+      expect(files.writes[0]?.data).not.toContain("jane.doe@example.com")
+    }).pipe(Effect.provide(run(files, prompt.layer)))
+  })
+
+  it.effect("in a terminal, cancel writes nothing", () => {
+    const files = memory(tree)
+    return Effect.gen(function*() {
+      expect(yield* init({ interactive: true })).toEqual({ _tag: "Declined", file })
+      expect(files.writes).toEqual([])
+    }).pipe(Effect.provide(run(files, counting({ confirm: true, select: cancelChoice }).layer)))
+  })
+
+  it.effect("overwriting a file with no includeIf identity asks once", () => {
+    const files = memory({ [gitconfig]: "[user]\n\temail = global@example.com\n", [file]: "version = 1\n" })
+    const prompt = counting({ confirm: true })
+    return Effect.gen(function*() {
+      const result = yield* init({ interactive: true })
+      expect(result._tag).toBe("Starter")
+      expect(prompt.asked).toEqual([`Overwrite ${file}?`])
+    }).pipe(Effect.provide(run(files, prompt.layer)))
+  })
+
+  it.effect("a write the filesystem refuses is a typed error", () => {
+    const files = memory(tree)
+    const denied = FileSystem.layerNoop({
+      readFileString: (path) => {
+        const text = files.files.get(path)
+        return text === undefined
+          ? Effect.fail(PlatformError.systemError({ _tag: "NotFound", module: "FileSystem", method: "readFileString", pathOrDescriptor: path }))
+          : Effect.succeed(text)
+      },
+      makeDirectory: () => Effect.void,
+      writeFileString: (path) =>
+        Effect.fail(PlatformError.systemError({ _tag: "PermissionDenied", module: "FileSystem", method: "writeFile", pathOrDescriptor: path }))
+    })
+    return Effect.gen(function*() {
+      const error = yield* Effect.flip(init())
+      expect(error._tag).toBe("ConfigWriteFailed")
+      if (error._tag === "ConfigWriteFailed") {
+        expect(error.message).toContain("permission denied")
+        expect(error.fix).toContain("--config")
+      }
+    }).pipe(Effect.provide(Layer.mergeAll(Prompt.scripted({}), denied)))
+  })
+
+  it.effect("writes imported identities without a prompt when non-interactive and asked to", () => {
+    const files = memory(tree)
+    return Effect.gen(function*() {
+      const result = yield* init({ importIncludeIf: true })
+      expect(result).toMatchObject({ _tag: "Imported", file, count: 2 })
       expect(files.writes.map((write) => write.path)).toEqual([file])
       const config = yield* parseConfig(file, files.writes[0]?.data ?? "")
       expect(Object.keys(config.identity)).toEqual(["jane", "jane-doe"])
@@ -152,7 +235,7 @@ describe("zwt init", () => {
     const files = memory({ [gitconfig]: "[user]\n\temail = global@example.com\n" })
     return Effect.gen(function*() {
       const result = yield* init()
-      expect(result).toEqual({ _tag: "Starter", file })
+      expect(result).toMatchObject({ _tag: "Starter", file, skipped: 0 })
       expect(files.writes[0]?.data).toBe(renderZwtToml(starterDrafts))
       expect(yield* parseConfig(file, files.writes[0]?.data ?? "")).toMatchObject({
         identity: { personal: { email: "jane@example.com" } }
@@ -201,7 +284,7 @@ describe("zwt init", () => {
       select: () => Effect.die("prompted with --yes")
     })
     return Effect.gen(function*() {
-      const result = yield* init({ yes: true, interactive: true })
+      const result = yield* init({ yes: true, interactive: true, importIncludeIf: true })
       expect(result._tag).toBe("Imported")
       expect(files.writes[0]?.data).toContain("jane@example.com")
       expect(files.files.get(gitconfig)).toBe(gitconfigText)
@@ -229,8 +312,8 @@ describe("zwt init", () => {
       }))
     )
     return Effect.gen(function*() {
-      const result = yield* init()
-      expect(result).toEqual({ _tag: "Imported", file, count: 2 })
+      const result = yield* init({ importIncludeIf: true })
+      expect(result).toMatchObject({ _tag: "Imported", file, count: 2 })
       expect(files.writes).toEqual([])
       expect(files.files.has(file)).toBe(false)
       const planned = yield* (yield* DryRunLog).planned

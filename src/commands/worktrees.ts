@@ -1,7 +1,8 @@
-import { Effect } from "effect"
+import { Effect, FileSystem } from "effect"
 import {
   AmbiguousWorktree,
   BranchNotFound,
+  CaseCollision,
   InvalidSlug,
   MainWorktree,
   PruneNeedsMerged,
@@ -11,7 +12,7 @@ import {
   WorktreeMissing,
   WorktreeUnmerged
 } from "../errors.ts"
-import { isValidSlug, resolveBase, resolvePrefix, resolveWorktreePath } from "../resolve.ts"
+import { canonicalPath, caseVariant, isValidSlug, resolveBase, resolvePrefix, resolveWorktreePath } from "../resolve.ts"
 import { Config } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
 import type { GitShape, WorktreeEntry, WorktreeHead } from "../services/Git.ts"
@@ -19,6 +20,35 @@ import type { GitShape, WorktreeEntry, WorktreeHead } from "../services/Git.ts"
 const trimSlash = (path: string) => path.replace(/\/+$/, "")
 
 const basename = (path: string) => path.slice(path.lastIndexOf("/") + 1)
+
+const dirname = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), 1))
+
+/**
+ * After a worktree is removed, delete `<worktrees_dir>/<repo>` when it is left empty.
+ * Only that folder, only when it is the parent of the removed worktree, and never one with other entries.
+ * When the removal was only planned, the worktree is still on disk: it is not counted, and the folder removal is only planned too.
+ */
+const dropEmptyRepoFolder = (options: {
+  readonly config: Parameters<typeof resolveWorktreePath>[0]["config"]
+  readonly repo: string
+  readonly home: string
+  readonly removed: string
+}) =>
+  Effect.gen(function*() {
+    const { config, home, removed, repo } = options
+    const folder = dirname(resolveWorktreePath({ config, repoRoot: repo, home, slug: "_" }))
+    if (canonicalPath(dirname(trimSlash(removed))) !== canonicalPath(folder)) {return}
+    const fs = yield* FileSystem.FileSystem
+    const stillThere = yield* fs.exists(removed)
+    const entries = yield* fs.readDirectory(folder)
+    if (stillThere) {
+      if (entries.some((name) => name !== basename(removed))) {return}
+      yield* fs.remove(folder)
+      return
+    }
+    if (entries.length > 0) {return}
+    yield* fs.remove(folder, { recursive: true })
+  }).pipe(Effect.ignore)
 
 /** Parent of `<repo>/.git`. A bare repo's common dir has no `/.git` suffix. */
 export const mainWorktreePath = (commonDir: string): string | undefined => {
@@ -37,6 +67,28 @@ export const isMainCheckout = (git: GitShape, here: string) =>
   mainCheckoutOf(git, here).pipe(
     Effect.map((main) => main === here),
     Effect.orElseSucceed(() => false)
+  )
+
+/**
+ * True when the repo lives on a filesystem that ignores letter case: `HEAD` is also reachable as `head`.
+ * A git or filesystem failure counts as no.
+ */
+export const caseInsensitiveRepo = (git: GitShape, repo: string) =>
+  Effect.gen(function*() {
+    const dir = trimSlash(yield* git.commonDir(repo))
+    const fs = yield* FileSystem.FileSystem
+    return (yield* fs.exists(`${dir}/HEAD`)) && (yield* fs.exists(`${dir}/head`))
+  }).pipe(Effect.orElseSucceed(() => false))
+
+/**
+ * Folder whose profile applies to `here`. A linked worktree takes the profile of the main checkout
+ * that owns it, so one profile per repo also covers the worktrees zwt creates beside it (docs/adr/0004).
+ * `here` itself is kept when git cannot say, or when only `here` resolves.
+ */
+export const profileOwner = (git: GitShape, here: string, resolvesAt: (root: string) => boolean) =>
+  mainCheckoutOf(git, here).pipe(
+    Effect.orElseSucceed(() => here),
+    Effect.map((main) => main === here || resolvesAt(main) || !resolvesAt(here) ? main : here)
   )
 
 export interface WorktreeRow {
@@ -269,7 +321,7 @@ export const pruneMerged = (options: {
   Effect.gen(function*() {
     if (!options.merged) {return yield* new PruneNeedsMerged()}
     const loaded = yield* loadRepo(options)
-    const { base, git, inspected, repo } = loaded
+    const { base, config, git, inspected, repo } = loaded
     const { deleteBranch } = options
     const items: Array<PruneItem> = []
     for (const worktree of inspected) {
@@ -285,6 +337,7 @@ export const pruneMerged = (options: {
         continue
       }
       yield* git.removeWorktree(repo, worktree.path, false)
+      yield* dropEmptyRepoFolder({ config, repo, home: options.home, removed: worktree.path })
       const deleted = yield* deleteIfAsked({
         git,
         repo,
@@ -331,6 +384,14 @@ export const removeWorktreeBySlug = (options: {
       if (linked.length > 1) {return yield* new AmbiguousWorktree({ slug, paths: linked.map((worktree) => worktree.path) })}
       const mainHit = matches.find((worktree) => worktree.main)
       if (mainHit !== undefined) {return yield* new MainWorktree({ path: mainHit.path })}
+      const near = (yield* caseInsensitiveRepo(git, repo))
+        ? inspected.find((worktree) =>
+          !worktree.main && !worktree.bare &&
+          (caseVariant(slug, [basename(worktree.path)]) !== undefined ||
+            (worktree.branch !== undefined && caseVariant(expectedBranch, [worktree.branch]) !== undefined))
+        )
+        : undefined
+      if (near !== undefined) {return yield* new CaseCollision({ asked: slug, existing: basename(near.path), kind: "worktree", repo })}
       return { _tag: "Absent", slug } satisfies RmResult
     }
     if (target.current) {return yield* new WorktreeCurrent({ path: target.path })}
@@ -348,6 +409,7 @@ export const removeWorktreeBySlug = (options: {
       }
     }
     yield* git.removeWorktree(repo, target.path, force)
+    yield* dropEmptyRepoFolder({ config, repo, home: options.home, removed: target.path })
     const deleted = yield* deleteIfAsked({
       git,
       repo,

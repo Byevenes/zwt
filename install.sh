@@ -144,13 +144,31 @@ if [ -n "$DRY_RUN" ]; then
   exit 0
 fi
 
+download_failed() {
+  echo "could not download $1" >&2
+  if [ "$VERSION" = latest ] && [ -z "$RELEASE_BASE" ]; then
+    echo "no zwt release is published yet, or GitHub could not be reached." >&2
+  elif [ -n "$RELEASE_BASE" ]; then
+    echo "check that $RELEASE_BASE has $ASSET and checksums.txt." >&2
+  else
+    echo "check that release $VERSION exists and has the asset $ASSET." >&2
+  fi
+  cat >&2 <<EOF
+install from source instead (needs git and bun):
+  git clone https://github.com/$REPO.git && cd zwt
+  bun install && bun run build
+  mkdir -p "$INSTALL_DIR" && cp dist/zwt "$INSTALL_DIR/zwt"
+EOF
+  exit 1
+}
+
 download() {
   url="$1"
   dest="$2"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$url" -o "$dest"
+    curl -fsSL "$url" -o "$dest" 2>/dev/null || download_failed "$url"
   elif command -v wget >/dev/null 2>&1; then
-    wget -q -O "$dest" "$url"
+    wget -q -O "$dest" "$url" || download_failed "$url"
   else
     echo "need curl or wget" >&2
     exit 1

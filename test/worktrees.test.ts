@@ -92,11 +92,13 @@ const responses = {
 
 const calls = (fake: ReturnType<typeof Git.fake>) => fake.calls.map((call) => call.join(" "))
 
-const run = <A, E>(effect: Effect.Effect<A, E, Git | Config>, extra: Record<string, string | GitCommandFailed> = {}) => {
+const noDisk = FileSystem.layerNoop({ exists: () => Effect.succeed(false), readDirectory: () => Effect.succeed(["other"]) })
+
+const run = <A, E>(effect: Effect.Effect<A, E, Git | Config | FileSystem.FileSystem>, extra: Record<string, string | GitCommandFailed> = {}) => {
   const fake = Git.fake({ ...responses, ...extra })
   return {
     fake,
-    effect: effect.pipe(Effect.provide(Layer.mergeAll(fake.layer, configLayer)))
+    effect: effect.pipe(Effect.provide(Layer.mergeAll(fake.layer, configLayer, noDisk)))
   }
 }
 

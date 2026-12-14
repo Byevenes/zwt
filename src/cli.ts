@@ -194,7 +194,8 @@ const identitySet = Command.make(
         cwd: process.cwd(),
         home: process.env.HOME ?? "~",
         configFile: configFile(config),
-        interactive: interactiveSession()
+        interactive: interactiveSession(),
+        planOnly: yield* DryRun
       })
       const verb = result._tag === "Declined" ? "not saved" : `${(yield* DryRun) ? "would save" : "saved"} identity ${result.identity} for ${result.path}`
       yield* Console.log(verb)
@@ -365,28 +366,41 @@ const initCommand = Command.make(
       Flag.withDescription("write zwt.toml without prompting, including an existing file"),
       Flag.withDefault(false)
     ),
+    importIncludeIf: Flag.Boolean("import-includeif").pipe(
+      Flag.withDescription("import the includeIf gitdir identities of your git config instead of the personal starter"),
+      Flag.withDefault(false)
+    ),
     config: configFlag
   },
-  ({ config, yes }) =>
+  ({ config, importIncludeIf, yes }) =>
     Effect.gen(function*() {
       const file = configFile(config)
+      const dry = yield* DryRun
       const result = yield* initConfig({
         file,
         home: process.env.HOME ?? "~",
         xdgConfigHome: process.env.XDG_CONFIG_HOME,
         yes,
-        interactive: interactiveSession()
+        interactive: interactiveSession(),
+        importIncludeIf
       })
-      const verb = (yield* DryRun) ? "would write" : "wrote"
+      const verb = dry ? "would write" : "wrote"
       const line = Match.valueTags(result, {
         Declined: ({ file }) => `not written ${file}`,
         Imported: ({ file, count }) => `${verb} ${file} (${count} ${count === 1 ? "identity" : "identities"})`,
-        Starter: ({ file }) => `${verb} starter ${file}`
+        Starter: ({ file, skipped }) =>
+          skipped === 0
+            ? `${verb} starter ${file}`
+            : `${verb} starter ${file}
+note: ${skipped} includeIf ${skipped === 1 ? "identity" : "identities"} in your git config ${skipped === 1 ? "was" : "were"} not imported; re-run with --import-includeif to import them`
       })
       yield* Console.log(line)
+      if (dry && result._tag !== "Declined") {yield* Console.log(`--- ${result.file}
+${result.source.trimEnd()}
+---`)}
     }).pipe(reportPlan)
 ).pipe(
-  Command.withDescription("write zwt.toml from includeIf gitdir identities, or a personal starter"),
+  Command.withDescription("write zwt.toml with a personal starter, or from includeIf gitdir identities with --import-includeif"),
   Command.provide(services)
 )
 

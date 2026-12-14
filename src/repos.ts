@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import { expandHome, profileRoot } from "./resolve.ts"
+import { canonicalPath, expandHome, profileRoot } from "./resolve.ts"
 import type { ZwtConfig } from "./services/Config.ts"
 import { Git } from "./services/Git.ts"
 
@@ -20,8 +20,9 @@ export const configuredRepos = (config: ZwtConfig, home: string) =>
     const seen = new Set<string>()
     const repos: Array<ConfiguredRepo> = []
     const remember = (path: string) => {
-      if (seen.has(path)) {return false}
-      seen.add(path)
+      const key = canonicalPath(path)
+      if (seen.has(key)) {return false}
+      seen.add(key)
       return true
     }
 
@@ -41,12 +42,12 @@ export const configuredRepos = (config: ZwtConfig, home: string) =>
 
     for (const profile of config.profile ?? []) {
       const root = profileRoot(profile.match, home)
-      if (seen.has(root)) {continue}
+      if (seen.has(canonicalPath(root))) {continue}
       const toplevel = yield* git.repoRoot(root).pipe(
         Effect.map((found) => trimSlash(found)),
         Effect.catchIf((error) => error.exitCode === 128, () => Effect.succeed(undefined))
       )
-      if (toplevel !== root || !remember(root)) {continue}
+      if (toplevel === undefined || canonicalPath(toplevel) !== canonicalPath(root) || !remember(root)) {continue}
       repos.push({ _tag: "Present", repo: root })
     }
 

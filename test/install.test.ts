@@ -199,6 +199,20 @@ describe("install.sh", () => {
     }
   })
 
+  it("explains a failed download and how to install from source, with exit 1", () => {
+    const dir = tempDir()
+    try {
+      const result = run(["--dir", join(dir, "bin")], { ZWT_OS: "linux", ZWT_ARCH: "x64", ZWT_RELEASE_BASE: `file://${join(dir, "missing")}` })
+      expect(result.status).toBe(1)
+      expect(result.stderr).toContain("could not download")
+      expect(result.stderr).toContain("install from source")
+      expect(result.stderr).toContain("bun run build")
+      expect(existsSync(join(dir, "bin", "zwt"))).toBe(false)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it("stops when checksums.txt has no sha256 for this asset", () => {
     const release = tempDir()
     const destDir = join(tempDir(), "bin")

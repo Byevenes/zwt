@@ -50,9 +50,21 @@ beforeAll(() => {
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
 describe("zwt init end to end (temp HOME)", () => {
+  it("without --import-includeif writes the starter and names the identities it left out", () => {
+    const skipped = join(root, "skipped.toml")
+    const result = zwt("init", "--config", skipped)
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain(`wrote starter ${skipped}`)
+    expect(result.stdout).toContain("note: 2 includeIf identities in your git config were not imported")
+    expect(result.stdout).toContain("--import-includeif")
+    const written = readFileSync(skipped, "utf8")
+    expect(written).not.toContain("jane.doe@example.com")
+    expect(written).not.toContain("~/work/**")
+  })
+
   it("imports includeIf identities into zwt.toml and passes config check", () => {
     const before = readFileSync(gitconfig, "utf8")
-    const result = zwt("init", "--config", configPath)
+    const result = zwt("init", "--import-includeif", "--config", configPath)
     expect(result.status).toBe(0)
     expect(result.stderr).toBe("")
     expect(result.stdout).toContain(`wrote ${configPath} (2 identities)`)
@@ -84,7 +96,9 @@ describe("zwt init end to end (temp HOME)", () => {
     const starter = join(root, "dry", "zwt.toml")
     const result = zwt("--dry-run", "init", "--yes", "--config", starter)
     expect(result.status).toBe(0)
-    expect(result.stdout).toContain(`would write ${starter}`)
+    expect(result.stdout).toContain(`would write starter ${starter}`)
+    expect(result.stdout).toContain(`--- ${starter}`)
+    expect(result.stdout).toContain("version = 1")
     expect(result.stdout).toContain("dry-run: planned writes")
     expect(result.stdout).toContain(`[fs] write ${starter}`)
     expect(() => readFileSync(starter, "utf8")).toThrow()

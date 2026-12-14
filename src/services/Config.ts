@@ -1,7 +1,8 @@
 import { Context, Effect, Exit, FileSystem, Layer, Schema } from "effect"
+import type { PlatformError } from "effect"
 import * as SchemaIssue from "effect/SchemaIssue"
 import { parse as parseToml, TomlError } from "smol-toml"
-import { ConfigInvalid, ConfigNotFound } from "../errors.ts"
+import { ConfigInvalid, ConfigNotFound, ConfigUnreadable } from "../errors.ts"
 import type { ConfigIssue } from "../errors.ts"
 import { compileTicketPattern, expandHome } from "../resolve.ts"
 
@@ -279,23 +280,34 @@ export const defaultConfigPath = (env: Readonly<Record<string, string | undefine
   return `${base}/zwt/zwt.toml`
 }
 
+/** Only a missing file is "not found". A folder, or a file without read permission, says so. */
+const readConfigText = (fs: FileSystem.FileSystem, file: string): Effect.Effect<string, ConfigNotFound | ConfigUnreadable> =>
+  fs.readFileString(file).pipe(
+    Effect.catch((error: PlatformError.PlatformError) =>
+      Effect.gen(function*() {
+        const reason = error.reason
+        if (reason._tag === "NotFound") {return yield* new ConfigNotFound({ file })}
+        if (reason._tag === "PermissionDenied") {return yield* new ConfigUnreadable({ file, detail: "permission denied" })}
+        const info = yield* fs.stat(file).pipe(Effect.option)
+        const isFolder = info._tag === "Some" && info.value.type === "Directory"
+        return yield* new ConfigUnreadable({ file, detail: isFolder ? "is a directory, not a file" : error.message })
+      })
+    )
+  )
+
 export class Config extends Context.Service<Config, {
-  readonly load: (file: string) => Effect.Effect<ZwtConfig, ConfigInvalid | ConfigNotFound>
-  readonly upsertProject: (file: string, entry: ProjectMapping) => Effect.Effect<void, ConfigInvalid | ConfigNotFound>
+  readonly load: (file: string) => Effect.Effect<ZwtConfig, ConfigInvalid | ConfigNotFound | ConfigUnreadable>
+  readonly upsertProject: (file: string, entry: ProjectMapping) => Effect.Effect<void, ConfigInvalid | ConfigNotFound | ConfigUnreadable>
 }>()("zwt/Config") {
   static readonly live = Layer.effect(
     Config,
     Effect.gen(function*() {
       const fs = yield* FileSystem.FileSystem
       return {
-        load: (file) =>
-          fs.readFileString(file).pipe(
-            Effect.mapError(() => new ConfigNotFound({ file })),
-            Effect.flatMap((source) => parseConfig(file, source))
-          ),
+        load: (file) => readConfigText(fs, file).pipe(Effect.flatMap((source) => parseConfig(file, source))),
         upsertProject: (file, entry) =>
           Effect.gen(function*() {
-            const source = yield* fs.readFileString(file).pipe(Effect.mapError(() => new ConfigNotFound({ file })))
+            const source = yield* readConfigText(fs, file)
             yield* parseConfig(file, source)
             const next = upsertProjectToml(source, entry)
             yield* parseConfig(file, next)
