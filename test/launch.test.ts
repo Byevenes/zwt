@@ -138,7 +138,7 @@ describe("launch command", () => {
     return Effect.gen(function*() {
       yield* prepareOpen(options)
       expect(launch.calls).toEqual([])
-      expect(fake.calls.map((call) => call.join(" "))).toEqual(["rev-parse --show-toplevel"])
+      expect(fake.calls.map((call) => call.join(" "))).toEqual(["rev-parse --show-toplevel", "rev-parse --path-format=absolute --git-common-dir"])
       const missing = yield* Effect.flip(prepareOpen(options).pipe(Effect.provide(configLayer(toml("")))))
       expect(missing._tag).toBe("CommandUnset")
       expect(fake.calls.some((call) => call[0] === "worktree")).toBe(false)

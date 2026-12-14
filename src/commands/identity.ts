@@ -1,13 +1,14 @@
 import { resolve as resolvePath } from "node:path"
 import { Console, Effect, Option } from "effect"
 import { ConfirmationRequired, IdentityMismatch, IdentityUnresolved, UnknownIdentity } from "../errors.ts"
-import { expandHome, resolveIdentity } from "../resolve.ts"
+import type { GitCommandFailed } from "../errors.ts"
+import { canonicalPath, expandHome, resolveIdentity } from "../resolve.ts"
 import type { Identity } from "../resolve.ts"
 import { Config } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
 import type { GitShape } from "../services/Git.ts"
 import { canPrompt, Prompt } from "../services/Prompt.ts"
-import { isMainCheckout } from "./worktrees.ts"
+import { isMainCheckout, profileOwner } from "./worktrees.ts"
 
 const trimSlash = (path: string) => path.replace(/\/+$/, "")
 
@@ -17,6 +18,55 @@ export const includeIfHint =
 /** The main checkout has no email of its own: zwt sets identity only inside the worktrees it creates (docs/adr/0003). */
 export const mainCheckoutUnset = (expected: string) =>
   `main checkout has no email; zwt sets identity only in the worktrees it creates. expected ${expected}. ${includeIfHint}`
+
+/** The main checkout takes its email from outside the repo (global config or an include): a warning, not a failure (docs/adr/0005). */
+export const mainCheckoutInherited = (options: { readonly actual: string; readonly origin: string; readonly expected: string }) =>
+  `main checkout commits as ${options.actual} from ${options.origin}, which is outside this repo; zwt sets identity only in the worktrees it creates. expected ${options.expected}. commit from a zwt worktree, or ${includeIfHint}`
+
+/** True when git read the email from this repo's own config (`.git/config` or `.git/config.worktree`). */
+export const emailFromRepoConfig = (git: GitShape, repo: string, originFile: string) =>
+  git.commonDir(repo).pipe(
+    Effect.map((commonDir) => {
+      const file = canonicalPath(originFile.startsWith("/") ? originFile : resolvePath(repo, originFile))
+      const dir = canonicalPath(trimSlash(commonDir))
+      return file.startsWith(`${dir}/`)
+    }),
+    Effect.orElseSucceed(() => true)
+  )
+
+/**
+ * Text for an email in the main checkout that differs from the expected one and is not a failure,
+ * or undefined when it must stay a failure: a linked worktree, or an email set in this repo's own config.
+ */
+export const mainCheckoutNote = (options: {
+  readonly git: GitShape
+  readonly repo: string
+  readonly actual: string
+  readonly expected: string
+  readonly originFile: Effect.Effect<string, GitCommandFailed>
+}) =>
+  Effect.gen(function*() {
+    const { actual, expected, git, repo } = options
+    if (actual === expected || !(yield* isMainCheckout(git, repo))) {return undefined}
+    if (actual === "") {return mainCheckoutUnset(expected)}
+    const originFile = yield* options.originFile
+    if (yield* emailFromRepoConfig(git, repo, originFile)) {return undefined}
+    return mainCheckoutInherited({ actual, origin: originFile, expected })
+  })
+
+/** Resolve the identity from the main checkout that owns `repo` (docs/adr/0004). */
+export const resolveForCheckout = (options: {
+  readonly git: GitShape
+  readonly config: Parameters<typeof resolveIdentity>[0]["config"]
+  readonly repo: string
+  readonly home: string
+}) =>
+  Effect.gen(function*() {
+    const { config, git, home, repo } = options
+    const resolvesAt = (root: string) => resolveIdentity({ config, repoRoot: root, home, flags: blankFlags })._tag !== "Unresolved"
+    const owner = yield* profileOwner(git, repo, resolvesAt)
+    return { owner, resolution: resolveIdentity({ config, repoRoot: owner, home, flags: blankFlags }) }
+  })
 
 export const interactiveSession = (): boolean => canPrompt({ ci: process.env.CI, stdinIsTTY: process.stdin.isTTY === true })
 
@@ -72,6 +122,8 @@ export const setIdentity = (options: {
   readonly home: string
   readonly configFile: string
   readonly interactive: boolean
+  /** Nothing is written in this run, so there is nothing to confirm: print the plan even without a terminal. */
+  readonly planOnly?: boolean
 }) =>
   Effect.gen(function*() {
     const { configFile, cwd, home, interactive, name } = options
@@ -85,6 +137,14 @@ export const setIdentity = (options: {
         () => Effect.succeed(start)
       )
     ))
+    if (options.planOnly === true) {
+      yield* Console.log(`planned entry in ${configFile}:
+[[project]]
+path = ${JSON.stringify(path)}
+identity = ${JSON.stringify(name)}`)
+      yield* config.upsertProject(configFile, { path, identity: name, home })
+      return { _tag: "Saved", path, identity: name } satisfies SetResult
+    }
     if (!interactive) {return yield* new ConfirmationRequired({ action: "identity set" })}
     const save = yield* (yield* Prompt).confirm(`Save identity "${name}" for ${path}?`)
     if (!save) {return { _tag: "Declined", path, identity: name } satisfies SetResult}
@@ -107,7 +167,7 @@ export const checkIdentity = (options: {
     })
     const repoRoot = trimSlash(yield* git.repoRoot(start))
     const loaded = yield* (yield* Config).load(configFile)
-    const resolution = resolveIdentity({ config: loaded, repoRoot, home, flags: blankFlags })
+    const { resolution } = yield* resolveForCheckout({ git, config: loaded, repo: repoRoot, home })
     const got = Option.getOrElse(yield* git.configGet("user.email", repoRoot), () => "")
     const shown = yield* git.configShowOrigin("user.email", repoRoot)
     const originFile = Option.match(shown, { onNone: () => "(unset)", onSome: (origin) => origin.file })
@@ -116,8 +176,9 @@ export const checkIdentity = (options: {
     if (resolution._tag === "Unresolved") {
       return yield* new IdentityUnresolved({ repo: repoRoot, file: configFile, reason: "non-interactive" })
     }
-    if (got === "" && (yield* isMainCheckout(git, repoRoot))) {
-      yield* Console.log(`note: ${mainCheckoutUnset(expected)}`)
+    const note = yield* mainCheckoutNote({ git, repo: repoRoot, actual: got, expected, originFile: Effect.succeed(originFile) })
+    if (note !== undefined) {
+      yield* Console.log(`note: ${note}`)
       return
     }
     if (got !== expected) {

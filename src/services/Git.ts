@@ -56,6 +56,8 @@ export interface GitShape {
    * No leading `+`. Git refuses while the branch is checked out and leaves the working tree alone.
    */
   readonly fastForwardBranch: (branch: string, source: string, cwd: string) => Effect.Effect<void, GitCommandFailed>
+  /** Short names of every local branch (`refs/heads`). */
+  readonly localBranches: (cwd: string) => Effect.Effect<ReadonlyArray<string>, GitCommandFailed>
   readonly worktreeForBranch: (branch: string, cwd: string) => Effect.Effect<Option.Option<string>, GitCommandFailed>
   readonly listWorktrees: (cwd: string) => Effect.Effect<ReadonlyArray<WorktreeEntry>, GitCommandFailed>
   /**
@@ -221,6 +223,10 @@ const fromRunner = (read: GitShape["run"], write: GitShape["run"]): GitShape => 
     ),
   fastForwardBranch: (branch, source, cwd) =>
     write(["fetch", "--quiet", ".", `${source}:refs/heads/${branch}`], cwd).pipe(Effect.asVoid),
+  localBranches: (cwd) =>
+    read(["for-each-ref", "--format=%(refname:short)", "refs/heads/"], cwd).pipe(
+      Effect.map((out) => out.split("\n").filter((line) => line.length > 0))
+    ),
   worktreeForBranch: (branch, cwd) =>
     read(["worktree", "list", "--porcelain"], cwd).pipe(Effect.map((out) => parseWorktreeList(out, branch))),
   listWorktrees: (cwd) => read(["worktree", "list", "--porcelain"], cwd).pipe(Effect.map(parseWorktrees)),

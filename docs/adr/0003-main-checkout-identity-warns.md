@@ -1,6 +1,6 @@
 # ADR 0003: An unset email in the main checkout is a warning
 
-- Status: accepted
+- Status: accepted, extended by [ADR 0005](0005-main-checkout-inherited-email-warns.md) (an email the main checkout takes from outside the repo)
 - Date: 2026-12-12
 - Issues: #51
 

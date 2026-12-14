@@ -2,6 +2,7 @@ import { Console, Effect, FileSystem, Option } from "effect"
 import { applyWorktreeIdentity } from "./identity.ts"
 import {
   BranchNotFound,
+  CaseCollision,
   EmptyBranchName,
   IdentityUnresolved,
   InvalidSlug,
@@ -11,6 +12,7 @@ import {
 } from "../errors.ts"
 import { appendExcludeLine } from "../exclude.ts"
 import {
+  caseVariant,
   isValidSlug,
   remoteIdentityClash,
   resolveIdentityKey,
@@ -22,7 +24,7 @@ import type { ZwtConfig } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
 import type { GitShape } from "../services/Git.ts"
 import { Prompt } from "../services/Prompt.ts"
-import { mainCheckoutOf } from "./worktrees.ts"
+import { caseInsensitiveRepo, mainCheckoutOf } from "./worktrees.ts"
 
 export type NewResult =
   | { readonly _tag: "Created"; readonly path: string; readonly branch: string; readonly base: string; readonly email: string }
@@ -151,6 +153,10 @@ export const newWorktree = (options: {
     const existing = yield* git.worktreeForBranch(plan.branch, repoRoot)
     if (Option.isSome(existing)) {
       return { _tag: "Exists", path: existing.value, branch: plan.branch } satisfies NewResult
+    }
+    if (yield* caseInsensitiveRepo(git, repoRoot)) {
+      const clash = caseVariant(plan.branch, yield* git.localBranches(repoRoot))
+      if (clash !== undefined) {return yield* new CaseCollision({ asked: plan.branch, existing: clash, kind: "branch", repo: repoRoot })}
     }
 
     const selected = plan.identity._tag === "Resolved"

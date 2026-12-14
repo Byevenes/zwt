@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs"
 import { Option } from "effect"
 import type { ZwtConfig } from "./services/Config.ts"
 
@@ -14,6 +15,42 @@ export const profileRoot = (match: string, home: string): string =>
   trimSlash(expandHome(match, home).replace(/\/\*\*$/, ""))
 
 const isUnder = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
+
+const realPrefixes = new Map<string, string | undefined>()
+
+/**
+ * `realpath` of one absolute prefix, remembered for the rest of the process. A missing folder is remembered as missing:
+ * on macOS a lookup under an automounted folder such as `/home` costs milliseconds each time.
+ */
+const realPrefix = (prefix: string): string | undefined => {
+  if (realPrefixes.has(prefix)) {return realPrefixes.get(prefix)}
+  let real: string | undefined
+  try {
+    real = trimSlash(realpathSync.native(prefix)) || "/"
+  } catch {
+    real = undefined
+  }
+  realPrefixes.set(prefix, real)
+  return real
+}
+
+/**
+ * Resolves symlinks in the longest prefix of `path` that exists, then appends the rest.
+ * On macOS `/tmp` and `/var` point into `/private`, and git prints the resolved repo root,
+ * so a profile written with the unresolved path has to be resolved the same way (docs/adr/0004).
+ * A relative path, or one with no existing prefix besides `/`, comes back unchanged.
+ */
+export const canonicalPath = (path: string): string => {
+  if (!path.startsWith("/")) {return path}
+  const parts = path.split("/").filter((part) => part.length > 0)
+  let resolved = "/"
+  for (let i = 0; i < parts.length; i++) {
+    const real = realPrefix(`/${parts.slice(0, i + 1).join("/")}`)
+    if (real === undefined) {return [resolved === "/" ? "" : resolved, ...parts.slice(i)].join("/")}
+    resolved = real
+  }
+  return resolved
+}
 
 export interface NewFlags {
   readonly base: Option.Option<string>
@@ -53,11 +90,18 @@ const mailboxName = (email: string): string => {
   return local.length > 0 ? local : email
 }
 
+/** Both sides go through `canonicalPath`, so `/tmp/x` and `/private/tmp/x` select the same profile. */
 const matchesFor = (config: ZwtConfig, repoRoot: string, home: string) => {
-  const project = (config.project ?? []).find((p) => trimSlash(expandHome(p.path, home)) === repoRoot)
+  const repo = canonicalPath(repoRoot)
+  const project = (config.project ?? []).find((p) => {
+    const path = trimSlash(expandHome(p.path, home))
+    return path === repoRoot || canonicalPath(path) === repo
+  })
   const profile = (config.profile ?? [])
-    .filter((p) => isUnder(repoRoot, profileRoot(p.match, home)))
-    .sort((a, b) => profileRoot(b.match, home).length - profileRoot(a.match, home).length)[0]
+    .map((p) => ({ p, root: profileRoot(p.match, home) }))
+    .map(({ p, root }) => ({ p, root, real: canonicalPath(root) }))
+    .filter(({ real, root }) => isUnder(repoRoot, root) || isUnder(repo, real))
+    .sort((a, b) => b.real.length - a.real.length)[0]?.p
   return { profile, project }
 }
 
@@ -386,5 +430,9 @@ export const resolveNew = (options: {
   if (named._tag === "Ready") {return plan}
   return { ...plan, branchError: named }
 }
+
+/** A name in `candidates` that equals `name` ignoring letter case but is not `name` itself. */
+export const caseVariant = (name: string, candidates: ReadonlyArray<string>): string | undefined =>
+  candidates.find((candidate) => candidate !== name && candidate.toLowerCase() === name.toLowerCase())
 
 export const isValidSlug = (slug: string): boolean => /^[A-Za-z0-9_][A-Za-z0-9._-]*$/.test(slug) && !slug.includes("..")

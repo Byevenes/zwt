@@ -379,6 +379,51 @@ export class AmbiguousWorktree extends Data.TaggedError("AmbiguousWorktree")<{
   }
 }
 
+/** Two names that differ only by letter case, on a filesystem that ignores case (macOS APFS by default). */
+export class CaseCollision extends Data.TaggedError("CaseCollision")<{
+  readonly asked: string
+  readonly existing: string
+  readonly kind: "branch" | "worktree"
+  readonly repo: string
+}> {
+  override get message() {
+    return this.kind === "branch"
+      ? `branch "${this.asked}" differs only by case from existing branch "${this.existing}" in ${this.repo}; this filesystem ignores case, so git cannot keep both`
+      : `no worktree "${this.asked}" in ${this.repo}, but "${this.existing}" differs only by case; this filesystem ignores case`
+  }
+  get fix() {
+    return this.kind === "branch"
+      ? `use the existing branch "${this.existing}" or pick a slug that differs by more than letter case`
+      : `zwt rm ${this.existing}`
+  }
+}
+
+/** `zwt.toml` exists but is not a readable file. */
+export class ConfigUnreadable extends Data.TaggedError("ConfigUnreadable")<{
+  readonly file: string
+  readonly detail: string
+}> {
+  override get message() {
+    return `cannot read config ${this.file}: ${this.detail}`
+  }
+  get fix() {
+    return `make ${this.file} a readable file or pass --config <path>`
+  }
+}
+
+/** `zwt init` could not write the file it planned. */
+export class ConfigWriteFailed extends Data.TaggedError("ConfigWriteFailed")<{
+  readonly file: string
+  readonly detail: string
+}> {
+  override get message() {
+    return `could not write ${this.file}: ${this.detail}`
+  }
+  get fix() {
+    return `pass --config <path> in a writable folder, or fix the permissions of that folder`
+  }
+}
+
 export class ActionLogUnreadable extends Data.TaggedError("ActionLogUnreadable")<{
   readonly file: string
   readonly detail: string
@@ -423,6 +468,9 @@ export type ZwtError =
   | CommandNotFound
   | CommandFailed
   | ActionLogUnreadable
+  | CaseCollision
+  | ConfigUnreadable
+  | ConfigWriteFailed
 
 const zwtTags = new Set<string>([
   "BranchNotFound",
@@ -455,7 +503,10 @@ const zwtTags = new Set<string>([
   "CommandUnset",
   "CommandNotFound",
   "CommandFailed",
-  "ActionLogUnreadable"
+  "ActionLogUnreadable",
+  "CaseCollision",
+  "ConfigUnreadable",
+  "ConfigWriteFailed"
 ])
 
 export const isZwtError = <E>(u: E): u is Extract<E, ZwtError> =>

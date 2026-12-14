@@ -13,6 +13,7 @@ import { Config } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
 import { Launch } from "../services/Launch.ts"
 import type { LaunchRequest } from "../services/Launch.ts"
+import { mainCheckoutOf } from "./worktrees.ts"
 
 const emptyFlags: NewFlags = {
   base: Option.none(),
@@ -24,7 +25,9 @@ const emptyFlags: NewFlags = {
 const loadedRepo = (options: { readonly cwd: string; readonly configFile: string }) =>
   Effect.gen(function*() {
     const loaded = yield* (yield* Config).load(options.configFile)
-    const repoRoot = yield* (yield* Git).repoRoot(options.cwd)
+    const git = yield* Git
+    const here = yield* git.repoRoot(options.cwd)
+    const repoRoot = yield* mainCheckoutOf(git, here).pipe(Effect.orElseSucceed(() => here))
     return { loaded, repoRoot }
   })
 

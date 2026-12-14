@@ -21,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/Byevenes/zwt/main/install.sh | sh -
 curl -fsSL https://raw.githubusercontent.com/Byevenes/zwt/main/install.sh | sh -s -- --dry-run
 ```
 
-Assets: `zwt-linux-x64`, `zwt-linux-arm64` (glibc), `zwt-darwin-arm64`, `zwt-darwin-x64`. macOS builds are not notarized. `--dir` chooses the install directory.
+Assets: `zwt-linux-x64`, `zwt-linux-arm64` (glibc), `zwt-darwin-arm64`, `zwt-darwin-x64`. macOS builds are not notarized. `--dir` chooses the install directory. When a download fails (for example, no release is published yet), the installer says so, prints the steps to build from source, and exits 1.
 
 ### From source
 
@@ -55,7 +55,7 @@ bun run build                       # dist/zwt, one executable
 ./dist/zwt identity list
 ./dist/zwt identity set personal    # asks before writing a [[project]] entry
 ./dist/zwt identity check
-./dist/zwt --dry-run identity set personal
+./dist/zwt --dry-run identity set personal   # prints the [[project]] entry it would add, even without a terminal
 ./dist/zwt doctor                   # ok / warn / fail for this repo
 ./dist/zwt doctor --all             # one row per configured repo
 ./dist/zwt doctor --output json
@@ -66,7 +66,8 @@ bun run build                       # dist/zwt, one executable
 ./dist/zwt status --all              # every configured repo
 ./dist/zwt status --output json
 ./dist/zwt --dry-run status          # reads only; prints that there is nothing to write
-./dist/zwt init                      # import includeIf identities, or write a personal starter
+./dist/zwt init                      # personal starter; in a terminal, offers to import includeIf identities
+./dist/zwt init --import-includeif   # import the includeIf gitdir identities of your git config
 ./dist/zwt init --yes                # write zwt.toml without prompting
 ./dist/zwt --dry-run init            # prints the zwt.toml it would write
 ./dist/zwt list                      # path, branch, merged into the base, dirty
@@ -79,7 +80,7 @@ bun run build                       # dist/zwt, one executable
 ./dist/zwt log                       # recent writes from this machine
 ```
 
-`zwt new` resolves branch prefix, base and identity as `--flag` > `[[project]]` > `[[profile]]` (deepest match) > defaults (`main`, no prefix, `worktrees`). `--email` and `--identity` are the identity flags. The worktree goes to `<repo parent>/<worktrees_dir>/<repo>/<slug>`. Re-running with the same slug prints the existing worktree.
+`zwt new` resolves branch prefix, base and identity as `--flag` > `[[project]]` > `[[profile]]` (deepest match) > defaults (`main`, no prefix, `worktrees`). `--email` and `--identity` are the identity flags. The worktree goes to `<repo parent>/<worktrees_dir>/<repo>/<slug>`. Re-running with the same slug prints the existing worktree. Inside a linked worktree every command resolves the profile of the main checkout that owns it, so one profile (or `[[project]]`) per repo also covers its worktrees. Profile and project paths are compared after resolving symlinks, so `~/...` under a symlinked home, `/tmp/...` and `/private/tmp/...` select the same profile ([ADR 0004](docs/adr/0004-profile-owner-and-canonical-paths.md)). On a filesystem that ignores letter case (macOS by default), a slug whose branch differs from an existing one only by case stops with a message that names the existing branch.
 
 When that profile sets `branch_template`, the template names the branch. `{prefix}` is its `branch_prefix` (empty when unset). `{ticket}` is the leading match of `ticket_pattern`, a regular expression (`*` is a quantifier, not a glob; `[[remote]].pattern` stays a substring). `{slug}` is the rest of the argument, with one leading `-` or `_` removed. An empty `{slug}` or `{prefix}` drops one `-`, `_`, or `/` written next to it, so `branch_template = "feature/{ticket}-{slug}"` makes `zwt new ABC-123` the branch `feature/ABC-123` and `zwt new ABC-123-fix-login` the branch `feature/ABC-123-fix-login`. The directory still uses the whole slug. If the template contains `{ticket}` and the slug does not start with a match, the command stops before creating a worktree. With no template, the branch stays `<prefix><slug>` even when the slug looks like a ticket. `--prefix` skips the template and appends the whole slug to that prefix.
 
@@ -89,27 +90,27 @@ If nothing resolves and stdin is a terminal (and `CI` is unset), `zwt new` asks 
 
 Before creating a worktree, `zwt new` reads `origin`. When that URL contains a `[[remote]]` pattern whose identity is not the one this folder will use, it prints a warning and continues. `--strict` exits non-zero and does not create the worktree. No origin, or no matching pattern, prints nothing. `pattern` is a case-sensitive substring, not a glob (`*` is literal). The longest match wins. An existing worktree is still reported as-is. `expect_remote` on a profile is a separate check: it only asks whether the URL contains a substring.
 
-`zwt identity check` prints the effective email, the file git read it from (`git config --show-origin`), and the email zwt expected for that repo. In the main checkout, an unset email prints a `note:` and exits zero ([ADR 0003](docs/adr/0003-main-checkout-identity-warns.md)); any other mismatch fails.
+`zwt identity check` prints the effective email, the file git read it from (`git config --show-origin`), and the email zwt expected for that repo. In the main checkout, an unset email, or an email that comes from outside the repo (global config or an include), prints a `note:` and exits zero ([ADR 0003](docs/adr/0003-main-checkout-identity-warns.md), [ADR 0005](docs/adr/0005-main-checkout-inherited-email-warns.md)); an email set in the repo's own config that differs, or any mismatch inside a linked worktree, fails.
 
-`zwt doctor` prints ok, warn, or fail for the effective email, the origin URL when the deepest profile sets `expect_remote`, whether that origin matches a `[[remote]]` that requires a different identity, and `core.hooksPath`. A fail exits non-zero and names a fix command. Warn alone exits zero. An unset email in the main checkout is a warn, because zwt only writes identity into the worktrees it creates ([ADR 0003](docs/adr/0003-main-checkout-identity-warns.md)); a different email, or an unset email inside a linked worktree, is a fail. It does not write git config, files, hooks, or `zwt.toml`. `--all` uses the same checks for every `[[project]]` path and each `[[profile]]` match root that is itself a git toplevel. Unset `core.hooksPath` is ok. A set value is a warning. A `[[remote]]` identity mismatch is a failure. No origin, or an origin that matches no pattern, is ok. Base-branch freshness, bare-repo sanity, `includeIf`, and installing local hooks are not part of this command.
+`zwt doctor` prints ok, warn, or fail for the effective email, the origin URL when the deepest profile sets `expect_remote`, whether that origin matches a `[[remote]]` that requires a different identity, and `core.hooksPath`. A fail exits non-zero and names a fix command. Warn alone exits zero. An unset email in the main checkout is a warn, because zwt only writes identity into the worktrees it creates ([ADR 0003](docs/adr/0003-main-checkout-identity-warns.md)). So is a different email that the main checkout takes from outside the repo, such as the global `user.email` ([ADR 0005](docs/adr/0005-main-checkout-inherited-email-warns.md)). A different email set in the repo's own config, or any wrong or unset email inside a linked worktree, is a fail. It does not write git config, files, hooks, or `zwt.toml`. `--all` uses the same checks for every `[[project]]` path and each `[[profile]]` match root that is itself a git toplevel. Unset `core.hooksPath` is ok. A set value is a warning. A `[[remote]]` identity mismatch is a failure. No origin, or an origin that matches no pattern, is ok. Base-branch freshness, bare-repo sanity, `includeIf`, and installing local hooks are not part of this command.
 
 `zwt sync` fetches `origin/<base>` and fast-forwards the local base branch for that same set of repos. The base is `[[project]]` `base_branch`, then the deepest matching profile, then `main`. The update is a fast-forward of the branch ref only. A diverged base is reported and left untouched, and the command exits non-zero. A base that is ahead of origin is reported and not reset. A base checked out in any worktree is not moved, so the working tree and uncommitted changes stay as they are; `origin/<base>` is still fetched. A missing local branch is reported and not created. No origin, a failed fetch, or a `[[project]]` path that is not a git repository also exits non-zero. Once the local base matches origin, a later run prints `up-to-date`. `--dry-run` prints the summary from the remote-tracking refs already on disk and lists the fetches it would run.
 
 `zwt status` prints one row per worktree: the checkout path, branch, configured base, commits ahead of and behind that base, whether the checkout is dirty, and whole days since the last activity. Activity is the later of the HEAD committer time and the newest path `git status` reports. The base is resolved from the repository's main worktree, the same way `zwt new` resolves it without `--base`: `[[project]]`, then the deepest `[[profile]]`, then `main`. Counts use that local ref and do not fetch. A missing base prints `?` and the command still exits zero. A worktree whose folder was deleted by hand (git lists it as prunable) is shown with `?` counts and `missing` in the dirty column, and `"missing": true` in JSON; the command still exits zero. `git worktree prune` forgets it. `--all` visits the same roots as `zwt doctor --all` and lists each repository once. `--output json` prints a document with `"version": 1`. The command does not write git config, the index, files, or `zwt.toml`.
 
-`zwt init` writes only `zwt.toml`. It imports each `includeIf "gitdir:..."` whose included file sets `user.email`. The identity key is that email's local-part, lowercased, with other characters folded into `-`; a second identity with the same key becomes `-2`, then `-3`. The gitdir path becomes `[[profile]] match` (`gitdir:~/personal/` is `~/personal/**`). An existing file is overwritten only after confirmation. Without a terminal the answer is no and the command exits non-zero. `--yes` skips the questions. With no includeIf identity, it writes one personal starter (`jane@example.com`, `~/personal/**`).
+`zwt init` writes only `zwt.toml`. By default it writes one personal starter (`jane@example.com`, `~/personal/**`). includeIf identities often belong to other folders, so they are imported only with `--import-includeif`, or when you pick that option in a terminal; otherwise the command says how many it left out ([ADR 0006](docs/adr/0006-init-imports-includeif-on-request.md)). `--dry-run` prints the file it would write. An import takes each `includeIf "gitdir:..."` whose included file sets `user.email`. The identity key is that email's local-part, lowercased, with other characters folded into `-`; a second identity with the same key becomes `-2`, then `-3`. The gitdir path becomes `[[profile]] match` (`gitdir:~/personal/` is `~/personal/**`). An existing file is overwritten only after confirmation, and that is the only question when there is no includeIf identity to choose. Without a terminal the answer is no and the command exits non-zero. `--yes` skips the questions. A folder it cannot write is an error that names the file.
 
 `zwt list` prints one row per worktree: path, branch, whether that branch is an ancestor of the base (`[[project]]` > `[[profile]]` > `main`), and whether the worktree is dirty (`git status --porcelain`, including untracked files). Detached HEAD is not merged. A worktree whose directory is gone is `missing`, not clean. The main checkout is listed and is never removed.
 
 `zwt prune --merged` removes linked worktrees that are clean and merged into that base. Dirty, unmerged, detached, locked, and missing worktrees stay. The worktree you are in stays. Without `--merged` it removes nothing and exits non-zero. `--delete-branch` deletes the local branch afterwards. The base branch is never deleted, and a branch that is not merged into the base is never deleted. `git branch -d` is used when the branch is contained in `HEAD`; a branch that is only in the base is deleted with `git branch -D`. `--dry-run` prints the removals and does not run them.
 
-`zwt rm <slug>` removes one linked worktree: the path `zwt new` would create, a folder named `<slug>`, or the branch `<prefix><slug>`. An exact `zwt new` path wins when several match. It refuses a dirty or unmerged worktree unless `--force` is passed. `--force` still refuses a locked worktree, the main checkout, and the directory you are in, and it does not delete an unmerged branch. `--delete-branch` follows the same rule as prune. A slug that matches nothing prints `absent` and exits zero.
+`zwt rm <slug>` removes one linked worktree: the path `zwt new` would create, a folder named `<slug>`, or the branch `<prefix><slug>`. An exact `zwt new` path wins when several match. It refuses a dirty or unmerged worktree unless `--force` is passed. `--force` still refuses a locked worktree, the main checkout, and the directory you are in, and it does not delete an unmerged branch. `--delete-branch` follows the same rule as prune. A slug that matches nothing prints `absent` and exits zero, unless the filesystem ignores letter case and a worktree differs only by case: then it exits non-zero and names that worktree. When `rm` or `prune` removes the last worktree of a repo, the empty `<worktrees_dir>/<repo>` folder goes too; a folder that holds anything else stays.
 
 `zwt open <slug>` runs the deepest matching profile's `open_command` in the worktree and appends the worktree path as the last argument. `zwt agent <slug>` runs `agent_command` with that worktree as its working directory and does not append the path. The slug uses the same branch as `zwt new` without flags. The resolved command is printed before it runs. `--dry-run` prints it and does not run it. The value is an executable plus arguments separated by spaces, not a shell command. A missing executable is an error that names it. With no `open_command`, `zwt open` stops and `zwt new --open` stops before it creates a worktree. With no `agent_command`, `zwt agent` stops. The deepest profile does not inherit these keys from a broader one. `zwt new --open` runs the editor after the worktree is created, and also when that slug already exists.
 
 `zwt log` prints recent write actions from this machine: timestamp, result, and the git or file command. Entries are appended to `$XDG_STATE_HOME/zwt/actions.log` (`~/.local/state/zwt/actions.log` when `XDG_STATE_HOME` is unset). Nothing is sent over the network. Older lines are dropped so the file stays near 256 KiB; the newest line is always kept. `--dry-run` does not append.
 
-An invalid config is rejected with the offending line and a suggested fix. See `examples/zwt.toml` for a valid one.
+An invalid config is rejected with the offending line and a suggested fix. A config path that is a folder, or a file you cannot read, is reported as such, not as missing. See `examples/zwt.toml` for a valid one.
 
 ## Development
 
@@ -192,7 +193,7 @@ zwt identity list | set <name> [path] | check [path]
 zwt doctor [path] [--all] [--output text|json]
 zwt sync
 zwt status [path] [--all] [--output text|json]
-zwt init [--yes] [--dry-run]
+zwt init [--yes] [--import-includeif] [--dry-run]
 zwt list
 zwt prune --merged [--delete-branch] [--dry-run]
 zwt rm <slug> [--force] [--delete-branch] [--dry-run]
