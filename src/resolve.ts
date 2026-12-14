@@ -16,6 +16,24 @@ export const profileRoot = (match: string, home: string): string =>
 
 const isUnder = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
 
+const realPrefixes = new Map<string, string | undefined>()
+
+/**
+ * `realpath` of one absolute prefix, remembered for the rest of the process. A missing folder is remembered as missing:
+ * on macOS a lookup under an automounted folder such as `/home` costs milliseconds each time.
+ */
+const realPrefix = (prefix: string): string | undefined => {
+  if (realPrefixes.has(prefix)) {return realPrefixes.get(prefix)}
+  let real: string | undefined
+  try {
+    real = trimSlash(realpathSync.native(prefix)) || "/"
+  } catch {
+    real = undefined
+  }
+  realPrefixes.set(prefix, real)
+  return real
+}
+
 /**
  * Resolves symlinks in the longest prefix of `path` that exists, then appends the rest.
  * On macOS `/tmp` and `/var` point into `/private`, and git prints the resolved repo root,
@@ -24,19 +42,14 @@ const isUnder = (path: string, root: string) => path === root || path.startsWith
  */
 export const canonicalPath = (path: string): string => {
   if (!path.startsWith("/")) {return path}
-  const rest: Array<string> = []
-  let head = trimSlash(path)
-  while (head.length > 0) {
-    try {
-      const real = trimSlash(realpathSync.native(head))
-      return [real, ...[...rest].reverse()].join("/") || "/"
-    } catch {
-      const slash = head.lastIndexOf("/")
-      rest.push(head.slice(slash + 1))
-      head = head.slice(0, slash)
-    }
+  const parts = path.split("/").filter((part) => part.length > 0)
+  let resolved = "/"
+  for (let i = 0; i < parts.length; i++) {
+    const real = realPrefix(`/${parts.slice(0, i + 1).join("/")}`)
+    if (real === undefined) {return [resolved === "/" ? "" : resolved, ...parts.slice(i)].join("/")}
+    resolved = real
   }
-  return path
+  return resolved
 }
 
 export interface NewFlags {
