@@ -39,8 +39,8 @@ bun run build                       # dist/zwt, one executable
 ### From scratch
 
 1. Build it (see [From source](#from-source)) and put `dist/zwt` on your `PATH`.
-2. Create the config: `zwt init --yes`. It writes a starter with placeholder values.
-3. **Edit `~/.config/zwt/zwt.toml` now.** The starter identity is `Jane Doe <jane@example.com>` and the profile matches `~/personal/**`. `zwt new` sets that identity in the new worktree, so a commit there uses it even when your global git email is different. Put your own name and email, and change `match` to the folder your repos live in. Then run `zwt config check`.
+2. Create the config: `zwt init --yes`. The starter identity is your global git `user.name` and `user.email`. If git has none, `init` writes nothing and says what to set, or pass `--name "Your Name" --email you@example.com`.
+3. **Check `~/.config/zwt/zwt.toml`.** The profile matches `~/personal/**` and uses that identity. `zwt new` sets the profile identity in the new worktree, so a commit there uses it: change `match` to the folder your repos live in, and the identity if you commit with another email. Then run `zwt config check`.
 4. Inside a repo under that folder, run `zwt doctor`. A folder that no profile matches fails with a fix line.
 5. Register the repo with `zwt project add`. A repo that only matches a profile is not visited by `zwt sync`, `zwt doctor --all` or `zwt project list` until it is a `[[project]]` or the profile sets `discover = true`.
 6. Work: `zwt new login`, commit in the worktree (`~/personal/worktrees/toy/login`), then `zwt status` and `zwt list`.
@@ -50,7 +50,7 @@ A pilot with a throwaway repo ran steps 2 to 7 with these exit codes: all 0. The
 
 Things that trip up a new user:
 
-- **Placeholder identity.** See step 3.
+- **Starter identity.** An older `zwt init` wrote a placeholder (`Jane Doe <jane@example.com>`) that `zwt new` then used silently. It now writes your git identity, or stops. Configs written by the older version keep the placeholder: check the `[identity.*]` blocks.
 - **Config errors are strict.** `open_command` and `agent_command` are one string, not a list: `open_command = "code"`. A list fails `zwt config check` with `Expected string`.
 - **Where worktrees go.** The default `worktrees_dir = "worktrees"` puts them in a `worktrees` folder beside the repo's parent folder: `~/personal/worktrees/toy/<slug>` for `~/personal/toy`. Set `worktrees_dir` on the profile or the project to change it (relative values are clamped to the profile root).
 - **`zwt prune` needs `--merged`.** Without it, it exits 1.
@@ -60,7 +60,7 @@ Things that trip up a new user:
 For repos you already have, with git identities in `includeIf` and worktrees you created by hand.
 
 1. `zwt init --import-includeif --dry-run` shows what it would import, and `--yes` writes it. You get one identity and one profile per `includeIf gitdir` folder, named `dev`, `dev-2`. Rename the identities.
-2. **Set `base_branch` on every profile whose repos do not use `main`.** The import does not set it. Without it zwt assumes `main`, and `zwt new` and `zwt list` fail with `branch "main" does not exist` and a fix line about fetching `main`. `zwt status` shows `?` for ahead and behind.
+2. **Check `base_branch` on every profile.** The import reads each folder's repos and writes `base_branch` from their `origin/HEAD`: the base most repos share goes on the profile, and a repo with another base gets a `[[project]]` with its own. A folder with no repo that has `origin/HEAD` gets none, and the command says so (`git remote set-head origin -a` sets it in a clone). Without a `base_branch` zwt assumes `main`. If that branch does not exist, `zwt new` and `zwt list` say so, name where the base came from, and when `origin/HEAD` points elsewhere they tell you to set `base_branch = "<that branch>"`.
 3. **Set `worktrees_dir` to match the layout you already have.** For `~/work/acme/backends/repos/app-backend` with worktrees in `~/work/acme/backends/worktrees/app-backend/feat/<name>`, use `worktrees_dir = "../worktrees"`: it is relative to the repo's parent folder and clamped to the profile root.
 4. **Register the repos.** Either `discover = true` on the profile (it walks the folder, depth set by `discover_depth`), or `zwt project import ~/work/acme` (preview it with `--dry-run`). Check with `zwt project list` and `zwt doctor --all`.
 5. Existing worktrees show up in `zwt list --all` and `zwt status --all`. A nested slug removes one: `zwt rm feat/TKT-101-login`.
@@ -121,7 +121,8 @@ Every command with an example and its real output: [docs/commands.md](docs/comma
 ./dist/zwt status --output json
 ./dist/zwt --dry-run status          # reads only; prints that there is nothing to write
 ./dist/zwt init                      # personal starter; in a terminal, offers to import includeIf identities
-./dist/zwt init --import-includeif   # import the includeIf gitdir identities of your git config
+./dist/zwt init --import-includeif   # import the includeIf gitdir identities of your git config, with each folder's base_branch
+./dist/zwt init --name "Jane Doe" --email jane@example.com   # starter identity when git has no user
 ./dist/zwt init --yes                # write zwt.toml without prompting
 ./dist/zwt --dry-run init            # prints the zwt.toml it would write
 ./dist/zwt list                      # path, branch, merged into the base, dirty
@@ -161,7 +162,7 @@ Before creating a worktree, `zwt new` reads `origin`. When that URL contains a `
 
 `zwt status` prints one row per worktree: the checkout path, branch, configured base, commits ahead of and behind that base, whether the checkout is dirty, and whole days since the last activity. Activity is the later of the HEAD committer time and the newest path `git status` reports. The base is resolved from the repository's main worktree, the same way `zwt new` resolves it without `--base`: `[[project]]`, then the deepest `[[profile]]`, then `main`. Counts use that local ref and do not fetch. A missing base prints `?` and the command still exits zero. A worktree whose folder was deleted by hand (git lists it as prunable) is shown with `?` counts and `missing` in the dirty column, and `"missing": true` in JSON; the command still exits zero. `git worktree prune` forgets it. `--all` visits the same roots as `zwt doctor --all` and lists each repository once. `--output json` prints a document with `"version": 1`. The command does not write git config, the index, files, or `zwt.toml`.
 
-`zwt init` writes only `zwt.toml`. By default it writes one personal starter (`jane@example.com`, `~/personal/**`). includeIf identities often belong to other folders, so they are imported only with `--import-includeif`, or when you pick that option in a terminal; otherwise the command says how many it left out ([ADR 0006](docs/adr/0006-init-imports-includeif-on-request.md)). `--dry-run` prints the file it would write. An import takes each `includeIf "gitdir:..."` whose included file sets `user.email`. The identity key is that email's local-part, lowercased, with other characters folded into `-`; a second identity with the same key becomes `-2`, then `-3`. The gitdir path becomes `[[profile]] match` (`gitdir:~/personal/` is `~/personal/**`). An existing file is overwritten only after confirmation, and that is the only question when there is no includeIf identity to choose. Without a terminal the answer is no and the command exits non-zero. `--yes` skips the questions. A folder it cannot write is an error that names the file.
+`zwt init` writes only `zwt.toml`. By default it writes one personal starter: the identity is the `user.name` and `user.email` your global git config sets (`--name` and `--email` give or override them; with neither it writes nothing and says what to set), and the profile matches `~/personal/**`. includeIf identities often belong to other folders, so they are imported only with `--import-includeif`, or when you pick that option in a terminal; otherwise the command says how many it left out ([ADR 0006](docs/adr/0006-init-imports-includeif-on-request.md)). `--dry-run` prints the file it would write. An import takes each `includeIf "gitdir:..."` whose included file sets `user.email`. The identity key is that email's local-part, lowercased, with other characters folded into `-`; a second identity with the same key becomes `-2`, then `-3`. The gitdir path becomes `[[profile]] match` (`gitdir:~/personal/` is `~/personal/**`). An existing file is overwritten only after confirmation, and that is the only question when there is no includeIf identity to choose. Without a terminal the answer is no and the command exits non-zero. `--yes` skips the questions. A folder it cannot write is an error that names the file. An import also writes `base_branch`: for each folder it reads the `origin/HEAD` of the repos below it (four levels, no git process), puts the base most repos share on the profile, gives a repo with another base its own `[[project]]`, and leaves `base_branch` out, with a note, when no repo there has an `origin/HEAD` ([ADR 0013](docs/adr/0013-init-starter-identity-bases-and-base-errors.md)).
 
 `zwt list --all`, or `zwt list` outside any repo, prints the worktrees of every configured repo (the repos of `status --all`) with a leading repo column. `--output json` prints `{"version": 1, "worktrees": [...]}` with `repo`, `path`, `branch`, `merged`, `dirty` and `missing` ([ADR 0012](docs/adr/0012-project-commands-global-list-and-sync-checkout.md)). `zwt list` prints one row per worktree: path, branch, whether that branch is an ancestor of the base (`[[project]]` > `[[profile]]` > `main`), and whether the worktree is dirty (`git status --porcelain`, including untracked files). Detached HEAD is not merged. A worktree whose directory is gone is `missing`, not clean. The main checkout is listed and is never removed.
 
@@ -264,7 +265,7 @@ zwt identity list | set <name> [path] | check [path]
 zwt doctor [path] [--all] [--output text|json]
 zwt sync
 zwt status [path] [--all] [--output text|json]
-zwt init [--yes] [--import-includeif] [--dry-run]
+zwt init [--yes] [--import-includeif] [--name <name>] [--email <email>] [--dry-run]
 zwt list [--all] [--output text|json]
 zwt project list|show|add|remove|import [--identity <name>] [--dry-run]
 zwt prune --merged [--delete-branch] [--dry-run]

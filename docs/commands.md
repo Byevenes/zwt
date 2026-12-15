@@ -15,12 +15,12 @@ zwt init --yes
 ```
 
 ```
-wrote starter ~/.config/zwt/zwt.toml
+wrote starter ~/.config/zwt/zwt.toml (identity dev@dummy.invalid)
 ```
 
-The starter has placeholder values (`Jane Doe`, `jane@example.com`, `~/personal/**`). Edit them before the first `zwt new`: the identity in the file is what the new worktree commits with, even when your global git email is different.
+The starter identity is the `user.name` and `user.email` of your global git config, and the profile is `~/personal/**`: change `match` to the folder your repos live in. `zwt new` sets that identity in the new worktree. If git has no user, `init` writes nothing and exits 1 (`error: cannot write a starter identity into ...: git config has no user.name`); pass `--name` and `--email` or set them with `git config --global`.
 
-With two `includeIf` entries, `zwt init --import-includeif --yes` prints `wrote ~/.config/zwt/zwt.toml (2 identities)`. It writes one `[identity.*]` and one `[[profile]]` per folder, named `dev`, `dev-2`, and without `base_branch`. Rename them and set the base by hand. `zwt --dry-run init` prints the file without writing it.
+With two `includeIf` entries, `zwt init --import-includeif --yes` prints `wrote ~/.config/zwt/zwt.toml (2 identities)`. It writes one `[identity.*]` and one `[[profile]]` per folder, named `dev`, `dev-2` (rename them). Each profile gets `base_branch` from the `origin/HEAD` of the repos below its folder; a repo with another base gets a `[[project]]`, and a folder where no repo has `origin/HEAD` gets none and the command prints a note. `zwt --dry-run init` prints the file without writing it.
 
 ## config
 
@@ -118,7 +118,7 @@ Without it, exit 1: `error: no open_command for <repo>`.
 
 ## list
 
-Lists worktrees: path, branch, merged into the base, dirty. `--all`, or running outside a repo, covers every configured repo and adds a `repo` column. `--output json` prints `{"version": 1, "worktrees": [...]}` with `repo`, `path`, `branch`, `merged`, `dirty`, `missing` (`repo` is empty without `--all`).
+Lists worktrees: path, branch, merged into the base, dirty. `--all`, or running outside a repo, covers every configured repo and adds a `repo` column. `--output json` prints `{"version": 1, "worktrees": [...]}` with `repo`, `path`, `branch`, `merged`, `dirty`, `missing` (`repo` is the main checkout of the row).
 
 ```sh
 zwt list
@@ -128,6 +128,13 @@ zwt list
 path | branch | merged | dirty
 ~/personal/toy | main | yes | no
 ~/personal/worktrees/toy/fix-typo | fix-typo | yes | no
+```
+
+When the base does not exist (here a repo whose base is `develop` and no `base_branch` is set), `list` and `new` say where the base came from and name the real one; exit 1:
+
+```
+error: branch "main" does not exist in ~/personal/app-backend (no base_branch is set for this repo, so zwt assumed main)
+  fix: set base_branch = "develop" on the matching [[profile]] or [[project]] in zwt.toml (origin/HEAD is develop), or pass --base develop
 ```
 
 ## status
