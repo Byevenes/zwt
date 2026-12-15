@@ -124,11 +124,16 @@ describe("launch command", () => {
   })
 
   it.effect("rejects a slug that would escape the worktrees dir before git", () => {
-    const fake = Git.fake({})
+    const fake = gitLayer()
     return Effect.gen(function*() {
-      const error = yield* Effect.flip(launchInWorktree({ ...options, kind: "open", slug: "../x" }))
-      expect(error._tag).toBe("InvalidSlug")
+      for (const slug of ["../x", "a/../b", "a/b/c/d/e"]) {
+        const error = yield* Effect.flip(launchInWorktree({ ...options, kind: "open", slug }))
+        expect(error._tag).toBe("InvalidSlug")
+      }
       expect(fake.calls).toEqual([])
+      const nested = yield* Effect.flip(launchInWorktree({ ...options, kind: "agent", slug: "feat/login" }))
+      expect(nested._tag).toBe("WorktreeNotFound")
+      if (nested._tag === "WorktreeNotFound") {expect(nested.branch).toBe("feature/feat/login")}
     }).pipe(Effect.provide(Layer.mergeAll(fake.layer, configLayer(configured), Launch.recording().layer)))
   })
 

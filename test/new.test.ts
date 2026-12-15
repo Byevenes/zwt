@@ -270,8 +270,11 @@ describe("zwt new with a fake Git layer", () => {
 
   it.effect("rejects slugs that would escape the worktrees dir", () =>
     Effect.gen(function*() {
-      const error = yield* Effect.flip(newWorktree(options("../x")))
+      const error = yield* Effect.flip(newWorktree(options("a/../b")))
       expect(error._tag).toBe("InvalidSlug")
+      if (error._tag === "InvalidSlug") {expect(error.message).not.toContain('no "/"')}
+      const nested = yield* Effect.flip(newWorktree(options("feat/login")))
+      expect(nested._tag).not.toBe("InvalidSlug")
     }).pipe(Effect.provide(runtime(Git.fake({})))))
 
   it.effect("uses the selected identity and can save it for the folder", () => {

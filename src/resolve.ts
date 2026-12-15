@@ -470,4 +470,15 @@ export const resolveNew = (options: {
 export const caseVariant = (name: string, candidates: ReadonlyArray<string>): string | undefined =>
   candidates.find((candidate) => candidate !== name && candidate.toLowerCase() === name.toLowerCase())
 
-export const isValidSlug = (slug: string): boolean => /^[A-Za-z0-9_][A-Za-z0-9._-]*$/.test(slug) && !slug.includes("..")
+const slugSegment = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/
+
+/** One to four `/` segments. Each segment starts with a letter, digit, or `_`, and does not contain `..` or end in `.` or `.lock`. */
+export const isValidSlug = (slug: string): boolean => {
+  if (slug.length === 0 || slug.startsWith("/") || slug.endsWith("/") || slug.includes("\\") || slug.includes("//")) {
+    return false
+  }
+  const segments = slug.split("/")
+  return segments.length <= 4 && segments.every((segment) =>
+    slugSegment.test(segment) && !segment.includes("..") && !segment.endsWith(".") && !segment.endsWith(".lock")
+  )
+}

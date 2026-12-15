@@ -281,7 +281,7 @@ export class InvalidSlug extends Data.TaggedError("InvalidSlug")<{
   readonly slug: string
 }> {
   override get message() {
-    return `invalid slug "${this.slug}": use letters, digits, ".", "_" or "-" (no "/" or leading ".")`
+    return `invalid slug "${this.slug}": use 1 to 4 segments of letters, digits, ".", "_" or "-", separated by "/"`
   }
   get fix() {
     return `zwt new ${this.slug.replaceAll(/[^A-Za-z0-9._-]+/g, "-").replace(/^[.-]+/, "") || "my-task"}`

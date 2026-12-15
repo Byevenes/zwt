@@ -1,4 +1,3 @@
-import { dirname, normalize, relative } from "node:path"
 import { describe, expect, it } from "@effect/vitest"
 import { Option, Schema } from "effect"
 import { hostile, lower, slugChars, word } from "./arbitraries.ts"
@@ -25,14 +24,25 @@ const none = {
 }
 const identities = { a: { name: "A", email: "a@example.com" }, b: { name: "B", email: "b@example.com" }, c: { name: "C", email: "c@example.com" } }
 
+const hostileSlugs = ["", "../x", "a/../b", "/abs", "a//b", "a/", "feat/.hidden", "x.lock", "foo.", String.raw`a\b`, "a/b/c/d/e"]
+
 describe("slug and worktree path (path traversal)", () => {
-  it.prop("a slug that passes isValidSlug is always one direct child of the repo folder", { slug: word(hostile, { min: 0, max: 8 }) }, ({ slug: chars }) => {
+  it("rejects a slug that would leave the repo folder", () => {
+    for (const slug of hostileSlugs) {expect(isValidSlug(slug)).toBe(false)}
+    expect(isValidSlug("a/b/c/d")).toBe(true)
+    expect(isValidSlug("fix-login_2.1")).toBe(true)
+  })
+
+  it.prop("a slug isValidSlug accepts resolves under the repo folder and has no .. segment", { slug: word(hostile, { min: 0, max: 8 }) }, ({ slug: chars }) => {
     const slug = chars.join("")
     if (!isValidSlug(slug)) {return}
-    const folder = "/srv/worktrees/api"
-    const resolved = normalize(`${folder}/${slug}`)
-    expect(dirname(resolved)).toBe(folder)
-    expect(relative(folder, resolved)).toBe(slug)
+    const config: ZwtConfig = { version: 1, identity: {} }
+    const path = resolveWorktreePath({ config, repoRoot: "/srv/other/tool", home, slug })
+    const prefix = "/srv/other/worktrees/tool/"
+    expect(path.startsWith(prefix)).toBe(true)
+    expect(path.slice(prefix.length)).toBe(slug)
+    expect(path.split("/")).not.toContain("..")
+    expect(path).not.toContain("//")
   })
 
   it.prop("resolveWorktreePath always ends in <repo>/<slug>, and trailing slashes on the repo do not change it", {

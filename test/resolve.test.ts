@@ -22,9 +22,13 @@ describe("paths", () => {
     expect(profileRoot("~/work/acme/**", home)).toBe("/home/jane/work/acme")
   })
 
-  it("accepts plain slugs only", () => {
+  it("accepts one to four slug segments and rejects a path that escapes", () => {
     expect(isValidSlug("fix-login_2.1")).toBe(true)
-    for (const bad of ["", "a/b", "../x", ".hidden", "a b", "a..b"]) {expect(isValidSlug(bad)).toBe(false)}
+    expect(isValidSlug("a/b")).toBe(true)
+    expect(isValidSlug("a/b/c/d")).toBe(true)
+    for (const bad of ["", "../x", "a/../b", "/abs", "a//b", "a/", "feat/.hidden", "x.lock", "foo.", String.raw`a\b`, "a/b/c/d/e", ".hidden", "a b", "a..b"]) {
+      expect(isValidSlug(bad)).toBe(false)
+    }
   })
 })
 
@@ -317,6 +321,26 @@ const ticketToml = (profile: string) =>
 describe("branch template", () => {
   const repoRoot = "/home/jane/work/acme/web"
   const pattern = 'ticket_pattern = "[A-Z][A-Z0-9]+-[0-9]+"\nbranch_template = "feature/{ticket}-{slug}"'
+
+  it.effect("keeps a slash in the slug on the branch and in the folder", () =>
+    Effect.gen(function*() {
+      const config = yield* parseConfig("t.toml", ticketToml('branch_template = "task/{slug}"'))
+      const fromTemplate = resolveNew({ config, repoRoot, slug: "feat/login", home, flags: none })
+      expect(fromTemplate.branch).toBe("task/feat/login")
+      expect(fromTemplate.worktreePath).toBe("/home/jane/work/acme/worktrees/web/feat/login")
+      const plain = yield* parseConfig("t.toml", ticketToml(""))
+      const prefixed = resolveNew({ config: plain, repoRoot, slug: "feat/login", home, flags: none })
+      expect(prefixed.branch).toBe("feature/feat/login")
+      const emptyPrefix = resolveNew({
+        config: plain,
+        repoRoot,
+        slug: "feat/login",
+        home,
+        flags: { ...none, prefix: Option.some("") }
+      })
+      expect(emptyPrefix.branch).toBe("feat/login")
+      expect(emptyPrefix.worktreePath).toBe("/home/jane/work/acme/worktrees/web/feat/login")
+    }))
 
   it.effect("keeps prefix plus slug when no template is set", () =>
     Effect.gen(function*() {

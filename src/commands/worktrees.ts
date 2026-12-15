@@ -23,10 +23,17 @@ const basename = (path: string) => path.slice(path.lastIndexOf("/") + 1)
 
 const dirname = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), 1))
 
+const isInside = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
+
+const pathSuffix = (path: string, segments: number): string => {
+  const parts = trimSlash(path).split("/").filter((part) => part.length > 0)
+  return parts.slice(-segments).join("/")
+}
+
 /**
- * After a worktree is removed, delete `<worktrees_dir>/<repo>` when it is left empty.
- * Only that folder, only when it is the parent of the removed worktree, and never one with other entries.
- * When the removal was only planned, the worktree is still on disk: it is not counted, and the folder removal is only planned too.
+ * After a worktree is removed, delete empty folders from its parent up through `<worktrees_dir>/<repo>`.
+ * Stop at the first folder that still holds something else. Never delete the parent of that repo folder.
+ * When the removal was only planned, the worktree is still on disk: that name is not counted, and each removal is only planned too.
  */
 const dropEmptyRepoFolder = (options: {
   readonly config: Parameters<typeof resolveWorktreePath>[0]["config"]
@@ -36,18 +43,26 @@ const dropEmptyRepoFolder = (options: {
 }) =>
   Effect.gen(function*() {
     const { config, home, removed, repo } = options
-    const folder = dirname(resolveWorktreePath({ config, repoRoot: repo, home, slug: "_" }))
-    if (canonicalPath(dirname(trimSlash(removed))) !== canonicalPath(folder)) {return}
+    const repoFolder = dirname(resolveWorktreePath({ config, repoRoot: repo, home, slug: "_" }))
+    const removedPath = trimSlash(removed)
+    const folderCanon = canonicalPath(repoFolder)
+    const removedCanon = canonicalPath(removedPath)
+    if (removedCanon === folderCanon || !isInside(removedCanon, folderCanon)) {return}
     const fs = yield* FileSystem.FileSystem
-    const stillThere = yield* fs.exists(removed)
-    const entries = yield* fs.readDirectory(folder)
-    if (stillThere) {
-      if (entries.some((name) => name !== basename(removed))) {return}
-      yield* fs.remove(folder)
-      return
+    let childPath = removedPath
+    let dir = dirname(childPath)
+    while (isInside(canonicalPath(dir), folderCanon)) {
+      const stillThere = yield* fs.exists(childPath)
+      const entries = yield* fs.readDirectory(dir)
+      const childName = basename(childPath)
+      const occupied = stillThere ? entries.some((name) => name !== childName) : entries.length > 0
+      if (occupied) {return}
+      if (stillThere) {yield* fs.remove(dir)}
+      else {yield* fs.remove(dir, { recursive: true })}
+      if (canonicalPath(dir) === folderCanon) {return}
+      childPath = dir
+      dir = dirname(dir)
     }
-    if (entries.length > 0) {return}
-    yield* fs.remove(folder, { recursive: true })
   }).pipe(Effect.ignore)
 
 /** Parent of `<repo>/.git`. A bare repo's common dir has no `/.git` suffix. */
@@ -358,7 +373,8 @@ export const pruneMerged = (options: {
   })
 
 const matchesSlug = (worktree: Inspected, slug: string, expectedPath: string, expectedBranch: string): boolean =>
-  !worktree.bare && (worktree.path === expectedPath || basename(worktree.path) === slug || worktree.branch === expectedBranch)
+  !worktree.bare &&
+  (worktree.path === expectedPath || trimSlash(worktree.path).endsWith(`/${slug}`) || worktree.branch === expectedBranch)
 
 export const removeWorktreeBySlug = (options: {
   readonly slug: string
@@ -384,14 +400,19 @@ export const removeWorktreeBySlug = (options: {
       if (linked.length > 1) {return yield* new AmbiguousWorktree({ slug, paths: linked.map((worktree) => worktree.path) })}
       const mainHit = matches.find((worktree) => worktree.main)
       if (mainHit !== undefined) {return yield* new MainWorktree({ path: mainHit.path })}
+      const segments = slug.split("/").length
       const near = (yield* caseInsensitiveRepo(git, repo))
         ? inspected.find((worktree) =>
           !worktree.main && !worktree.bare &&
-          (caseVariant(slug, [basename(worktree.path)]) !== undefined ||
+          (caseVariant(slug, [pathSuffix(worktree.path, segments)]) !== undefined ||
             (worktree.branch !== undefined && caseVariant(expectedBranch, [worktree.branch]) !== undefined))
         )
         : undefined
-      if (near !== undefined) {return yield* new CaseCollision({ asked: slug, existing: basename(near.path), kind: "worktree", repo })}
+      if (near !== undefined) {
+        const suffix = pathSuffix(near.path, segments)
+        const existing = caseVariant(slug, [suffix]) ?? near.branch ?? suffix
+        return yield* new CaseCollision({ asked: slug, existing, kind: "worktree", repo })
+      }
       return { _tag: "Absent", slug } satisfies RmResult
     }
     if (target.current) {return yield* new WorktreeCurrent({ path: target.path })}
