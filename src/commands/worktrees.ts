@@ -1,4 +1,4 @@
-import { Effect, FileSystem } from "effect"
+import { Effect, FileSystem, Option } from "effect"
 import {
   AmbiguousWorktree,
   BranchNotFound,
@@ -25,6 +25,15 @@ const dirname = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), 
 
 const isInside = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
 
+/** Strictly under `root`. Equality is outside, and a sibling such as `root-extra` is outside. */
+const isStrictlyInside = (path: string, root: string) => path.startsWith(`${root}/`)
+
+const managedFolder = (options: {
+  readonly config: Parameters<typeof resolveWorktreePath>[0]["config"]
+  readonly repo: string
+  readonly home: string
+}) => dirname(resolveWorktreePath({ config: options.config, repoRoot: options.repo, home: options.home, slug: "_" }))
+
 const pathSuffix = (path: string, segments: number): string => {
   const parts = trimSlash(path).split("/").filter((part) => part.length > 0)
   return parts.slice(-segments).join("/")
@@ -43,7 +52,7 @@ const dropEmptyRepoFolder = (options: {
 }) =>
   Effect.gen(function*() {
     const { config, home, removed, repo } = options
-    const repoFolder = dirname(resolveWorktreePath({ config, repoRoot: repo, home, slug: "_" }))
+    const repoFolder = managedFolder({ config, repo, home })
     const removedPath = trimSlash(removed)
     const folderCanon = canonicalPath(repoFolder)
     const removedCanon = canonicalPath(removedPath)
@@ -113,7 +122,7 @@ export interface WorktreeRow {
   readonly dirty: "yes" | "no" | "missing"
 }
 
-export const keepReasons = ["current", "missing", "locked", "detached", "dirty", "unmerged"] as const
+export const keepReasons = ["external", "current", "missing", "locked", "detached", "dirty", "unmerged", "new"] as const
 export type KeepReason = (typeof keepReasons)[number]
 
 export type PruneItem =
@@ -230,6 +239,26 @@ const keepReason = (worktree: Inspected): KeepReason | undefined => {
   return undefined
 }
 
+const keptItem = (worktree: Inspected, reason: KeepReason): PruneItem => ({
+  _tag: "Kept",
+  path: worktree.path,
+  branch: displayBranch(worktree),
+  reason
+})
+
+/**
+ * A merged branch that never left the commit it was created on.
+ * An empty or failed reflog falls back to the tip equaling the base tip.
+ */
+const branchIsNew = (git: GitShape, branch: string, base: string, repo: string) =>
+  Effect.gen(function*() {
+    const oldest = yield* git.oldestReflog(branch, repo)
+    const tip = yield* git.commitOf(branch, repo)
+    if (Option.isSome(oldest)) {return Option.isSome(tip) && oldest.value === tip.value}
+    const baseTip = yield* git.commitOf(base, repo)
+    return Option.isSome(tip) && Option.isSome(baseTip) && tip.value === baseTip.value
+  })
+
 const branchOf = (head: WorktreeHead): string | undefined => {
   switch (head._tag) {
     case "Branch":
@@ -338,21 +367,26 @@ export const pruneMerged = (options: {
     const loaded = yield* loadRepo(options)
     const { base, config, git, inspected, repo } = loaded
     const { deleteBranch } = options
+    const folder = canonicalPath(managedFolder({ config, repo, home: options.home }))
     const items: Array<PruneItem> = []
     for (const worktree of inspected) {
       if (worktree.main || worktree.bare) {continue}
-      const reason = keepReason(worktree)
-      if (reason !== undefined || worktree.branch === undefined) {
-        items.push({
-          _tag: "Kept",
-          path: worktree.path,
-          branch: displayBranch(worktree),
-          reason: reason ?? "detached"
-        })
+      const path = worktree.path
+      if (!isStrictlyInside(canonicalPath(path), folder)) {
+        items.push(keptItem(worktree, "external"))
         continue
       }
-      yield* git.removeWorktree(repo, worktree.path, false)
-      yield* dropEmptyRepoFolder({ config, repo, home: options.home, removed: worktree.path })
+      const reason = keepReason(worktree)
+      if (reason !== undefined || worktree.branch === undefined) {
+        items.push(keptItem(worktree, reason ?? "detached"))
+        continue
+      }
+      if (yield* branchIsNew(git, worktree.branch, base, repo)) {
+        items.push(keptItem(worktree, "new"))
+        continue
+      }
+      yield* git.removeWorktree(repo, path, false)
+      yield* dropEmptyRepoFolder({ config, repo, home: options.home, removed: path })
       const deleted = yield* deleteIfAsked({
         git,
         repo,

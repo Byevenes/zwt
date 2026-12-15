@@ -27,7 +27,14 @@ const setup = (options: { readonly linkedHome?: boolean; readonly globalEmail?: 
   if (options.linkedHome === true) {symlinkSync(realHome, home)}
   const repo = join(home, "personal", "play")
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")))
-  const runEnv = { ...env, HOME: home, XDG_CONFIG_HOME: join(home, ".config"), XDG_STATE_HOME: join(home, ".state"), GIT_CONFIG_NOSYSTEM: "1" }
+  const runEnv = {
+    ...env,
+    HOME: home,
+    XDG_CONFIG_HOME: join(home, ".config"),
+    XDG_STATE_HOME: join(home, ".state"),
+    GIT_CONFIG_GLOBAL: join(home, ".gitconfig"),
+    GIT_CONFIG_NOSYSTEM: "1"
+  }
   mkdirSync(join(home, ".config", "zwt"), { recursive: true })
   if (options.globalEmail !== undefined) {
     writeFileSync(join(home, ".gitconfig"), `[user]\n\tname = Someone Else\n\temail = ${options.globalEmail}\n`)
@@ -114,7 +121,7 @@ describe("profile paths through a symlink (F15, docs/adr/0004)", () => {
 
 describe("no empty folder after the last worktree goes (R21)", () => {
   it("rm and prune remove worktrees/<repo> when it is left empty, and keep it otherwise", () => {
-    const { worktreesOfRepo, zwt } = setup()
+    const { git, repo, worktreesOfRepo, zwt } = setup()
     expect(zwt(["new", "one"]).status).toBe(0)
     expect(zwt(["new", "two"]).status).toBe(0)
     const planned = zwt(["--dry-run", "rm", "one"])
@@ -128,6 +135,9 @@ describe("no empty folder after the last worktree goes (R21)", () => {
     expect(zwt(["rm", "two"]).status).toBe(0)
     expect(existsSync(worktreesOfRepo)).toBe(false)
     expect(zwt(["new", "three"]).status).toBe(0)
+    const three = join(worktreesOfRepo, "three")
+    git(three, "-c", "user.name=Jane Doe", "-c", "user.email=jane@example.com", "commit", "-q", "--allow-empty", "-m", "three")
+    git(repo, "merge", "-q", "--ff-only", "three")
     const pruned = zwt(["prune", "--merged"])
     expect(pruned.status).toBe(0)
     expect(existsSync(worktreesOfRepo)).toBe(false)

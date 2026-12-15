@@ -17,7 +17,13 @@ const makeRepo = (base = "main") => {
   const home = join(root, "home")
   const repo = join(home, "work", "acme", "web")
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")))
-  const runEnv = { ...env, HOME: home, XDG_CONFIG_HOME: join(home, ".config"), GIT_CONFIG_NOSYSTEM: "1" }
+  const runEnv = {
+    ...env,
+    HOME: home,
+    XDG_CONFIG_HOME: join(home, ".config"),
+    GIT_CONFIG_GLOBAL: join(home, ".gitconfig"),
+    GIT_CONFIG_NOSYSTEM: "1"
+  }
   mkdirSync(join(home, ".config", "zwt"), { recursive: true })
   const configFile = join(home, ".config", "zwt", "zwt.toml")
   writeFileSync(
@@ -45,11 +51,22 @@ const makeRepo = (base = "main") => {
   const add = (slug: string, kind: "merged" | "ahead" | "dirty") => {
     const path = join(home, "work", "acme", "worktrees", "web", slug)
     git(repo, "worktree", "add", "-q", "-b", `feature/${slug}`, path, "main")
-    if (kind === "ahead") {git(path, "commit", "-q", "--allow-empty", "-m", slug)}
+    if (kind === "ahead" || kind === "merged") {git(path, "commit", "-q", "--allow-empty", "-m", slug)}
+    if (kind === "merged") {git(repo, "merge", "-q", "--ff-only", `feature/${slug}`)}
     if (kind === "dirty") {writeFileSync(join(path, "notes.txt"), "wip\n")}
     return path
   }
-  return { configFile, git, repo, zwt, add }
+  return { configFile, git, home, repo, zwt, add }
+}
+
+const worktreePath = (git: (cwd: string, ...args: Array<string>) => string, repo: string, branch: string) => {
+  const porcelain = git(repo, "worktree", "list", "--porcelain")
+  for (const block of porcelain.split("\n\n")) {
+    if (!block.includes(`branch refs/heads/${branch}\n`) && !block.endsWith(`branch refs/heads/${branch}`)) {continue}
+    const line = block.split("\n").find((entry) => entry.startsWith("worktree "))
+    if (line !== undefined) {return line.slice("worktree ".length)}
+  }
+  return undefined
 }
 
 const branchListed = (git: (cwd: string, ...args: Array<string>) => string, repo: string, branch: string) =>
@@ -208,5 +225,95 @@ describe("zwt list, prune and rm against a temp repo", () => {
     expect(branchListed(git, repo, "develop")).toBe(true)
     expect(git(repo, "merge-base", "--is-ancestor", sha, "develop")).toBe("")
     expect(git(repo, "branch", "--show-current")).toBe("main")
+  })
+
+  it("keeps a worktree zwt new just created", () => {
+    const { home, zwt } = makeRepo()
+    const created = zwt(["new", "fresh"])
+    expect(created.status, created.stderr).toBe(0)
+    const path = join(home, "work", "acme", "worktrees", "web", "fresh")
+    const result = zwt(["prune", "--merged"])
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stdout).toContain(`kept ${path} (new)`)
+    expect(existsSync(path)).toBe(true)
+    const again = zwt(["prune", "--merged"])
+    expect(again.status, again.stderr).toBe(0)
+    expect(existsSync(path)).toBe(true)
+  })
+
+  it("keeps a raw git worktree outside the managed folder, on either spelling of /tmp, and rm still removes it", () => {
+    const { git, repo, zwt } = makeRepo()
+    const link = mkdtempSync(join("/tmp", "zwt-ext-"))
+    roots.push(realpathSync(link))
+    const path = join(link, "outside")
+    git(repo, "worktree", "add", "-q", "-b", "feature/outside", path, "main")
+    const listed = worktreePath(git, repo, "feature/outside")
+    expect(listed).toBeDefined()
+    expect(realpathSync(listed ?? path)).toBe(realpathSync(path))
+    const pruned = zwt(["prune", "--merged"])
+    expect(pruned.status, pruned.stderr).toBe(0)
+    expect(pruned.stdout).toContain(`kept ${listed} (external)`)
+    expect(existsSync(listed ?? path)).toBe(true)
+    const removed = zwt(["rm", "outside"])
+    expect(removed.status, removed.stderr).toBe(0)
+    expect(existsSync(listed ?? path)).toBe(false)
+  })
+
+  it("removes a fast-forwarded worktree when git lists the other spelling of the managed folder", () => {
+    const { git, home, repo, zwt } = makeRepo()
+    const link = mkdtempSync(join("/tmp", "zwt-managed-"))
+    roots.push(realpathSync(link))
+    const configFile = join(home, "managed.toml")
+    writeFileSync(
+      configFile,
+      [
+        "version = 1",
+        `worktrees_dir = ${JSON.stringify(`${link}/wt`)}`,
+        "[identity.work]",
+        'name = "Jane Doe"',
+        'email = "jane@example.com"',
+        "[[profile]]",
+        'match = "~/work/acme/**"',
+        'identity = "work"',
+        'base_branch = "main"',
+        'branch_prefix = "feature/"'
+      ].join("\n")
+    )
+    const viaLink = join(link, "wt", "web", "landed")
+    mkdirSync(dirname(viaLink), { recursive: true })
+    git(repo, "worktree", "add", "-q", "-b", "feature/landed", viaLink, "main")
+    git(realpathSync(viaLink), "commit", "-q", "--allow-empty", "-m", "landed")
+    git(repo, "merge", "-q", "--ff-only", "feature/landed")
+    const listed = worktreePath(git, repo, "feature/landed")
+    expect(listed).toBeDefined()
+    const result = zwt(["prune", "--merged", "--config", configFile])
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stdout).toContain(`removed ${listed} (branch feature/landed)`)
+    expect(existsSync(listed ?? viaLink)).toBe(false)
+  })
+
+  it("dry-run lists external, new, and a fast-forwarded removal, and deletes nothing", () => {
+    const { add, git, home, repo, zwt } = makeRepo()
+    const created = zwt(["new", "fresh"])
+    expect(created.status, created.stderr).toBe(0)
+    const fresh = join(home, "work", "acme", "worktrees", "web", "fresh")
+    const done = add("drop-done", "merged")
+    const link = mkdtempSync(join("/tmp", "zwt-ext-"))
+    roots.push(realpathSync(link))
+    git(repo, "worktree", "add", "-q", "-b", "feature/outside", link, "main")
+    const outside = worktreePath(git, repo, "feature/outside")
+    expect(outside).toBeDefined()
+    const result = zwt(["--dry-run", "prune", "--merged", "--delete-branch"])
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stdout).toContain(`would remove ${done}`)
+    expect(result.stdout).toContain("would delete branch feature/drop-done")
+    expect(result.stdout).toContain(`kept ${fresh} (new)`)
+    expect(result.stdout).toContain(`kept ${outside} (external)`)
+    expect(result.stdout).not.toContain("reflog")
+    expect(existsSync(done)).toBe(true)
+    expect(existsSync(fresh)).toBe(true)
+    expect(existsSync(outside ?? link)).toBe(true)
+    expect(branchListed(git, repo, "feature/drop-done")).toBe(true)
+    expect(branchListed(git, repo, "feature/fresh")).toBe(true)
   })
 })

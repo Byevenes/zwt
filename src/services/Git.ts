@@ -49,6 +49,11 @@ export interface GitShape {
   readonly originUrl: (cwd: string) => Effect.Effect<Option.Option<string>, GitCommandFailed>
   readonly fetch: (remote: string, branch: string, cwd: string) => Effect.Effect<void, GitCommandFailed>
   readonly commitOf: (ref: string, cwd: string) => Effect.Effect<Option.Option<string>, GitCommandFailed>
+  /**
+   * Oldest hash from `git reflog show --format=%H`, which prints newest first.
+   * `None` when the reflog is empty or the command fails.
+   */
+  readonly oldestReflog: (branch: string, cwd: string) => Effect.Effect<Option.Option<string>>
   /** `git merge-base --is-ancestor`. Exit 1 is false; any other failure propagates. */
   readonly isAncestor: (ancestor: string, descendant: string, cwd: string) => Effect.Effect<boolean, GitCommandFailed>
   /**
@@ -142,6 +147,12 @@ export const parseWorktreeList = (porcelain: string, branch: string): Option.Opt
   return found === undefined ? Option.none() : Option.some(found.path)
 }
 
+/** Last non-empty line of `git reflog show --format=%H`. An empty reflog is `None`. */
+const oldestReflogHash = (output: string): Option.Option<string> => {
+  const oldest = output.split("\n").map((line) => line.trim()).filter((line) => line.length > 0).at(-1)
+  return oldest === undefined ? Option.none() : Option.some(oldest)
+}
+
 /** Left count is behind `base`, right count is ahead. Anything else is not a count. */
 export const parseAheadBehind = (
   output: string
@@ -215,6 +226,11 @@ const fromRunner = (read: GitShape["run"], write: GitShape["run"]): GitShape => 
     read(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], cwd).pipe(
       Effect.map((oid) => oid.length === 0 ? Option.none() : Option.some(oid)),
       Effect.catchIf((error) => error.exitCode === 1, () => Effect.succeed(Option.none()))
+    ),
+  oldestReflog: (branch, cwd) =>
+    read(["reflog", "show", "--format=%H", branch], cwd).pipe(
+      Effect.map(oldestReflogHash),
+      Effect.catch(() => Effect.succeed(Option.none()))
     ),
   isAncestor: (ancestor, descendant, cwd) =>
     read(["merge-base", "--is-ancestor", ancestor, descendant], cwd).pipe(

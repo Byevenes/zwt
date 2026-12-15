@@ -83,6 +83,26 @@ describe("fake Git layer", () => {
     }).pipe(Effect.provide(fake.layer))
   })
 
+  it.effect("reads the oldest reflog hash and treats an empty or failed reflog as none", () => {
+    const missing = ["reflog", "show", "--format=%H", "feature/missing"]
+    const fake = Git.fake({
+      "reflog show --format=%H feature/done": "tip\ncreated\n",
+      "reflog show --format=%H feature/empty": "",
+      [missing.join(" ")]: new GitCommandFailed({ args: missing, exitCode: 128, stderr: "no reflog" })
+    })
+    return Effect.gen(function*() {
+      const git = yield* Git
+      expect(yield* git.oldestReflog("feature/done", "/repo")).toEqual(Option.some("created"))
+      expect(yield* git.oldestReflog("feature/empty", "/repo")).toEqual(Option.none())
+      expect(yield* git.oldestReflog("feature/missing", "/repo")).toEqual(Option.none())
+      expect(fake.calls).toEqual([
+        ["reflog", "show", "--format=%H", "feature/done"],
+        ["reflog", "show", "--format=%H", "feature/empty"],
+        ["reflog", "show", "--format=%H", "feature/missing"]
+      ])
+    }).pipe(Effect.provide(fake.layer))
+  })
+
   it.effect("isAncestor is false when git exits 1", () => {
     const args = ["merge-base", "--is-ancestor", "child", "parent"]
     const fake = Git.fake({ [args.join(" ")]: notFound(args) })
@@ -237,6 +257,29 @@ describe("dry-run git config", () => {
         "git -C /repo branch -d feature/landed"
       ])
     }).pipe(Effect.provide(Layer.mergeAll(Git.dryRun, DryRunLog.layer).pipe(Layer.provideMerge(DryRunLog.layer)))))
+
+  it.effect("does not record a reflog read", () => {
+    const repo = mkdtempSync(join(tmpdir(), "zwt-reflog-read-"))
+    const env = {
+      ...process.env,
+      HOME: repo,
+      GIT_CONFIG_GLOBAL: join(repo, "gitconfig"),
+      GIT_CONFIG_NOSYSTEM: "1"
+    }
+    execFileSync("git", ["init", "-q", "-b", "main", repo], { env })
+    execFileSync("git", ["-C", repo, "-c", "user.email=jane@example.com", "-c", "user.name=Jane Doe", "commit", "-q", "--allow-empty", "-m", "init"], { env })
+    execFileSync("git", ["-C", repo, "branch", "feature/fresh"], { env })
+    const tip = execFileSync("git", ["-C", repo, "rev-parse", "feature/fresh"], { env, encoding: "utf8" }).trim()
+    return Effect.gen(function*() {
+      const git = yield* Git
+      expect(yield* git.oldestReflog("feature/fresh", repo)).toEqual(Option.some(tip))
+      expect(yield* git.oldestReflog("feature/missing", repo)).toEqual(Option.none())
+      expect(yield* (yield* DryRunLog).planned).toEqual([])
+    }).pipe(
+      Effect.provide(Layer.mergeAll(Git.dryRun, DryRunLog.layer).pipe(Layer.provideMerge(DryRunLog.layer))),
+      Effect.ensuring(Effect.sync(() => rmSync(repo, { recursive: true, force: true })))
+    )
+  })
 
   it.effect("does not record an origin read", () => {
     const repo = mkdtempSync(join(tmpdir(), "zwt-origin-read-"))
