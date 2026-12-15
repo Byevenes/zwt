@@ -15,6 +15,8 @@ const split = join(root, "split")
 const pair = join(root, "pair")
 const live = join(root, "live")
 const ahead = join(root, "ahead")
+const clean = join(root, "clean")
+const cleanDry = join(root, "clean-dry")
 const linked = join(root, "linked")
 const linkedMain = join(root, "linked-main")
 const localOnly = join(root, "local-only")
@@ -80,7 +82,7 @@ beforeAll(() => {
   git(seed, "remote", "add", "origin", origin)
   git(seed, "push", "-q", "origin", "HEAD:main")
 
-  for (const path of [ff, dry, split, pair, live, ahead, linked]) {
+  for (const path of [ff, dry, split, pair, live, ahead, linked, clean, cleanDry]) {
     git(root, "clone", "-q", origin, path)
     identify(path)
   }
@@ -102,6 +104,7 @@ beforeAll(() => {
   git(ahead, "checkout", "-q", "-b", "feature")
 
   git(dry, "fetch", "-q", "origin", "main")
+  git(cleanDry, "fetch", "-q", "origin", "main")
   git(dry, "checkout", "-q", "-b", "feature")
   dirty(dry)
 
@@ -176,6 +179,30 @@ describe("zwt sync end to end (real git, temp repos)", () => {
     expect(git(split, "rev-list", "--merges", "main")).toBe("")
   })
 
+  it("fast-forwards a clean checked-out base with a linear merge", () => {
+    const previous = git(clean, "rev-parse", "HEAD")
+    expect(previous).not.toBe(originTip)
+    const result = zwt("sync", "--config", writeConfig([clean]))
+    expect(result.stderr).toBe("")
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain(`${clean} | main | fast-forward`)
+    expect(git(clean, "rev-parse", "HEAD")).toBe(originTip)
+    expect(git(clean, "rev-parse", "refs/heads/main")).toBe(originTip)
+    expect(git(clean, "status", "--porcelain")).toBe("")
+    expect(git(clean, "rev-list", "--merges", "main")).toBe("")
+    const again = zwt("sync", "--config", writeConfig([clean]))
+    expect(again.stdout).toContain(`${clean} | main | up-to-date`)
+  })
+
+  it("plans the checked-out fast-forward under --dry-run and moves nothing", () => {
+    const previous = git(cleanDry, "rev-parse", "HEAD")
+    const result = zwt("--dry-run", "sync", "--config", writeConfig([cleanDry]))
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain("dry-run: planned writes")
+    expect(result.stdout).toContain(`git -C ${cleanDry} merge --ff-only --quiet refs/remotes/origin/main`)
+    expect(git(cleanDry, "rev-parse", "HEAD")).toBe(previous)
+  })
+
   it("does not touch a checked-out base or its local changes", () => {
     const before = worktree(live)
     const result = zwt("sync", "--config", writeConfig([live]))
@@ -227,5 +254,14 @@ describe("zwt sync end to end (real git, temp repos)", () => {
     expect(result.stderr).toContain("2 repos were not fast-forwarded")
     expect(git(localOnly, "rev-parse", "HEAD")).toBe(localHead)
     expect(result.stdout.includes("git init")).toBe(false)
+  })
+
+  it("reports a configured path that does not exist and still syncs the other repos", () => {
+    const gone = `${absent}-gone`
+    const result = zwt("sync", "--config", writeConfig([localOnly, gone]))
+    expect(result.status).not.toBe(0)
+    expect(result.stdout).toContain(`${gone} | - | not-a-repo`)
+    expect(result.stdout).toContain(`${localOnly} | main | no-remote`)
+    expect(result.stderr.includes("rev-parse")).toBe(false)
   })
 })

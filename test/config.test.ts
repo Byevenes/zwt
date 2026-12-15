@@ -41,11 +41,21 @@ describe("zwt.toml schema", () => {
   it.effect("accepts the config sketch in README.md", () =>
     Effect.gen(function*() {
       const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8")
-      const sketch = /```toml\n([\s\S]*?)```/.exec(readme)?.[1] ?? ""
+      const sketch = /```toml\n([\s\S]*?)```/.exec(readme.slice(readme.indexOf("## Config sketch")))?.[1] ?? ""
       const config = yield* parseConfig("README.md", sketch)
       expect(config.project?.[0]?.email).toBe("jane.ext@example.com")
       expect(config.profile?.[1]?.open_command).toBe("editor")
       expect(config.profile?.[1]?.agent_command).toBe("agent")
+    }))
+
+  it.effect("accepts the migration profile in README.md", () =>
+    Effect.gen(function*() {
+      const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8")
+      const block = /```toml\n([\s\S]*?)```/.exec(readme.slice(readme.indexOf("### Migrate an existing project")))?.[1] ?? ""
+      const config = yield* parseConfig("README.md", block)
+      expect(config.profile?.[0]?.worktrees_dir).toBe("../worktrees")
+      expect(config.profile?.[0]?.discover).toBe(true)
+      expect(config.profile?.[0]?.post_create).toEqual(["bun install"])
     }))
 
   it.effect("reports schema issues with their TOML line", () =>
@@ -271,6 +281,67 @@ describe("[[project]] update", () => {
     expect(project).toContain('email = "jane.ext@example.com"')
     expect(replaced.match(/\[\[project\]\]/g)?.length).toBe(1)
   })
+})
+
+const bootstrapSource = (body: string) =>
+  [
+    "version = 1",
+    "[identity.personal]",
+    'name = "Ada"',
+    'email = "ada@example.com"',
+    "[[profile]]",
+    'match = "~/work/**"',
+    'identity = "personal"',
+    body,
+    "[[project]]",
+    'path = "~/work/acme/web"',
+    'identity = "personal"',
+    body
+  ].join("\n")
+
+describe("copy_files and post_create", () => {
+  it.effect("accepts a one-segment glob and a command on a profile and a project", () =>
+    Effect.gen(function*() {
+      const accepted = [
+        'copy_files = [".env", ".env.*", "?", "*/.env", "apps/web/.env.local", "foo..bar", ".gitignore"]',
+        'post_create = ["tool --flag"]'
+      ].join("\n")
+      const config = yield* parseConfig("boot.toml", bootstrapSource(accepted))
+      const patterns = [".env", ".env.*", "?", "*/.env", "apps/web/.env.local", "foo..bar", ".gitignore"]
+      expect(config.profile?.[0]?.copy_files).toEqual(patterns)
+      expect(config.project?.[0]?.copy_files).toEqual(patterns)
+      expect(config.profile?.[0]?.post_create).toEqual(["tool --flag"])
+      expect(config.project?.[0]?.post_create).toEqual(["tool --flag"])
+      const empty = yield* parseConfig("empty.toml", bootstrapSource("copy_files = []\npost_create = []"))
+      expect(empty.profile?.[0]?.copy_files).toEqual([])
+      expect(empty.project?.[0]?.copy_files).toEqual([])
+      expect(empty.profile?.[0]?.post_create).toEqual([])
+    }))
+
+  it.effect("rejects a copy_files pattern that can leave the checkout", () =>
+    Effect.gen(function*() {
+      const cases = [
+        ["", "empty"],
+        ["/tmp/x", "absolute"],
+        ["~", "~"],
+        ["~/x", "~"],
+        [String.raw`a\b`, "backslash"],
+        ["../x", ".."],
+        ["a/../b", ".."],
+        ["**", "**"],
+        ["a/**/b", "**"],
+        [".git", ".git"],
+        [".git/config", ".git"]
+      ] as const
+      for (const [pattern, needle] of cases) {
+        const error = yield* Effect.flip(parseConfig("bad.toml", bootstrapSource(`copy_files = [${JSON.stringify(pattern)}]`)))
+        const issue = error.issues.find((item) => item.path === "profile[0].copy_files[0]")
+        expect(issue?.message.toLowerCase()).toContain(needle)
+      }
+      const blank = yield* Effect.flip(parseConfig("blank.toml", bootstrapSource('post_create = ["   "]')))
+      const command = blank.issues.find((item) => item.path === "profile[0].post_create[0]")
+      expect(command?.message).toMatch(/executable/)
+    }))
 })
 
 describe("Config service", () => {

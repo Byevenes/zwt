@@ -1,14 +1,46 @@
 import { Data } from "effect"
 
+const baseSourceNote = (source: "flag" | "project" | "profile" | "default", branch: string): string =>
+  ({
+    default: `no base_branch is set for this repo, so zwt assumed ${branch}`,
+    project: "base_branch of the [[project]] for this repo",
+    profile: "base_branch of the matching [[profile]]",
+    flag: "from --base"
+  })[source]
+
 export class BranchNotFound extends Data.TaggedError("BranchNotFound")<{
   readonly branch: string
   readonly repo: string
+  readonly source?: "flag" | "project" | "profile" | "default" | undefined
+  readonly originDefault?: string | undefined
 }> {
   override get message() {
-    return `branch "${this.branch}" does not exist in ${this.repo}`
+    const where = this.source === undefined ? undefined : baseSourceNote(this.source, this.branch)
+    return `branch "${this.branch}" does not exist in ${this.repo}${where === undefined ? "" : ` (${where})`}`
   }
   get fix() {
-    return `git -C ${this.repo} fetch origin ${this.branch}`
+    const real = this.originDefault
+    if (real !== undefined && real !== this.branch) {
+      return this.source === "flag"
+        ? `pass --base ${real} (origin/HEAD is ${real})`
+        : `set base_branch = "${real}" on the matching [[profile]] or [[project]] in zwt.toml (origin/HEAD is ${real}), or pass --base ${real}`
+    }
+    const fetch = `git -C ${this.repo} fetch origin ${this.branch}`
+    return this.source === "default"
+      ? `${fetch}; if this repo uses another base, set base_branch on the matching [[profile]] or [[project]]`
+      : fetch
+  }
+}
+
+export class StarterIdentityMissing extends Data.TaggedError("StarterIdentityMissing")<{
+  readonly file: string
+  readonly missing: string
+}> {
+  override get message() {
+    return `cannot write a starter identity into ${this.file}: git config has no ${this.missing}`
+  }
+  get fix() {
+    return "set it with git config --global user.name 'Your Name' and git config --global user.email you@example.com, or pass --name and --email to zwt init"
   }
 }
 
@@ -237,7 +269,7 @@ export class WorktreeNotFound extends Data.TaggedError("WorktreeNotFound")<{
   }
 }
 
-export type LaunchCommandKey = "open_command" | "agent_command"
+export type LaunchCommandKey = "open_command" | "agent_command" | "post_create"
 
 export class CommandUnset extends Data.TaggedError("CommandUnset")<{
   readonly key: LaunchCommandKey
@@ -277,11 +309,37 @@ export class CommandFailed extends Data.TaggedError("CommandFailed")<{
   }
 }
 
+export class PostCreateFailed extends Data.TaggedError("PostCreateFailed")<{
+  readonly command: string
+  readonly exitCode: number
+  readonly worktree: string
+}> {
+  override get message() {
+    return `${this.command} failed (exit ${this.exitCode})`
+  }
+  get fix() {
+    return `run it by hand in ${this.worktree}: ${this.command}`
+  }
+}
+
+export class CopyFailed extends Data.TaggedError("CopyFailed")<{
+  readonly relative: string
+  readonly errno: string
+  readonly worktree: string
+}> {
+  override get message() {
+    return `copy ${this.relative} failed (${this.errno})`
+  }
+  get fix() {
+    return `copy ${this.relative} by hand into ${this.worktree}`
+  }
+}
+
 export class InvalidSlug extends Data.TaggedError("InvalidSlug")<{
   readonly slug: string
 }> {
   override get message() {
-    return `invalid slug "${this.slug}": use letters, digits, ".", "_" or "-" (no "/" or leading ".")`
+    return `invalid slug "${this.slug}": use 1 to 4 segments of letters, digits, ".", "_" or "-", separated by "/"`
   }
   get fix() {
     return `zwt new ${this.slug.replaceAll(/[^A-Za-z0-9._-]+/g, "-").replace(/^[.-]+/, "") || "my-task"}`
@@ -424,6 +482,19 @@ export class ConfigWriteFailed extends Data.TaggedError("ConfigWriteFailed")<{
   }
 }
 
+
+/** `zwt project import --depth` outside the walk limits. */
+export class InvalidDepth extends Data.TaggedError("InvalidDepth")<{
+  readonly value: number
+}> {
+  override get message() {
+    return `invalid depth ${this.value}: use a whole number from 1 to 8`
+  }
+  get fix() {
+    return `zwt project import <folder> --depth 4`
+  }
+}
+
 export class ActionLogUnreadable extends Data.TaggedError("ActionLogUnreadable")<{
   readonly file: string
   readonly detail: string
@@ -467,12 +538,18 @@ export type ZwtError =
   | CommandUnset
   | CommandNotFound
   | CommandFailed
+  | PostCreateFailed
+  | CopyFailed
   | ActionLogUnreadable
   | CaseCollision
   | ConfigUnreadable
   | ConfigWriteFailed
+  | InvalidDepth
+  | StarterIdentityMissing
 
 const zwtTags = new Set<string>([
+  "StarterIdentityMissing",
+  "InvalidDepth",
   "BranchNotFound",
   "IdentityMismatch",
   "ConfigInvalid",
@@ -503,6 +580,8 @@ const zwtTags = new Set<string>([
   "CommandUnset",
   "CommandNotFound",
   "CommandFailed",
+  "PostCreateFailed",
+  "CopyFailed",
   "ActionLogUnreadable",
   "CaseCollision",
   "ConfigUnreadable",

@@ -40,6 +40,8 @@ const projectConfig = (extra?: Partial<ZwtConfig>): ZwtConfig => ({
   ...extra
 })
 
+const statusArgs = "--no-optional-locks status --porcelain=v1 -z"
+
 const ancestorArgs = (ancestor: string, descendant: string) => ["merge-base", "--is-ancestor", ancestor, descendant]
 
 const behind = (branch = "feature") => ({
@@ -125,18 +127,39 @@ describe("zwt sync", () => {
     })
   })
 
-  it.effect("fetches but does not move a checked-out base", () => {
-    const fake = Git.fake(behind("main"))
+  it.effect("fetches but does not move a checked-out base that has local changes", () => {
+    const fake = Git.fake({ ...behind("main"), [statusArgs]: " M README.md\0" })
     return Effect.gen(function*() {
       const rows = yield* run(projectConfig(), fake)
       expect(rows[0]).toMatchObject({
         status: "checked-out",
-        detail: `origin/main fetched; checked out at ${repo}; local main left unchanged`
+        detail: `origin/main fetched; checked out at ${repo}; local main left unchanged; working tree has changes`
       })
       expect(rows[0]?.fix).toBeUndefined()
       expect(syncFailure(rows)).toBeUndefined()
       expect(fake.calls.some((call) => call[0] === "fetch" && call[1] === "--quiet" && call[2] === ".")).toBe(false)
       expect(writes(fake.calls)).toBe(false)
+    })
+  })
+
+  it.effect("fast-forwards a clean checked-out base with a pure fast-forward merge", () => {
+    const fake = Git.fake({ ...behind("main"), [statusArgs]: "", "merge --ff-only --quiet refs/remotes/origin/main": "" })
+    return Effect.gen(function*() {
+      const rows = yield* run(projectConfig(), fake)
+      expect(rows[0]).toMatchObject({ status: "fast-forward", detail: `${local.slice(0, 7)}..${remote.slice(0, 7)}` })
+      expect(syncFailure(rows)).toBeUndefined()
+      expect(fake.calls.filter((call) => call[0] === "merge")).toEqual([["merge", "--ff-only", "--quiet", "refs/remotes/origin/main"]])
+      expect(fake.calls.some((call) => call.includes("--hard") || call.includes("--force"))).toBe(false)
+    })
+  })
+
+  it.effect("leaves a clean checked-out base alone when the merge is refused", () => {
+    const refused = failed(["merge", "--ff-only", "--quiet", "refs/remotes/origin/main"], 128, "fatal: Not possible to fast-forward")
+    const fake = Git.fake({ ...behind("main"), [statusArgs]: "", "merge --ff-only --quiet refs/remotes/origin/main": refused })
+    return Effect.gen(function*() {
+      const rows = yield* run(projectConfig(), fake)
+      expect(rows[0]?.status).toBe("checked-out")
+      expect(syncFailure(rows)).toBeUndefined()
     })
   })
 

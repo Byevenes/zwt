@@ -17,6 +17,7 @@ const runEnv = {
   HOME: home,
   XDG_CONFIG_HOME: join(home, ".config"),
   XDG_STATE_HOME: state,
+  GIT_CONFIG_GLOBAL: join(home, ".gitconfig"),
   GIT_CONFIG_NOSYSTEM: "1"
 }
 
@@ -109,11 +110,15 @@ describe("write actions recorded through run", () => {
     const repo = initRepo("prune")
     const config = join(root, "prune.toml")
     writeProfile(config, ['base_branch = "main"'])
-    const first = join(root, "wt", "one")
-    const second = join(root, "wt", "two")
-    mkdirSync(join(root, "wt"), { recursive: true })
+    const first = join(root, "src", "worktrees", "prune", "one")
+    const second = join(root, "src", "worktrees", "prune", "two")
+    mkdirSync(join(root, "src", "worktrees", "prune"), { recursive: true })
     git(repo, "worktree", "add", "-q", "-b", "one", first, "main")
+    git(first, "commit", "-q", "--allow-empty", "-m", "one")
+    git(repo, "merge", "-q", "--ff-only", "one")
     git(repo, "worktree", "add", "-q", "-b", "two", second, "main")
+    git(second, "commit", "-q", "--allow-empty", "-m", "two")
+    git(repo, "merge", "-q", "--ff-only", "two")
     const paths = linkedWorktrees(repo).map((entry) => entry.path)
     expect(paths).toHaveLength(2)
     const before = readLog().length
@@ -138,6 +143,9 @@ describe("write actions recorded through run", () => {
     expect(created.status, created.stderr).toBe(0)
     const linked = linkedWorktrees(repo).find((entry) => entry.branch === "landed")
     expect(linked).toBeDefined()
+    const landed = linked?.path ?? ""
+    git(landed, "commit", "-q", "--allow-empty", "-m", "landed")
+    git(repo, "merge", "-q", "--ff-only", "landed")
     const before = readLog().length
     const pruned = zwt(repo, ["prune", "--merged", "--delete-branch", "--config", config])
     expect(pruned.status, pruned.stderr).toBe(0)

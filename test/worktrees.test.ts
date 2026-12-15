@@ -9,14 +9,15 @@ import { Git } from "../src/services/Git.ts"
 const source = readFileSync(new URL("./fixtures/valid.toml", import.meta.url), "utf8")
 const configLayer = Config.live.pipe(Layer.provide(FileSystem.layerNoop({ readFileString: () => Effect.succeed(source) })))
 const repo = "/home/jane/work/acme/web"
-const done = "/home/jane/work/acme/worktrees/web/done"
-const landed = "/home/jane/work/acme/worktrees/web/landed"
-const wip = "/home/jane/work/acme/worktrees/web/wip"
-const dirty = "/home/jane/work/acme/worktrees/web/dirty"
-const locked = "/tmp/locked"
-const detached = "/tmp/detached"
-const missing = "/tmp/missing"
-const onBase = "/tmp/on-base"
+const managed = "/home/jane/work/acme/worktrees/web"
+const done = `${managed}/done`
+const landed = `${managed}/landed`
+const wip = `${managed}/wip`
+const dirty = `${managed}/dirty`
+const locked = `${managed}/locked`
+const detached = `${managed}/detached`
+const missing = `${managed}/missing`
+const onBase = `${managed}/on-base`
 const home = "/home/jane"
 const configFile = "/cfg/zwt.toml"
 
@@ -49,6 +50,15 @@ const porcelain = [
 
 const status = (path: string, text: string) => ({ [`${path}\0--no-optional-locks status --porcelain=v1 -z`]: text })
 
+const oid = (branch: string, hash: string) => ({ [`rev-parse --verify --quiet ${branch}^{commit}`]: hash })
+
+const reflog = (branch: string, text: string) => ({ [`reflog show --format=%H ${branch}`]: text })
+
+const failedReflog = (branch: string) => {
+  const args = `reflog show --format=%H ${branch}`
+  return { [args]: new GitCommandFailed({ args: args.split(" "), exitCode: 128, stderr: "no reflog" }) }
+}
+
 const ancestor = (branch: string, descendant: string, merged: boolean) => {
   const args = `merge-base --is-ancestor ${branch} ${descendant}`
   return { [args]: merged ? "" : exit1(args) }
@@ -79,6 +89,11 @@ const responses = {
   ...ancestor("feature/done", "HEAD", true),
   ...ancestor("feature/landed", "HEAD", false),
   ...ancestor("develop", "HEAD", false),
+  ...oid("feature/done", "bbb"),
+  ...oid("feature/landed", "ccc"),
+  ...reflog("feature/done", "bbb\naaa"),
+  ...reflog("feature/landed", "ccc\naaa"),
+  ...reflog("develop", "abc\nborn"),
   [`worktree remove ${done}`]: "",
   [`worktree remove ${landed}`]: "",
   [`worktree remove ${onBase}`]: "",
@@ -286,6 +301,86 @@ describe("zwt list, prune and rm", () => {
       expect(calls(held.fake).some((call) => call.startsWith("worktree remove"))).toBe(false)
       expect(calls(here.fake).some((call) => call.startsWith("worktree remove"))).toBe(false)
       expect(calls(ambiguous.fake).some((call) => call.startsWith("worktree remove"))).toBe(false)
+    })
+  })
+
+  it.effect("keeps paths outside the managed folder and a branch that never left its creation commit", () => {
+    const fresh = `${managed}/fresh`
+    const outside = "/tmp/external"
+    const sibling = "/home/jane/work/acme/worktrees/web-extra/sneaky"
+    const held = "/tmp/held"
+    const moved = `${managed}/moved`
+    const orphan = `${managed}/orphan`
+    const blank = `${managed}/blank`
+    const bare = "/bare.git"
+    const listed = [
+      block([`worktree ${repo}`, "HEAD aaa", "branch refs/heads/main"]),
+      block([`worktree ${bare}`, "HEAD ddd", "bare"]),
+      block([`worktree ${fresh}`, "HEAD same", "branch refs/heads/feature/fresh"]),
+      block([`worktree ${outside}`, "HEAD out", "branch refs/heads/feature/outside"]),
+      block([`worktree ${sibling}`, "HEAD snk", "branch refs/heads/feature/sneaky"]),
+      block([`worktree ${held}`, "HEAD hld", "branch refs/heads/feature/held", "locked held"]),
+      block([`worktree ${managed}`, "HEAD fld", "branch refs/heads/feature/folder"]),
+      block([`worktree ${moved}`, "HEAD mvd", "branch refs/heads/feature/moved"]),
+      block([`worktree ${orphan}`, "HEAD orp", "branch refs/heads/feature/orphan"]),
+      block([`worktree ${blank}`, "HEAD blk", "branch refs/heads/feature/blank"])
+    ].join("\n\n")
+    const { effect, fake } = run(pruneMerged({ ...options, merged: true, deleteBranch: false }), {
+      "worktree list --porcelain": listed,
+      ...status(bare, ""),
+      ...status(fresh, ""),
+      ...status(outside, ""),
+      ...status(sibling, ""),
+      ...status(held, ""),
+      ...status(managed, ""),
+      ...status(moved, ""),
+      ...status(orphan, ""),
+      ...status(blank, ""),
+      ...ancestor("feature/fresh", "develop", true),
+      ...ancestor("feature/outside", "develop", true),
+      ...ancestor("feature/sneaky", "develop", true),
+      ...ancestor("feature/held", "develop", true),
+      ...ancestor("feature/folder", "develop", true),
+      ...ancestor("feature/moved", "develop", true),
+      ...ancestor("feature/orphan", "develop", true),
+      ...ancestor("feature/blank", "develop", true),
+      ...oid("feature/fresh", "same"),
+      ...oid("feature/moved", "fff"),
+      ...oid("feature/orphan", "fff"),
+      ...oid("feature/blank", "abc"),
+      ...reflog("feature/fresh", "same"),
+      ...reflog("feature/moved", "fff\naaa"),
+      ...failedReflog("feature/orphan"),
+      ...failedReflog("feature/blank"),
+      [`worktree remove ${moved}`]: "",
+      [`worktree remove ${orphan}`]: "",
+      [`worktree remove ${fresh}`]: "",
+      [`worktree remove ${outside}`]: "",
+      [`worktree remove ${sibling}`]: "",
+      [`worktree remove ${held}`]: "",
+      [`worktree remove ${managed}`]: "",
+      [`worktree remove ${blank}`]: ""
+    })
+    return Effect.gen(function*() {
+      const items = yield* effect
+      expect(items).toContainEqual({ _tag: "Kept", path: fresh, branch: "feature/fresh", reason: "new" })
+      expect(items).toContainEqual({ _tag: "Kept", path: blank, branch: "feature/blank", reason: "new" })
+      expect(items).toContainEqual({ _tag: "Kept", path: outside, branch: "feature/outside", reason: "external" })
+      expect(items).toContainEqual({ _tag: "Kept", path: sibling, branch: "feature/sneaky", reason: "external" })
+      expect(items).toContainEqual({ _tag: "Kept", path: held, branch: "feature/held", reason: "external" })
+      expect(items).toContainEqual({ _tag: "Kept", path: managed, branch: "feature/folder", reason: "external" })
+      expect(items).toContainEqual({ _tag: "Removed", path: moved, branch: "feature/moved", branchDeleted: false, branchKept: undefined })
+      expect(items).toContainEqual({ _tag: "Removed", path: orphan, branch: "feature/orphan", branchDeleted: false, branchKept: undefined })
+      expect(items.some((item) => item.path === repo || item.path === bare)).toBe(false)
+      const ran = calls(fake)
+      expect(ran).toContain(`worktree remove ${moved}`)
+      expect(ran).toContain(`worktree remove ${orphan}`)
+      expect(ran.some((call) => call === `worktree remove ${fresh}`)).toBe(false)
+      expect(ran.some((call) => call === `worktree remove ${outside}`)).toBe(false)
+      expect(ran.some((call) => call === `worktree remove ${sibling}`)).toBe(false)
+      expect(ran.some((call) => call === `worktree remove ${held}`)).toBe(false)
+      expect(ran.some((call) => call === `worktree remove ${managed}`)).toBe(false)
+      expect(ran.some((call) => call === `worktree remove ${blank}`)).toBe(false)
     })
   })
 })

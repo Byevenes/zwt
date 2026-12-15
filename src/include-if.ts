@@ -6,13 +6,22 @@ export interface IdentityDraft {
   readonly name: string
   readonly email: string
   readonly matches: ReadonlyArray<string>
+  /** `base_branch` per entry of `matches`, when the repos below that folder show one. */
+  readonly bases?: Readonly<Record<string, string>> | undefined
 }
 
-/** One personal identity used when git has no includeIf identity to import. */
-export const starterDrafts: ReadonlyArray<IdentityDraft> = [{
+/** A repo whose base differs from the one its imported profile carries. */
+export interface ProjectDraft {
+  readonly path: string
+  readonly identity: string
+  readonly base: string
+}
+
+/** One personal identity for the starter, taken from the global git config or from `zwt init --name --email`. */
+export const starterDraftsFor = (user: { readonly name: string; readonly email: string }): ReadonlyArray<IdentityDraft> => [{
   key: "personal",
-  name: "Jane Doe",
-  email: "jane@example.com",
+  name: user.name,
+  email: user.email,
   matches: ["~/personal/**"]
 }]
 
@@ -155,7 +164,7 @@ export const gitdirToMatch = (gitdir: string): string => {
   return `${folder}/**`
 }
 
-const emailOk = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+export const emailOk = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
 const takeKey = (base: string, used: Set<string>): string => {
   if (!used.has(base)) {
@@ -170,6 +179,23 @@ const takeKey = (base: string, used: Set<string>): string => {
   }
   used.add(key)
   return key
+}
+
+/**
+ * `user.name` and `user.email` the global git config sets itself, in the order git reads the roots (the later file wins).
+ * An `[include]`d file is not followed.
+ */
+export const globalGitUser = (files: ReadonlyMap<string, string>, roots: ReadonlyArray<string>) => {
+  let name: string | undefined
+  let email: string | undefined
+  for (const root of roots) {
+    const text = files.get(root)
+    if (text === undefined) {continue}
+    const view = parseGitConfig(text)
+    if (view.userName !== undefined) {name = view.userName}
+    if (view.userEmail !== undefined) {email = view.userEmail}
+  }
+  return { name, email }
 }
 
 /** Identities discovered from includeIf gitdir blocks. A bare `[user]` in the global file is ignored. */
@@ -230,7 +256,7 @@ const tomlString = (value: string) => JSON.stringify(value).replaceAll("\u007f",
 
 const tomlKey = (key: string) => /^[A-Za-z0-9_-]+$/.test(key) ? key : JSON.stringify(key)
 
-export const renderZwtToml = (identities: ReadonlyArray<IdentityDraft>): string => {
+export const renderZwtToml = (identities: ReadonlyArray<IdentityDraft>, projects: ReadonlyArray<ProjectDraft> = []): string => {
   const lines: Array<string> = ["version = 1"]
   for (const identity of identities) {
     lines.push("", `[identity.${tomlKey(identity.key)}]`, `name = ${tomlString(identity.name)}`, `email = ${tomlString(identity.email)}`)
@@ -238,7 +264,18 @@ export const renderZwtToml = (identities: ReadonlyArray<IdentityDraft>): string 
   for (const identity of identities) {
     for (const match of identity.matches) {
       lines.push("", "[[profile]]", `match = ${tomlString(match)}`, `identity = ${tomlString(identity.key)}`)
+      const base = identity.bases?.[match]
+      if (base !== undefined) {lines.push(`base_branch = ${tomlString(base)}`)}
     }
+  }
+  for (const project of projects) {
+    lines.push(
+      "",
+      "[[project]]",
+      `path = ${tomlString(project.path)}`,
+      `identity = ${tomlString(project.identity)}`,
+      `base_branch = ${tomlString(project.base)}`
+    )
   }
   return `${lines.join("\n")}\n`
 }

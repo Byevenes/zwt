@@ -82,7 +82,8 @@ const originRef = (base: string) => `refs/remotes/origin/${base}`
 
 /**
  * Fetch `origin/<base>` and fast-forward the local base ref.
- * A checked-out base is left alone, so the working tree and local edits stay put.
+ * A base checked out in the main checkout moves only when that checkout is clean, by a pure fast-forward merge.
+ * Any other checked-out base is left alone, so the working tree and local edits stay put.
  * Diverged and ahead refs are reported; nothing is merged or reset.
  */
 export const syncRepos = (options: { readonly home: string; readonly configFile: string }) =>
@@ -155,11 +156,23 @@ export const syncRepos = (options: { readonly home: string; readonly configFile:
       if (yield* git.isAncestor(local.value, remote.value, repo)) {
         const checkout = yield* git.worktreeForBranch(base, repo)
         if (Option.isSome(checkout)) {
+          const clean = checkout.value === repo && (yield* git.statusPorcelain(repo)).length === 0
+          if (clean) {
+            const mergeError = yield* Effect.match(git.fastForwardCheckout(originRef(base), repo), {
+              onFailure: (error) => error,
+              onSuccess: () => undefined
+            })
+            if (mergeError === undefined) {
+              rows.push(row(repo, base, "fast-forward", `${short(local.value)}..${short(remote.value)}`))
+              continue
+            }
+          }
+          const why = checkout.value === repo && !clean ? "; working tree has changes" : ""
           rows.push(row(
             repo,
             base,
             "checked-out",
-            `origin/${base} fetched; checked out at ${checkout.value}; local ${base} left unchanged`
+            `origin/${base} fetched; checked out at ${checkout.value}; local ${base} left unchanged${why}`
           ))
           continue
         }

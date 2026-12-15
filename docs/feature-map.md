@@ -6,7 +6,7 @@ User-facing commands, then the two global flows. The description is the command'
 | --- | --- | --- |
 | `config` | `inspect zwt configuration` | `test/config.test.ts` |
 | `config check` | `validate zwt.toml` | `test/config.test.ts`, `./dist/zwt config check --config examples/zwt.toml` |
-| `new` | `create a worktree for <slug> from the profile's base branch` | `test/new.test.ts`, `test/new.integration.test.ts`, `scripts/smoke-new.sh`, `bash scripts/smoke-new.sh dist/zwt` |
+| `new` | `create a worktree for <slug> from the profile's base branch` | `test/new.test.ts`, `test/new.integration.test.ts`, `test/bootstrap.integration.test.ts`, `test/copy-glob.test.ts`, `test/copy-glob.properties.test.ts`, `scripts/smoke-new.sh`, `bash scripts/smoke-new.sh dist/zwt` (--no-bootstrap skips copy_files and post_create) |
 | `open` | `run the profile open_command with the worktree path` | `test/open.integration.test.ts`, `test/launch.test.ts` |
 | `agent` | `run the profile agent_command in the worktree` | `test/open.integration.test.ts`, `test/launch.test.ts` |
 | `identity` | `git identity for a folder` | `test/identity.test.ts` |
@@ -17,9 +17,15 @@ User-facing commands, then the two global flows. The description is the command'
 | `sync` | `fetch and fast-forward the base branch of every configured repo` | `test/sync.test.ts`, `test/sync.integration.test.ts` |
 | `status` | `show branch, ahead/behind base, dirty state, and days since activity` | `test/status.test.ts`, `test/status.integration.test.ts` |
 | `init` | `write zwt.toml with a personal starter, or from includeIf gitdir identities with --import-includeif` | `test/init.test.ts`, `test/init.integration.test.ts` |
-| `list` | `list worktrees with branch, merged and dirty` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts` |
+| `list` | `list worktrees with branch, merged and dirty` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts`, `test/list.integration.test.ts` (--all and --output json; outside a repo it lists every configured repo) |
 | `prune` | `remove clean worktrees merged into the base` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts` |
 | `rm` | `remove one linked worktree by slug` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts` |
+| `project` | `repos zwt manages` | `test/project.test.ts`, `test/project.integration.test.ts` |
+| `project list` | `list the repos zwt knows: [[project]] entries and discovered profile repos` | `test/project.test.ts`, `test/project.integration.test.ts` |
+| `project show` | `show base, identity and worktrees folder of a repo` | `test/project.test.ts`, `test/project.integration.test.ts` |
+| `project add` | `add a repo as a [[project]] entry` | `test/project.test.ts`, `test/project.integration.test.ts` |
+| `project remove` | `remove a repo's [[project]] entry` | `test/project.test.ts`, `test/project.integration.test.ts` |
+| `project import` | `add a [[project]] for every git repo found under a folder` | `test/project.test.ts`, `test/project.integration.test.ts` |
 | `log` | `show recent local write actions` | `test/log.integration.test.ts`, `test/action-log.test.ts` |
 | `--dry-run` | `print planned writes instead of running them` | `test/dry-run.test.ts` |
 | `--wizard` | `Start wizard mode for a command` | `scripts/fuzz-bombadil.sh` |

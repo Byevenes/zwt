@@ -91,7 +91,7 @@ describe("zwt identity", () => {
       load: () =>
         Effect.succeed({ version: 1 as const, identity: { work: { name: "Jane Doe", email: "jane@example.com" } } }),
       upsertProject: (_file, entry) => Effect.sync(() => {
-        saved.push(entry.path)
+        for (const item of "path" in entry ? [entry] : entry) {saved.push(item.path)}
       })
     })
     const fake = Git.fake({ "rev-parse --show-toplevel": "/home/jane/repo" })

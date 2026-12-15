@@ -5,7 +5,9 @@ import { TestConsole } from "effect/testing"
 import { newWorktree } from "../src/commands/new.ts"
 import { GitCommandFailed } from "../src/errors.ts"
 import { Config, parseConfig } from "../src/services/Config.ts"
+import { FileCopy } from "../src/services/FileSystem.ts"
 import { Git } from "../src/services/Git.ts"
+import { Launch } from "../src/services/Launch.ts"
 import { Prompt } from "../src/services/Prompt.ts"
 
 const source = readFileSync(new URL("./fixtures/valid.toml", import.meta.url), "utf8")
@@ -78,11 +80,16 @@ const excludeRecorder = (
   return { writes, layer }
 }
 
+const idleBootstrap = Layer.mergeAll(
+  Layer.succeed(Launch, { run: () => Effect.void }),
+  Layer.succeed(FileCopy, { place: () => Effect.void })
+)
+
 const runtime = (
   fake: ReturnType<typeof Git.fake>,
   prompt = Prompt.scripted({}),
   files = excludeRecorder()
-) => Layer.mergeAll(fake.layer, configLayer, prompt, files.layer)
+) => Layer.mergeAll(fake.layer, configLayer, prompt, files.layer, idleBootstrap)
 
 const remoteSource = `${source}
 [identity.external]
@@ -99,7 +106,7 @@ const remoteConfig = Layer.succeed(Config, {
 })
 const logged = (lines: ReadonlyArray<unknown>) => lines.map(String).join("\n")
 const withRemote = (fake: ReturnType<typeof Git.fake>, files = excludeRecorder()) =>
-  Layer.mergeAll(fake.layer, remoteConfig, Prompt.scripted({}), files.layer, TestConsole.layer)
+  Layer.mergeAll(fake.layer, remoteConfig, Prompt.scripted({}), files.layer, TestConsole.layer, idleBootstrap)
 const otherOrg = "https://github.com/other-org/web.git"
 
 const createdThenFailed = (tipAfterAdd: string) => {
@@ -223,7 +230,7 @@ describe("zwt new with a fake Git layer", () => {
     return Effect.gen(function*() {
       expect((yield* newWorktree(options()))._tag).toBe("Created")
       expect(files.writes).toEqual([{ path: excludeFile, data: ".notes\n" }])
-    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), files.layer)))
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), files.layer, idleBootstrap)))
   })
 
   it.effect("reports the existing worktree on re-run", () => {
@@ -270,8 +277,11 @@ describe("zwt new with a fake Git layer", () => {
 
   it.effect("rejects slugs that would escape the worktrees dir", () =>
     Effect.gen(function*() {
-      const error = yield* Effect.flip(newWorktree(options("../x")))
+      const error = yield* Effect.flip(newWorktree(options("a/../b")))
       expect(error._tag).toBe("InvalidSlug")
+      if (error._tag === "InvalidSlug") {expect(error.message).not.toContain('no "/"')}
+      const nested = yield* Effect.flip(newWorktree(options("feat/login")))
+      expect(nested._tag).not.toBe("InvalidSlug")
     }).pipe(Effect.provide(runtime(Git.fake({})))))
 
   it.effect("uses the selected identity and can save it for the folder", () => {
@@ -280,7 +290,7 @@ describe("zwt new with a fake Git layer", () => {
     const config = Layer.succeed(Config, {
       load: () => parseConfig("valid.toml", source),
       upsertProject: (file, entry) => Effect.sync(() => {
-        saved.push({ file, identity: entry.identity, path: entry.path })
+        for (const item of "path" in entry ? [entry] : entry) {saved.push({ file, identity: item.identity, path: item.path })}
       })
     })
     const prompt = Layer.succeed(Prompt, {
@@ -308,7 +318,7 @@ describe("zwt new with a fake Git layer", () => {
       expect(choices[0]?.slice().sort()).toEqual(["personal", "work"])
       expect(saved).toEqual([{ file: "/cfg/zwt.toml", identity: "personal", path: "/srv/tool" }])
       expect(fake.calls.some((c) => c.includes("--global"))).toBe(false)
-    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, prompt, excludeRecorder().layer)))
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, prompt, excludeRecorder().layer, idleBootstrap)))
   })
 
   it.effect("applies the selected identity when the folder save is declined", () => {
@@ -331,7 +341,7 @@ describe("zwt new with a fake Git layer", () => {
     return Effect.gen(function*() {
       const result = yield* newWorktree({ ...options(), cwd: "/srv/tool", interactive: true })
       expect(result).toMatchObject({ _tag: "Created", email: "jane@example.com" })
-    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({ select: "personal", confirm: false }), excludeRecorder().layer)))
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({ select: "personal", confirm: false }), excludeRecorder().layer, idleBootstrap)))
   })
 
   it.effect("fails with IdentityMismatch when the worktree email does not stick", () => {
@@ -485,7 +495,7 @@ describe("zwt new with a fake Git layer", () => {
         base: "origin/develop",
         email: "jane.doe@example.com"
       })
-    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), excludeRecorder().layer)))
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), excludeRecorder().layer, idleBootstrap)))
   })
 
   it.effect("does not fetch or create a worktree when the ticket key is missing", () => {
@@ -502,7 +512,7 @@ describe("zwt new with a fake Git layer", () => {
         expect(error.message).toContain("/[A-Z][A-Z0-9]+-[0-9]+/")
       }
       expect(fake.calls.some((call) => call[0] === "fetch" || call[1] === "add")).toBe(false)
-    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), excludeRecorder().layer)))
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), excludeRecorder().layer, idleBootstrap)))
   })
 
   it.effect("does not create a worktree when the template renders an empty branch", () => {
@@ -528,6 +538,6 @@ describe("zwt new with a fake Git layer", () => {
       const error = yield* Effect.flip(newWorktree(options()))
       expect(error._tag).toBe("EmptyBranchName")
       expect(fake.calls.some((call) => call[0] === "fetch" || call[1] === "add")).toBe(false)
-    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), excludeRecorder().layer)))
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), excludeRecorder().layer, idleBootstrap)))
   })
 })

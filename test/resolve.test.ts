@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "@effect/vitest"
 import { Effect, Option } from "effect"
-import { expandHome, formatLaunch, isValidSlug, launchArgv, matchingRemote, profileRoot, remoteIdentityClash, resolveBase, resolveExpectRemote, resolveIdentityKey, resolveLaunchCommand, resolveNew, resolvePrefix, resolveWorktreePath } from "../src/resolve.ts"
+import { expandHome, formatLaunch, isValidSlug, launchArgv, matchingRemote, profileRoot, remoteIdentityClash, resolveBase, resolveBootstrap, resolveExpectRemote, resolveIdentityKey, resolveLaunchCommand, resolveNew, resolvePrefix, resolveWorktreePath } from "../src/resolve.ts"
 import { parseConfig } from "../src/services/Config.ts"
 import type { ZwtConfig } from "../src/services/Config.ts"
 
@@ -22,9 +22,13 @@ describe("paths", () => {
     expect(profileRoot("~/work/acme/**", home)).toBe("/home/jane/work/acme")
   })
 
-  it("accepts plain slugs only", () => {
+  it("accepts one to four slug segments and rejects a path that escapes", () => {
     expect(isValidSlug("fix-login_2.1")).toBe(true)
-    for (const bad of ["", "a/b", "../x", ".hidden", "a b", "a..b"]) {expect(isValidSlug(bad)).toBe(false)}
+    expect(isValidSlug("a/b")).toBe(true)
+    expect(isValidSlug("a/b/c/d")).toBe(true)
+    for (const bad of ["", "../x", "a/../b", "/abs", "a//b", "a/", "feat/.hidden", "x.lock", "foo.", String.raw`a\b`, "a/b/c/d/e", ".hidden", "a b", "a..b"]) {
+      expect(isValidSlug(bad)).toBe(false)
+    }
   })
 })
 
@@ -220,6 +224,87 @@ describe("resolveNew precedence: flag > project > profile > defaults", () => {
     }))
 })
 
+const layoutToml = (body: string, globalDir = "worktrees") =>
+  [
+    "version = 1",
+    `worktrees_dir = ${JSON.stringify(globalDir)}`,
+    "[identity.work]",
+    'name = "Ada"',
+    'email = "ada@example.com"',
+    body
+  ].join("\n")
+
+const profileToml = (match: string, dir?: string) =>
+  [
+    "[[profile]]",
+    `match = ${JSON.stringify(match)}`,
+    'identity = "work"',
+    dir === undefined ? "" : `worktrees_dir = ${JSON.stringify(dir)}`
+  ].filter((line) => line.length > 0).join("\n")
+
+const expectNoDots = (path: string) => {
+  expect(path.split("/")).not.toContain("..")
+  expect(path).not.toContain("//")
+}
+
+const worktreePath = (body: string, repoRoot: string, globalDir = "worktrees", slug = "login") =>
+  Effect.gen(function*() {
+    const config = yield* parseConfig("layout.toml", layoutToml(body, globalDir))
+    return resolveWorktreePath({ config, repoRoot, home, slug })
+  })
+
+describe("worktrees_dir per project and profile", () => {
+  it.effect("project beats the profile, and the profile beats the global key", () =>
+    Effect.gen(function*() {
+      const body = [
+        profileToml("/data/cliente-a/**", "../worktrees"),
+        "[[project]]",
+        'path = "/data/cliente-a/app-backend"',
+        'worktrees_dir = "/abs/trees"'
+      ].join("\n")
+      const absolute = yield* worktreePath(body, "/data/cliente-a/app-backend")
+      expect(absolute).toBe("/abs/trees/app-backend/login")
+      const relative = yield* worktreePath(body.replace('"/abs/trees"', '"local-trees"'), "/data/cliente-a/app-backend")
+      expect(relative).toBe("/data/cliente-a/local-trees/app-backend/login")
+      expectNoDots(relative)
+    }))
+
+  it.effect("a deepest profile that omits the key uses the global value, not a broader profile", () =>
+    Effect.gen(function*() {
+      const body = [
+        profileToml("/data/cliente-a/**", "../outside"),
+        profileToml("/data/cliente-a/solution/**")
+      ].join("\n")
+      const repo = "/data/cliente-a/solution/repos/web"
+      const fromGlobal = yield* worktreePath(body, repo)
+      expect(fromGlobal).toBe("/data/cliente-a/solution/repos/worktrees/web/login")
+      const clampedGlobal = yield* worktreePath(body, repo, "../../worktrees")
+      expect(clampedGlobal).toBe("/data/cliente-a/solution/worktrees/web/login")
+      expectNoDots(clampedGlobal)
+    }))
+
+  it.effect("clamps a relative value to the profile root and leaves an absolute or tilde path alone", () =>
+    Effect.gen(function*() {
+      const web = "/data/cliente-a/solution/repos/web"
+      const app = "/data/cliente-a/app-backend"
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../worktrees"), web)).toBe("/data/cliente-a/solution/worktrees/web/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../worktrees/"), web)).toBe("/data/cliente-a/solution/worktrees/web/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../worktrees"), app)).toBe("/data/cliente-a/worktrees/app-backend/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../../outside"), app)).toBe("/data/cliente-a/outside/app-backend/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../../worktrees"), web)).toBe("/data/cliente-a/worktrees/web/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "/abs/trees"), app)).toBe("/abs/trees/app-backend/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "~/trees"), app)).toBe("/home/jane/trees/app-backend/login")
+      const outside = yield* worktreePath("", "/srv/other/tool", "../worktrees", "x")
+      expect(outside).toBe("/srv/other/../worktrees/tool/x")
+      expect(yield* worktreePath("", "/srv/other/tool", "worktrees", "x")).toBe("/srv/other/worktrees/tool/x")
+      for (const path of [
+        yield* worktreePath(profileToml("/data/cliente-a/**", "../worktrees"), web),
+        yield* worktreePath(profileToml("/data/cliente-a/**", "../../outside"), app),
+        yield* worktreePath(profileToml("/data/cliente-a/**", "../../worktrees"), web)
+      ]) {expectNoDots(path)}
+    }))
+})
+
 const ticketToml = (profile: string) =>
   [
     "version = 1",
@@ -236,6 +321,26 @@ const ticketToml = (profile: string) =>
 describe("branch template", () => {
   const repoRoot = "/home/jane/work/acme/web"
   const pattern = 'ticket_pattern = "[A-Z][A-Z0-9]+-[0-9]+"\nbranch_template = "feature/{ticket}-{slug}"'
+
+  it.effect("keeps a slash in the slug on the branch and in the folder", () =>
+    Effect.gen(function*() {
+      const config = yield* parseConfig("t.toml", ticketToml('branch_template = "task/{slug}"'))
+      const fromTemplate = resolveNew({ config, repoRoot, slug: "feat/login", home, flags: none })
+      expect(fromTemplate.branch).toBe("task/feat/login")
+      expect(fromTemplate.worktreePath).toBe("/home/jane/work/acme/worktrees/web/feat/login")
+      const plain = yield* parseConfig("t.toml", ticketToml(""))
+      const prefixed = resolveNew({ config: plain, repoRoot, slug: "feat/login", home, flags: none })
+      expect(prefixed.branch).toBe("feature/feat/login")
+      const emptyPrefix = resolveNew({
+        config: plain,
+        repoRoot,
+        slug: "feat/login",
+        home,
+        flags: { ...none, prefix: Option.some("") }
+      })
+      expect(emptyPrefix.branch).toBe("feat/login")
+      expect(emptyPrefix.worktreePath).toBe("/home/jane/work/acme/worktrees/web/feat/login")
+    }))
 
   it.effect("keeps prefix plus slug when no template is set", () =>
     Effect.gen(function*() {
@@ -422,4 +527,57 @@ describe("[[remote]] identity", () => {
       flags: { identity: Option.none() }
     })).toBe("personal")
   })
+})
+
+const bootstrapPickSource = (body: string) =>
+  [
+    "version = 1",
+    "[identity.personal]",
+    'name = "Ada"',
+    'email = "ada@example.com"',
+    "[[profile]]",
+    'match = "~/work/**"',
+    'identity = "personal"',
+    'copy_files = [".env"]',
+    'post_create = ["tool"]',
+    "[[profile]]",
+    'match = "~/work/acme/**"',
+    'identity = "personal"',
+    'copy_files = ["apps/web/.env"]',
+    'post_create = ["deeper"]',
+    body
+  ].join("\n")
+
+describe("resolveBootstrap", () => {
+  it.effect("a present project array replaces the deepest profile, and an empty array still wins", () =>
+    Effect.gen(function*() {
+      const profileOnly = yield* parseConfig("profile.toml", bootstrapPickSource(""))
+      expect(resolveBootstrap({ config: profileOnly, repoRoot: "/home/jane/work/other", home })).toEqual({
+        copyFiles: [".env"],
+        postCreate: ["tool"]
+      })
+      expect(resolveBootstrap({ config: profileOnly, repoRoot: "/home/jane/work/acme/web", home })).toEqual({
+        copyFiles: ["apps/web/.env"],
+        postCreate: ["deeper"]
+      })
+      const replaced = yield* parseConfig("project.toml", bootstrapPickSource([
+        "[[project]]",
+        'path = "~/work/acme/web"',
+        "copy_files = []",
+        'post_create = ["proj"]'
+      ].join("\n")))
+      expect(resolveBootstrap({ config: replaced, repoRoot: "/home/jane/work/acme/web", home })).toEqual({
+        copyFiles: [],
+        postCreate: ["proj"]
+      })
+      const absentKey = yield* parseConfig("absent.toml", bootstrapPickSource([
+        "[[project]]",
+        'path = "~/work/acme/web"',
+        'base_branch = "main"'
+      ].join("\n")))
+      expect(resolveBootstrap({ config: absentKey, repoRoot: "/home/jane/work/acme/web", home })).toEqual({
+        copyFiles: ["apps/web/.env"],
+        postCreate: ["deeper"]
+      })
+    }))
 })

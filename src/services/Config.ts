@@ -4,6 +4,7 @@ import * as SchemaIssue from "effect/SchemaIssue"
 import { parse as parseToml, TomlError } from "smol-toml"
 import { ConfigInvalid, ConfigNotFound, ConfigUnreadable } from "../errors.ts"
 import type { ConfigIssue } from "../errors.ts"
+import { copyPatternIssue } from "../copy-glob.ts"
 import { compileTicketPattern, expandHome } from "../resolve.ts"
 
 const tokenPatterns: ReadonlyArray<RegExp> = [
@@ -28,6 +29,8 @@ const Email = Text.check(Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { messag
 const CommandText = Text.check(
   Schema.makeFilter((value: string) => value.trim().length > 0 ? true : "must name an executable")
 )
+
+const CopyPattern = Text.check(Schema.makeFilter((value: string) => copyPatternIssue(value) ?? true))
 
 const Identity = Schema.Struct({ name: Text, email: Email })
 
@@ -65,6 +68,11 @@ const branchTemplateMessage = (value: string): string | undefined => {
 
 const BranchTemplate = Text.check(Schema.makeFilter((value: string) => branchTemplateMessage(value) ?? true))
 
+/** How many folder levels below the profile root `discover` walks. */
+const DiscoverDepth = Schema.Number.check(
+  Schema.makeFilter((value: number) => Number.isInteger(value) && value >= 1 && value <= 8 ? true : "must be a whole number from 1 to 8")
+)
+
 const Profile = Schema.Struct({
   match: Text,
   identity: Text,
@@ -75,14 +83,22 @@ const Profile = Schema.Struct({
   expect_remote: Schema.optionalKey(Text),
   guards: Schema.optionalKey(Schema.Array(Schema.Literals(["pre-commit", "pre-push"]))),
   open_command: Schema.optionalKey(CommandText),
-  agent_command: Schema.optionalKey(CommandText)
+  agent_command: Schema.optionalKey(CommandText),
+  copy_files: Schema.optionalKey(Schema.Array(CopyPattern)),
+  post_create: Schema.optionalKey(Schema.Array(CommandText)),
+  worktrees_dir: Schema.optionalKey(Text),
+  discover: Schema.optionalKey(Schema.Boolean),
+  discover_depth: Schema.optionalKey(DiscoverDepth)
 })
 
 const Project = Schema.Struct({
   path: Text,
   identity: Schema.optionalKey(Text),
   base_branch: Schema.optionalKey(Text),
-  email: Schema.optionalKey(Email)
+  email: Schema.optionalKey(Email),
+  worktrees_dir: Schema.optionalKey(Text),
+  copy_files: Schema.optionalKey(Schema.Array(CopyPattern)),
+  post_create: Schema.optionalKey(Schema.Array(CommandText))
 })
 
 /**
@@ -275,6 +291,31 @@ export const upsertProjectToml = (source: string, entry: ProjectMapping): string
   return `${body}${body.length === 0 ? "" : "\n\n"}${block.join("\n")}\n`
 }
 
+
+/** Remove the [[project]] block whose path is `path`, or undefined when no block has it. The rest of the file is kept as written. */
+export const removeProjectToml = (source: string, path: string, home: string): string | undefined => {
+  const target = trimSlash(expandHome(path, home))
+  const normalized = source.replaceAll("\r\n", "\n")
+  const lines = normalized.endsWith("\n") ? normalized.slice(0, -1).split("\n") : normalized.split("\n")
+  const headers = lines.flatMap((line, index) => isTableHeader(line) ? [index] : [])
+
+  for (let h = 0; h < headers.length; h++) {
+    const start = headers[h]
+    if (start === undefined || lines[start]?.trim() !== "[[project]]") {continue}
+    const end = headers[h + 1] ?? lines.length
+    let pathValue: string | undefined
+    for (let i = start + 1; i < end && pathValue === undefined; i++) {
+      pathValue = readAssignment(lines[i] ?? "", "path")
+    }
+    if (pathValue === undefined || trimSlash(expandHome(pathValue, home)) !== target) {continue}
+    const wasLast = end === lines.length
+    lines.splice(start, end - start)
+    while (wasLast && lines.length > 0 && lines.at(-1)?.trim() === "") {lines.pop()}
+    return lines.length === 0 ? "" : `${lines.join("\n")}\n`
+  }
+  return undefined
+}
+
 export const defaultConfigPath = (env: Readonly<Record<string, string | undefined>>): string => {
   const base = env.XDG_CONFIG_HOME || `${env.HOME ?? "~"}/.config`
   return `${base}/zwt/zwt.toml`
@@ -297,7 +338,10 @@ const readConfigText = (fs: FileSystem.FileSystem, file: string): Effect.Effect<
 
 export class Config extends Context.Service<Config, {
   readonly load: (file: string) => Effect.Effect<ZwtConfig, ConfigInvalid | ConfigNotFound | ConfigUnreadable>
-  readonly upsertProject: (file: string, entry: ProjectMapping) => Effect.Effect<void, ConfigInvalid | ConfigNotFound | ConfigUnreadable>
+  readonly upsertProject: (
+    file: string,
+    entry: ProjectMapping | ReadonlyArray<ProjectMapping>
+  ) => Effect.Effect<void, ConfigInvalid | ConfigNotFound | ConfigUnreadable>
 }>()("zwt/Config") {
   static readonly live = Layer.effect(
     Config,
@@ -309,7 +353,8 @@ export class Config extends Context.Service<Config, {
           Effect.gen(function*() {
             const source = yield* readConfigText(fs, file)
             yield* parseConfig(file, source)
-            const next = upsertProjectToml(source, entry)
+            const entries = "path" in entry ? [entry] : entry
+            const next = entries.reduce((text, item) => upsertProjectToml(text, item), source)
             yield* parseConfig(file, next)
             yield* fs.writeFileString(file, next).pipe(Effect.orDie)
           })

@@ -216,6 +216,16 @@ export const resolveBase = (options: {
   return pick(project?.base_branch, profile?.base_branch) ?? defaults.base_branch
 }
 
+/** Where `resolveBase` got its answer: the `[[project]]`, the deepest `[[profile]]`, or the built-in default. */
+export const resolveBaseSource = (options: {
+  readonly config: ZwtConfig
+  readonly repoRoot: string
+  readonly home: string
+}): "project" | "profile" | "default" => {
+  const { profile, project } = matchesFor(options.config, trimSlash(options.repoRoot), options.home)
+  return project?.base_branch !== undefined ? "project" : profile?.base_branch !== undefined ? "profile" : "default"
+}
+
 /** Deepest matching profile's prefix, or none. The project table has no prefix. */
 export const resolvePrefix = (options: {
   readonly config: ZwtConfig
@@ -226,7 +236,32 @@ export const resolvePrefix = (options: {
   return profile?.branch_prefix ?? defaults.branch_prefix
 }
 
-/** `<worktrees_dir>/<repo>/<slug>`, the same folder `zwt new` creates. A relative `worktrees_dir` sits under the repo parent; an absolute or `~` path is used as is. */
+/**
+ * Walk `relative` from `start`. Skip empty segments and `.`.
+ * Drop a `..` whose canonical result would leave `limit`. Other segments append.
+ */
+const clampRelative = (start: string, relative: string, limit: string): string => {
+  let current = start
+  for (const segment of relative.split("/")) {
+    if (segment.length === 0 || segment === ".") {continue}
+    if (segment === "..") {
+      const next = current.slice(0, current.lastIndexOf("/")) || "/"
+      if (!isUnder(canonicalPath(next), limit)) {continue}
+      current = next
+      continue
+    }
+    current = current === "/" ? `/${segment}` : `${current}/${segment}`
+  }
+  return current
+}
+
+/**
+ * `<worktrees_dir>/<repo>/<slug>`, the folder `zwt new` creates.
+ * The directory is `[[project]]`, then the deepest matching profile, then the global key, then `worktrees`.
+ * A broader profile does not fill a missing key.
+ * A relative value is joined under the repo parent. When a profile matches, `..` that would leave that profile's root is dropped.
+ * An absolute path, or a leading `~`, is used as written after `~` expansion.
+ */
 export const resolveWorktreePath = (options: {
   readonly config: ZwtConfig
   readonly repoRoot: string
@@ -234,10 +269,20 @@ export const resolveWorktreePath = (options: {
   readonly slug: string
 }): string => {
   const repoRoot = trimSlash(options.repoRoot)
-  const dir = expandHome(options.config.worktrees_dir ?? defaults.worktrees_dir, options.home)
+  const { profile, project } = matchesFor(options.config, repoRoot, options.home)
+  const raw = pick(project?.worktrees_dir, profile?.worktrees_dir, options.config.worktrees_dir) ?? defaults.worktrees_dir
+  const dir = expandHome(raw, options.home)
   const parent = repoRoot.slice(0, repoRoot.lastIndexOf("/")) || "/"
   const repoName = repoRoot.slice(repoRoot.lastIndexOf("/") + 1)
-  const root = dir.startsWith("/") ? trimSlash(dir) : `${parent === "/" ? "" : parent}/${trimSlash(dir)}`
+  let root: string
+  if (dir.startsWith("/")) {
+    root = trimSlash(dir)
+  } else if (profile === undefined) {
+    root = `${parent === "/" ? "" : parent}/${trimSlash(dir)}`
+  } else {
+    const limited = clampRelative(parent, dir, canonicalPath(profileRoot(profile.match, options.home)))
+    root = limited === "/" ? "" : trimSlash(limited)
+  }
   return `${root}/${repoName}/${options.slug}`
 }
 
@@ -365,9 +410,13 @@ export const resolveLaunchCommand = (options: {
   }
 }
 
+/** Executable plus whitespace-separated arguments. No quotes and no shell. */
+export const splitCommand = (command: string): ReadonlyArray<string> =>
+  command.trim().split(/\s+/).filter((part) => part.length > 0)
+
 /** Split on whitespace. No quotes and no shell. `open` appends the worktree path; `agent` does not. */
 export const launchArgv = (command: string, kind: LaunchKind, worktreePath: string): ReadonlyArray<string> => {
-  const argv = command.trim().split(/\s+/).filter((part) => part.length > 0)
+  const argv = splitCommand(command)
   switch (kind) {
     case "open":
       return [...argv, worktreePath]
@@ -394,6 +443,28 @@ export const formatLaunch = (kind: LaunchKind, argv: ReadonlyArray<string>, cwd:
       const exhaustive: never = kind
       return exhaustive
     }
+  }
+}
+
+export interface BootstrapPlan {
+  readonly copyFiles: ReadonlyArray<string>
+  readonly postCreate: ReadonlyArray<string>
+}
+
+/**
+ * `copy_files` and `post_create` use the same pick as the other keys.
+ * A present `[[project]]` array replaces the deepest profile, including `[]`.
+ * Absent on both copies nothing and runs nothing.
+ */
+export const resolveBootstrap = (options: {
+  readonly config: ZwtConfig
+  readonly repoRoot: string
+  readonly home: string
+}): BootstrapPlan => {
+  const { profile, project } = matchesFor(options.config, trimSlash(options.repoRoot), options.home)
+  return {
+    copyFiles: pick(project?.copy_files, profile?.copy_files) ?? [],
+    postCreate: pick(project?.post_create, profile?.post_create) ?? []
   }
 }
 
@@ -435,4 +506,15 @@ export const resolveNew = (options: {
 export const caseVariant = (name: string, candidates: ReadonlyArray<string>): string | undefined =>
   candidates.find((candidate) => candidate !== name && candidate.toLowerCase() === name.toLowerCase())
 
-export const isValidSlug = (slug: string): boolean => /^[A-Za-z0-9_][A-Za-z0-9._-]*$/.test(slug) && !slug.includes("..")
+const slugSegment = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/
+
+/** One to four `/` segments. Each segment starts with a letter, digit, or `_`, and does not contain `..` or end in `.` or `.lock`. */
+export const isValidSlug = (slug: string): boolean => {
+  if (slug.length === 0 || slug.startsWith("/") || slug.endsWith("/") || slug.includes("\\") || slug.includes("//")) {
+    return false
+  }
+  const segments = slug.split("/")
+  return segments.length <= 4 && segments.every((segment) =>
+    slugSegment.test(segment) && !segment.includes("..") && !segment.endsWith(".") && !segment.endsWith(".lock")
+  )
+}

@@ -7,15 +7,16 @@ import { initConfig } from "./commands/init.ts"
 import { finishOpen, launchInWorktree, prepareOpen } from "./commands/launch.ts"
 import { showLog } from "./commands/log.ts"
 import { newWorktree } from "./commands/new.ts"
+import { addProject, importProjects, listProjects, removeProject, renderAdd, renderImport, renderProjectRows, renderRemove, showProject } from "./commands/project.ts"
 import type { LaunchKind } from "./resolve.ts"
 import { runStatus } from "./commands/status.ts"
 import { renderSyncTable, syncFailure, syncRepos } from "./commands/sync.ts"
-import { listWorktrees, pruneMerged, removeWorktreeBySlug, renderList, renderPrune, renderRemoval } from "./commands/worktrees.ts"
+import { listScoped, pruneMerged, removeWorktreeBySlug, renderList, renderListAll, renderListJson, renderPrune, renderRemoval } from "./commands/worktrees.ts"
 import type { RemovalVerbs } from "./commands/worktrees.ts"
 import { ActionLog } from "./services/ActionLog.ts"
 import { Config, defaultConfigPath } from "./services/Config.ts"
 import { DryRunLog, renderPlan } from "./services/DryRun.ts"
-import { dryRunFileSystem, loggingFileSystem } from "./services/FileSystem.ts"
+import { dryRunFileSystem, FileCopy, loggingFileSystem } from "./services/FileSystem.ts"
 import { Git } from "./services/Git.ts"
 import { Launch } from "./services/Launch.ts"
 import { Prompt } from "./services/Prompt.ts"
@@ -24,12 +25,12 @@ export const DryRun = GlobalFlag.Setting("dry-run")({
   flag: Flag.Boolean("dry-run").pipe(Flag.withDescription("print planned writes instead of running them"), Flag.withDefault(false))
 })
 
-const liveServices = Layer.mergeAll(Git.logging, Config.live, Prompt.live, Launch.live, DryRunLog.layer).pipe(
+const liveServices = Layer.mergeAll(Git.logging, Config.live, Prompt.live, Launch.live, DryRunLog.layer, FileCopy.live).pipe(
   Layer.provideMerge(loggingFileSystem),
   Layer.provideMerge(ActionLog.live)
 )
 
-const dryRunServices = Layer.mergeAll(Git.dryRun, Config.live, Prompt.live, Launch.dryRun).pipe(
+const dryRunServices = Layer.mergeAll(Git.dryRun, Config.live, Prompt.live, Launch.dryRun, FileCopy.dryRun).pipe(
   Layer.provideMerge(dryRunFileSystem),
   Layer.provideMerge(DryRunLog.layer),
   Layer.provideMerge(ActionLog.live)
@@ -122,10 +123,15 @@ const newCommand = Command.make(
       Flag.withDescription("run the profile open_command in the worktree"),
       Flag.withDefault(false)
     ),
+    noBootstrap: Flag.Boolean("no-bootstrap").pipe(
+      Flag.withDescription("skip copy_files and post_create"),
+      Flag.withDefault(false)
+    ),
     config: configFlag
   },
-  ({ base, config, email, identity, open, prefix, slug, strict }) =>
+  ({ base, config, email, identity, noBootstrap, open, prefix, slug, strict }) =>
     Effect.gen(function*() {
+      const dry = yield* DryRun
       const cwd = process.cwd()
       const home = process.env.HOME ?? "~"
       const file = configFile(config)
@@ -137,16 +143,18 @@ const newCommand = Command.make(
         configFile: file,
         interactive: interactiveSession(),
         flags: { base, prefix, email, identity },
-        strict
+        strict,
+        noBootstrap,
+        planOnly: dry
       })
       yield* Console.log(
         result._tag === "Exists"
           ? `exists ${result.path} (branch ${result.branch})`
-          : `${(yield* DryRun) ? "would create" : "created"} ${result.path}\n  branch ${result.branch} from ${result.base}, identity ${result.email}`
+          : `${dry ? "would create" : "created"} ${result.path}\n  branch ${result.branch} from ${result.base}, identity ${result.email}`
       )
       if (!open) {return}
       yield* finishOpen({ cwd, home, configFile: file, worktreePath: result.path })
-      yield* Console.log(`${launchVerb("open", yield* DryRun)} ${result.path}`)
+      yield* Console.log(`${launchVerb("open", dry)} ${result.path}`)
     }).pipe(reportPlan)
 ).pipe(Command.withDescription("create a worktree for <slug> from the profile's base branch"), Command.provide(services))
 
@@ -292,15 +300,34 @@ const removalVerbs = (dry: boolean): RemovalVerbs => ({
   deleted: dry ? "would delete branch" : "deleted branch"
 })
 
-const listCommand = Command.make("list", { config: configFlag }, ({ config }) =>
-  Effect.gen(function*() {
-    const rows = yield* listWorktrees({
-      cwd: process.cwd(),
-      home: process.env.HOME ?? "~",
-      configFile: configFile(config)
-    })
-    yield* Console.log(renderList(rows))
-  }).pipe(reportPlan)).pipe(
+const listCommand = Command.make(
+  "list",
+  {
+    all: Flag.Boolean("all").pipe(
+      Flag.withDescription("list worktrees of every configured repo; also the default outside a repo"),
+      Flag.withDefault(false)
+    ),
+    output: Flag.Literals("output", ["text", "json"]).pipe(
+      Flag.withDescription("report format"),
+      Flag.withDefault("text" as const)
+    ),
+    config: configFlag
+  },
+  ({ all, config, output }) =>
+    Effect.gen(function*() {
+      const listed = yield* listScoped({
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~",
+        configFile: configFile(config),
+        all
+      })
+      if (output === "json") {
+        yield* Console.log(renderListJson(listed.rows))
+        return
+      }
+      yield* Console.log(listed.scope === "repo" ? renderList(listed.rows) : renderListAll(listed.rows))
+    }).pipe(reportPlan)
+).pipe(
   Command.withDescription("list worktrees with branch, merged and dirty"),
   Command.provide(services)
 )
@@ -370,9 +397,17 @@ const initCommand = Command.make(
       Flag.withDescription("import the includeIf gitdir identities of your git config instead of the personal starter"),
       Flag.withDefault(false)
     ),
+    name: Flag.String("name").pipe(
+      Flag.withDescription("name for the starter identity when git config has no user.name"),
+      Flag.optional
+    ),
+    email: Flag.String("email").pipe(
+      Flag.withDescription("email for the starter identity when git config has no user.email"),
+      Flag.optional
+    ),
     config: configFlag
   },
-  ({ config, importIncludeIf, yes }) =>
+  ({ config, email, importIncludeIf, name, yes }) =>
     Effect.gen(function*() {
       const file = configFile(config)
       const dry = yield* DryRun
@@ -382,16 +417,25 @@ const initCommand = Command.make(
         xdgConfigHome: process.env.XDG_CONFIG_HOME,
         yes,
         interactive: interactiveSession(),
-        importIncludeIf
+        importIncludeIf,
+        name: Option.getOrUndefined(name),
+        email: Option.getOrUndefined(email)
       })
       const verb = dry ? "would write" : "wrote"
       const line = Match.valueTags(result, {
         Declined: ({ file }) => `not written ${file}`,
-        Imported: ({ file, count }) => `${verb} ${file} (${count} ${count === 1 ? "identity" : "identities"})`,
-        Starter: ({ file, skipped }) =>
+        Imported: ({ count, file, projects, withoutBase }) =>
+          [
+            `${verb} ${file} (${count} ${count === 1 ? "identity" : "identities"})`,
+            ...(projects === 0 ? [] : [`note: ${projects} repo${projects === 1 ? "" : "s"} with another base got a [[project]] with its own base_branch`]),
+            ...withoutBase.map((match) =>
+              `note: no base_branch for ${match}: no repo there has an origin/HEAD. zwt assumes main; set base_branch if the base is another branch`
+            )
+          ].join("\n"),
+        Starter: ({ email, file, skipped }) =>
           skipped === 0
-            ? `${verb} starter ${file}`
-            : `${verb} starter ${file}
+            ? `${verb} starter ${file} (identity ${email})`
+            : `${verb} starter ${file} (identity ${email})
 note: ${skipped} includeIf ${skipped === 1 ? "identity" : "identities"} in your git config ${skipped === 1 ? "was" : "were"} not imported; re-run with --import-includeif to import them`
       })
       yield* Console.log(line)
@@ -402,6 +446,109 @@ ${result.source.trimEnd()}
 ).pipe(
   Command.withDescription("write zwt.toml with a personal starter, or from includeIf gitdir identities with --import-includeif"),
   Command.provide(services)
+)
+
+const pathArgument = Argument.String("path").pipe(
+  Argument.withDescription("repo to use; default is this repo"),
+  Argument.optional
+)
+
+const outputFlag = Flag.Literals("output", ["text", "json"]).pipe(
+  Flag.withDescription("report format"),
+  Flag.withDefault("text" as const)
+)
+
+const projectList = Command.make("list", { output: outputFlag, config: configFlag }, ({ config, output }) =>
+  Effect.gen(function*() {
+    const rows = yield* listProjects({ home: process.env.HOME ?? "~", configFile: configFile(config) })
+    yield* Console.log(renderProjectRows(rows, output))
+  }).pipe(reportPlan)).pipe(
+  Command.withDescription("list the repos zwt knows: [[project]] entries and discovered profile repos"),
+  Command.provide(services)
+)
+
+const projectShow = Command.make(
+  "show",
+  { path: pathArgument, output: outputFlag, config: configFlag },
+  ({ config, output, path }) =>
+    Effect.gen(function*() {
+      yield* Console.log(
+        yield* showProject({
+          path,
+          cwd: process.cwd(),
+          home: process.env.HOME ?? "~",
+          configFile: configFile(config),
+          output
+        })
+      )
+    }).pipe(reportPlan)
+).pipe(Command.withDescription("show base, identity and worktrees folder of a repo"), Command.provide(services))
+
+const projectAdd = Command.make(
+  "add",
+  {
+    path: pathArgument,
+    identity: Flag.String("identity").pipe(
+      Flag.withDescription("identity key from zwt.toml; default is the one the profile gives"),
+      Flag.optional
+    ),
+    config: configFlag
+  },
+  ({ config, identity, path }) =>
+    Effect.gen(function*() {
+      const result = yield* addProject({
+        path,
+        identity,
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~",
+        configFile: configFile(config)
+      })
+      yield* Console.log(renderAdd(result, yield* DryRun))
+    }).pipe(reportPlan)
+).pipe(Command.withDescription("add a repo as a [[project]] entry"), Command.provide(services))
+
+const projectRemove = Command.make("remove", { path: pathArgument, config: configFlag }, ({ config, path }) =>
+  Effect.gen(function*() {
+    const result = yield* removeProject({
+      path,
+      cwd: process.cwd(),
+      home: process.env.HOME ?? "~",
+      configFile: configFile(config)
+    })
+    yield* Console.log(renderRemove(result, yield* DryRun))
+  }).pipe(reportPlan)).pipe(Command.withDescription("remove a repo's [[project]] entry"), Command.provide(services))
+
+const projectImport = Command.make(
+  "import",
+  {
+    folder: Argument.String("folder").pipe(Argument.withDescription("folder to scan for git repos")),
+    identity: Flag.String("identity").pipe(
+      Flag.withDescription("identity key for every repo found; default is the one each profile gives"),
+      Flag.optional
+    ),
+    depth: Flag.Int("depth").pipe(Flag.withDescription("folder levels to scan, 1 to 8 (default 4)"), Flag.optional),
+    config: configFlag
+  },
+  ({ config, depth, folder, identity }) =>
+    Effect.gen(function*() {
+      const result = yield* importProjects({
+        folder,
+        identity,
+        depth,
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~",
+        configFile: configFile(config)
+      })
+      yield* Console.log(renderImport(result, folder, yield* DryRun))
+    }).pipe(reportPlan)
+).pipe(
+  Command.withDescription("add a [[project]] for every git repo found under a folder"),
+  Command.provide(services)
+)
+
+const projectCommand = Command.make("project").pipe(
+  Command.withDescription("repos zwt manages"),
+  Command.withSubcommands([projectList, projectShow, projectAdd, projectRemove, projectImport])
 )
 
 const logCommand = Command.make("log", {}, () => showLog.pipe(reportPlan)).pipe(
@@ -441,6 +588,7 @@ export const zwt = Command.make("zwt").pipe(
     listCommand,
     pruneCommand,
     rmCommand,
+    projectCommand,
     logCommand
   ]),
   Command.withGlobalFlags([DryRun])

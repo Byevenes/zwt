@@ -1,4 +1,5 @@
 import { Console, Effect, FileSystem, Option } from "effect"
+import { applyBootstrap } from "./bootstrap.ts"
 import { applyWorktreeIdentity } from "./identity.ts"
 import {
   BranchNotFound,
@@ -18,6 +19,8 @@ import {
   resolveIdentityKey,
   resolveNew
 } from "../resolve.ts"
+import { originDefaultBranch } from "../default-branch.ts"
+import { resolveBaseSource } from "../resolve.ts"
 import type { BranchNameError, Identity, NewFlags } from "../resolve.ts"
 import { Config } from "../services/Config.ts"
 import type { ZwtConfig } from "../services/Config.ts"
@@ -139,6 +142,8 @@ export const newWorktree = (options: {
   readonly flags: NewFlags
   readonly interactive: boolean
   readonly strict: boolean
+  readonly noBootstrap?: boolean
+  readonly planOnly?: boolean
 }) =>
   Effect.gen(function*() {
     const { configFile, cwd, flags, home, interactive, slug, strict } = options
@@ -192,7 +197,12 @@ export const newWorktree = (options: {
       if (yield* git.refExists(`refs/remotes/origin/${plan.base}`, repoRoot)) {base = `origin/${plan.base}`}
     }
     if (base === plan.base && !(yield* git.refExists(plan.base, repoRoot))) {
-      return yield* new BranchNotFound({ branch: plan.base, repo: repoRoot })
+      return yield* new BranchNotFound({
+        branch: plan.base,
+        repo: repoRoot,
+        source: Option.isSome(flags.base) ? "flag" : resolveBaseSource({ config: loaded, repoRoot, home }),
+        originDefault: originDefaultBranch(repoRoot)
+      })
     }
 
     const branchRef = `refs/heads/${plan.branch}`
@@ -203,6 +213,15 @@ export const newWorktree = (options: {
     yield* applyWorktreeIdentity({ git, repoRoot, worktreePath: plan.worktreePath, identity: selected.identity })
     /** Exists returns above and stays a no-op. Only a worktree this call just created updates exclude. */
     yield* ensureScratchExcluded(repoRoot, plan.scratchDir)
+    yield* applyBootstrap({
+      config: loaded,
+      repoRoot,
+      home,
+      worktree: plan.worktreePath,
+      configFile,
+      noBootstrap: options.noBootstrap === true,
+      planOnly: options.planOnly === true
+    })
     return {
       _tag: "Created",
       path: plan.worktreePath,
