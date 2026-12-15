@@ -226,7 +226,32 @@ export const resolvePrefix = (options: {
   return profile?.branch_prefix ?? defaults.branch_prefix
 }
 
-/** `<worktrees_dir>/<repo>/<slug>`, the same folder `zwt new` creates. A relative `worktrees_dir` sits under the repo parent; an absolute or `~` path is used as is. */
+/**
+ * Walk `relative` from `start`. Skip empty segments and `.`.
+ * Drop a `..` whose canonical result would leave `limit`. Other segments append.
+ */
+const clampRelative = (start: string, relative: string, limit: string): string => {
+  let current = start
+  for (const segment of relative.split("/")) {
+    if (segment.length === 0 || segment === ".") {continue}
+    if (segment === "..") {
+      const next = current.slice(0, current.lastIndexOf("/")) || "/"
+      if (!isUnder(canonicalPath(next), limit)) {continue}
+      current = next
+      continue
+    }
+    current = current === "/" ? `/${segment}` : `${current}/${segment}`
+  }
+  return current
+}
+
+/**
+ * `<worktrees_dir>/<repo>/<slug>`, the folder `zwt new` creates.
+ * The directory is `[[project]]`, then the deepest matching profile, then the global key, then `worktrees`.
+ * A broader profile does not fill a missing key.
+ * A relative value is joined under the repo parent. When a profile matches, `..` that would leave that profile's root is dropped.
+ * An absolute path, or a leading `~`, is used as written after `~` expansion.
+ */
 export const resolveWorktreePath = (options: {
   readonly config: ZwtConfig
   readonly repoRoot: string
@@ -234,10 +259,20 @@ export const resolveWorktreePath = (options: {
   readonly slug: string
 }): string => {
   const repoRoot = trimSlash(options.repoRoot)
-  const dir = expandHome(options.config.worktrees_dir ?? defaults.worktrees_dir, options.home)
+  const { profile, project } = matchesFor(options.config, repoRoot, options.home)
+  const raw = pick(project?.worktrees_dir, profile?.worktrees_dir, options.config.worktrees_dir) ?? defaults.worktrees_dir
+  const dir = expandHome(raw, options.home)
   const parent = repoRoot.slice(0, repoRoot.lastIndexOf("/")) || "/"
   const repoName = repoRoot.slice(repoRoot.lastIndexOf("/") + 1)
-  const root = dir.startsWith("/") ? trimSlash(dir) : `${parent === "/" ? "" : parent}/${trimSlash(dir)}`
+  let root: string
+  if (dir.startsWith("/")) {
+    root = trimSlash(dir)
+  } else if (profile === undefined) {
+    root = `${parent === "/" ? "" : parent}/${trimSlash(dir)}`
+  } else {
+    const limited = clampRelative(parent, dir, canonicalPath(profileRoot(profile.match, options.home)))
+    root = limited === "/" ? "" : trimSlash(limited)
+  }
   return `${root}/${repoName}/${options.slug}`
 }
 

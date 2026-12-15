@@ -220,6 +220,87 @@ describe("resolveNew precedence: flag > project > profile > defaults", () => {
     }))
 })
 
+const layoutToml = (body: string, globalDir = "worktrees") =>
+  [
+    "version = 1",
+    `worktrees_dir = ${JSON.stringify(globalDir)}`,
+    "[identity.work]",
+    'name = "Ada"',
+    'email = "ada@example.com"',
+    body
+  ].join("\n")
+
+const profileToml = (match: string, dir?: string) =>
+  [
+    "[[profile]]",
+    `match = ${JSON.stringify(match)}`,
+    'identity = "work"',
+    dir === undefined ? "" : `worktrees_dir = ${JSON.stringify(dir)}`
+  ].filter((line) => line.length > 0).join("\n")
+
+const expectNoDots = (path: string) => {
+  expect(path.split("/")).not.toContain("..")
+  expect(path).not.toContain("//")
+}
+
+const worktreePath = (body: string, repoRoot: string, globalDir = "worktrees", slug = "login") =>
+  Effect.gen(function*() {
+    const config = yield* parseConfig("layout.toml", layoutToml(body, globalDir))
+    return resolveWorktreePath({ config, repoRoot, home, slug })
+  })
+
+describe("worktrees_dir per project and profile", () => {
+  it.effect("project beats the profile, and the profile beats the global key", () =>
+    Effect.gen(function*() {
+      const body = [
+        profileToml("/data/cliente-a/**", "../worktrees"),
+        "[[project]]",
+        'path = "/data/cliente-a/app-backend"',
+        'worktrees_dir = "/abs/trees"'
+      ].join("\n")
+      const absolute = yield* worktreePath(body, "/data/cliente-a/app-backend")
+      expect(absolute).toBe("/abs/trees/app-backend/login")
+      const relative = yield* worktreePath(body.replace('"/abs/trees"', '"local-trees"'), "/data/cliente-a/app-backend")
+      expect(relative).toBe("/data/cliente-a/local-trees/app-backend/login")
+      expectNoDots(relative)
+    }))
+
+  it.effect("a deepest profile that omits the key uses the global value, not a broader profile", () =>
+    Effect.gen(function*() {
+      const body = [
+        profileToml("/data/cliente-a/**", "../outside"),
+        profileToml("/data/cliente-a/solution/**")
+      ].join("\n")
+      const repo = "/data/cliente-a/solution/repos/web"
+      const fromGlobal = yield* worktreePath(body, repo)
+      expect(fromGlobal).toBe("/data/cliente-a/solution/repos/worktrees/web/login")
+      const clampedGlobal = yield* worktreePath(body, repo, "../../worktrees")
+      expect(clampedGlobal).toBe("/data/cliente-a/solution/worktrees/web/login")
+      expectNoDots(clampedGlobal)
+    }))
+
+  it.effect("clamps a relative value to the profile root and leaves an absolute or tilde path alone", () =>
+    Effect.gen(function*() {
+      const web = "/data/cliente-a/solution/repos/web"
+      const app = "/data/cliente-a/app-backend"
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../worktrees"), web)).toBe("/data/cliente-a/solution/worktrees/web/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../worktrees/"), web)).toBe("/data/cliente-a/solution/worktrees/web/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../worktrees"), app)).toBe("/data/cliente-a/worktrees/app-backend/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../../outside"), app)).toBe("/data/cliente-a/outside/app-backend/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "../../worktrees"), web)).toBe("/data/cliente-a/worktrees/web/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "/abs/trees"), app)).toBe("/abs/trees/app-backend/login")
+      expect(yield* worktreePath(profileToml("/data/cliente-a/**", "~/trees"), app)).toBe("/home/jane/trees/app-backend/login")
+      const outside = yield* worktreePath("", "/srv/other/tool", "../worktrees", "x")
+      expect(outside).toBe("/srv/other/../worktrees/tool/x")
+      expect(yield* worktreePath("", "/srv/other/tool", "worktrees", "x")).toBe("/srv/other/worktrees/tool/x")
+      for (const path of [
+        yield* worktreePath(profileToml("/data/cliente-a/**", "../worktrees"), web),
+        yield* worktreePath(profileToml("/data/cliente-a/**", "../../outside"), app),
+        yield* worktreePath(profileToml("/data/cliente-a/**", "../../worktrees"), web)
+      ]) {expectNoDots(path)}
+    }))
+})
+
 const ticketToml = (profile: string) =>
   [
     "version = 1",

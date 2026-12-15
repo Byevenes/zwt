@@ -75,14 +75,16 @@ const Profile = Schema.Struct({
   expect_remote: Schema.optionalKey(Text),
   guards: Schema.optionalKey(Schema.Array(Schema.Literals(["pre-commit", "pre-push"]))),
   open_command: Schema.optionalKey(CommandText),
-  agent_command: Schema.optionalKey(CommandText)
+  agent_command: Schema.optionalKey(CommandText),
+  worktrees_dir: Schema.optionalKey(Text)
 })
 
 const Project = Schema.Struct({
   path: Text,
   identity: Schema.optionalKey(Text),
   base_branch: Schema.optionalKey(Text),
-  email: Schema.optionalKey(Email)
+  email: Schema.optionalKey(Email),
+  worktrees_dir: Schema.optionalKey(Text)
 })
 
 /**
