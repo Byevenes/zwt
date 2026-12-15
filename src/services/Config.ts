@@ -68,6 +68,11 @@ const branchTemplateMessage = (value: string): string | undefined => {
 
 const BranchTemplate = Text.check(Schema.makeFilter((value: string) => branchTemplateMessage(value) ?? true))
 
+/** How many folder levels below the profile root `discover` walks. */
+const DiscoverDepth = Schema.Number.check(
+  Schema.makeFilter((value: number) => Number.isInteger(value) && value >= 1 && value <= 8 ? true : "must be a whole number from 1 to 8")
+)
+
 const Profile = Schema.Struct({
   match: Text,
   identity: Text,
@@ -81,7 +86,9 @@ const Profile = Schema.Struct({
   agent_command: Schema.optionalKey(CommandText),
   copy_files: Schema.optionalKey(Schema.Array(CopyPattern)),
   post_create: Schema.optionalKey(Schema.Array(CommandText)),
-  worktrees_dir: Schema.optionalKey(Text)
+  worktrees_dir: Schema.optionalKey(Text),
+  discover: Schema.optionalKey(Schema.Boolean),
+  discover_depth: Schema.optionalKey(DiscoverDepth)
 })
 
 const Project = Schema.Struct({
