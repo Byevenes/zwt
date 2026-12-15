@@ -61,6 +61,8 @@ export interface GitShape {
    * No leading `+`. Git refuses while the branch is checked out and leaves the working tree alone.
    */
   readonly fastForwardBranch: (branch: string, source: string, cwd: string) => Effect.Effect<void, GitCommandFailed>
+  /** `git merge --ff-only` in a checkout that has the branch checked out. Fails, and changes nothing, unless it is a pure fast-forward. */
+  readonly fastForwardCheckout: (source: string, cwd: string) => Effect.Effect<void, GitCommandFailed>
   /** Short names of every local branch (`refs/heads`). */
   readonly localBranches: (cwd: string) => Effect.Effect<ReadonlyArray<string>, GitCommandFailed>
   readonly worktreeForBranch: (branch: string, cwd: string) => Effect.Effect<Option.Option<string>, GitCommandFailed>
@@ -239,6 +241,7 @@ const fromRunner = (read: GitShape["run"], write: GitShape["run"]): GitShape => 
     ),
   fastForwardBranch: (branch, source, cwd) =>
     write(["fetch", "--quiet", ".", `${source}:refs/heads/${branch}`], cwd).pipe(Effect.asVoid),
+  fastForwardCheckout: (source, cwd) => write(["merge", "--ff-only", "--quiet", source], cwd).pipe(Effect.asVoid),
   localBranches: (cwd) =>
     read(["for-each-ref", "--format=%(refname:short)", "refs/heads/"], cwd).pipe(
       Effect.map((out) => out.split("\n").filter((line) => line.length > 0))
