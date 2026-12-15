@@ -41,11 +41,21 @@ describe("zwt.toml schema", () => {
   it.effect("accepts the config sketch in README.md", () =>
     Effect.gen(function*() {
       const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8")
-      const sketch = /```toml\n([\s\S]*?)```/.exec(readme)?.[1] ?? ""
+      const sketch = /```toml\n([\s\S]*?)```/.exec(readme.slice(readme.indexOf("## Config sketch")))?.[1] ?? ""
       const config = yield* parseConfig("README.md", sketch)
       expect(config.project?.[0]?.email).toBe("jane.ext@example.com")
       expect(config.profile?.[1]?.open_command).toBe("editor")
       expect(config.profile?.[1]?.agent_command).toBe("agent")
+    }))
+
+  it.effect("accepts the migration profile in README.md", () =>
+    Effect.gen(function*() {
+      const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8")
+      const block = /```toml\n([\s\S]*?)```/.exec(readme.slice(readme.indexOf("### Migrate an existing project")))?.[1] ?? ""
+      const config = yield* parseConfig("README.md", block)
+      expect(config.profile?.[0]?.worktrees_dir).toBe("../worktrees")
+      expect(config.profile?.[0]?.discover).toBe(true)
+      expect(config.profile?.[0]?.post_create).toEqual(["bun install"])
     }))
 
   it.effect("reports schema issues with their TOML line", () =>

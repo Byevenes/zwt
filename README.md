@@ -4,7 +4,7 @@ A small CLI for git worktrees. One command creates a worktree with the right bra
 
 Built with TypeScript + [Effect](https://effect.website), compiled with Bun to a single binary.
 
-> **Status: experimental / in development.** Implemented today: `zwt config check`, `zwt new <slug>`, `zwt open <slug>`, `zwt agent <slug>`, `zwt identity list|set|check`, `zwt doctor`, `zwt sync`, `zwt status`, `zwt init`, `zwt list`, `zwt prune --merged`, `zwt rm <slug>`, and `zwt log`. The backlog lives in the issues.
+> **Status: experimental / in development.** Implemented today: `zwt config check`, `zwt new <slug>`, `zwt open <slug>`, `zwt agent <slug>`, `zwt identity list|set|check`, `zwt doctor`, `zwt sync`, `zwt status`, `zwt init`, `zwt list` (also `--all` and `--output json`), `zwt project list|show|add|remove|import`, `zwt prune --merged`, `zwt rm <slug>`, and `zwt log`. The backlog lives in the issues.
 
 ## Install
 
@@ -34,7 +34,61 @@ bun install
 bun run build                       # dist/zwt, one executable
 ```
 
+## Quick start
+
+### From scratch
+
+1. Build it (see [From source](#from-source)) and put `dist/zwt` on your `PATH`.
+2. Create the config: `zwt init --yes`. It writes a starter with placeholder values.
+3. **Edit `~/.config/zwt/zwt.toml` now.** The starter identity is `Jane Doe <jane@example.com>` and the profile matches `~/personal/**`. `zwt new` sets that identity in the new worktree, so a commit there uses it even when your global git email is different. Put your own name and email, and change `match` to the folder your repos live in. Then run `zwt config check`.
+4. Inside a repo under that folder, run `zwt doctor`. A folder that no profile matches fails with a fix line.
+5. Register the repo with `zwt project add`. A repo that only matches a profile is not visited by `zwt sync`, `zwt doctor --all` or `zwt project list` until it is a `[[project]]` or the profile sets `discover = true`.
+6. Work: `zwt new login`, commit in the worktree (`~/personal/worktrees/toy/login`), then `zwt status` and `zwt list`.
+7. After the branch is merged on origin: `zwt sync` (it moves the local base, and `merged` depends on that), then `zwt prune --merged --delete-branch` or `zwt rm login --delete-branch`.
+
+A pilot with a throwaway repo ran steps 2 to 7 with these exit codes: all 0. The commands and their output are in [docs/commands.md](docs/commands.md).
+
+Things that trip up a new user:
+
+- **Placeholder identity.** See step 3.
+- **Config errors are strict.** `open_command` and `agent_command` are one string, not a list: `open_command = "code"`. A list fails `zwt config check` with `Expected string`.
+- **Where worktrees go.** The default `worktrees_dir = "worktrees"` puts them in a `worktrees` folder beside the repo's parent folder: `~/personal/worktrees/toy/<slug>` for `~/personal/toy`. Set `worktrees_dir` on the profile or the project to change it (relative values are clamped to the profile root).
+- **`zwt prune` needs `--merged`.** Without it, it exits 1.
+
+### Migrate an existing project
+
+For repos you already have, with git identities in `includeIf` and worktrees you created by hand.
+
+1. `zwt init --import-includeif --dry-run` shows what it would import, and `--yes` writes it. You get one identity and one profile per `includeIf gitdir` folder, named `dev`, `dev-2`. Rename the identities.
+2. **Set `base_branch` on every profile whose repos do not use `main`.** The import does not set it. Without it zwt assumes `main`, and `zwt new` and `zwt list` fail with `branch "main" does not exist` and a fix line about fetching `main`. `zwt status` shows `?` for ahead and behind.
+3. **Set `worktrees_dir` to match the layout you already have.** For `~/work/acme/backends/repos/app-backend` with worktrees in `~/work/acme/backends/worktrees/app-backend/feat/<name>`, use `worktrees_dir = "../worktrees"`: it is relative to the repo's parent folder and clamped to the profile root.
+4. **Register the repos.** Either `discover = true` on the profile (it walks the folder, depth set by `discover_depth`), or `zwt project import ~/work/acme` (preview it with `--dry-run`). Check with `zwt project list` and `zwt doctor --all`.
+5. Existing worktrees show up in `zwt list --all` and `zwt status --all`. A nested slug removes one: `zwt rm feat/TKT-101-login`.
+
+A working profile for that layout (names are examples):
+
+```toml
+version = 1
+
+[identity.acme]
+name = "Jane Doe"
+email = "jane.doe@acme.example"
+
+[[profile]]
+match = "~/work/acme/**"
+identity = "acme"
+base_branch = "develop"
+worktrees_dir = "../worktrees"
+discover = true
+copy_files = [".env"]
+post_create = ["bun install"]
+```
+
+With it, on dummy repos: `zwt project list` found the three repos with their base and identity, `zwt doctor --all` was ok for each, `zwt sync` printed `up-to-date`, and `zwt new feat/TKT-202-new` created `~/work/acme/backends/worktrees/app-backend/feat/TKT-202-new` with the copy and the `post_create` command. Details: [docs/commands.md](docs/commands.md) and the ADRs for [layout](docs/adr/0007-worktrees-dir-per-profile-and-containment.md), [bootstrap](docs/adr/0010-bootstrap-copy-files-and-post-create.md) and [discovery](docs/adr/0011-repo-discovery.md).
+
 ## Usage
+
+Every command with an example and its real output: [docs/commands.md](docs/commands.md).
 
 ```sh
 ./dist/zwt --version
@@ -211,7 +265,8 @@ zwt doctor [path] [--all] [--output text|json]
 zwt sync
 zwt status [path] [--all] [--output text|json]
 zwt init [--yes] [--import-includeif] [--dry-run]
-zwt list
+zwt list [--all] [--output text|json]
+zwt project list|show|add|remove|import [--identity <name>] [--dry-run]
 zwt prune --merged [--delete-branch] [--dry-run]
 zwt rm <slug> [--force] [--delete-branch] [--dry-run]
 zwt log
