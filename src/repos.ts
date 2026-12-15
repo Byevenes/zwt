@@ -87,7 +87,7 @@ export const configuredRepos = (config: ZwtConfig, home: string) =>
       const path = trimSlash(expandHome(project.path, home))
       const located = yield* git.repoRoot(path).pipe(
         Effect.map((root) => trimSlash(root)),
-        Effect.catchIf((error) => error.exitCode === 128, () => Effect.succeed(undefined))
+        Effect.catchIf((error) => error.exitCode === 128 || (error.exitCode === -1 && kindOf(path) === undefined), () => Effect.succeed(undefined))
       )
       if (located === undefined) {
         if (remember(path)) {repos.push({ _tag: "Absent", path })}

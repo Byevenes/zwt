@@ -228,4 +228,13 @@ describe("zwt sync end to end (real git, temp repos)", () => {
     expect(git(localOnly, "rev-parse", "HEAD")).toBe(localHead)
     expect(result.stdout.includes("git init")).toBe(false)
   })
+
+  it("reports a configured path that does not exist and still syncs the other repos", () => {
+    const gone = `${absent}-gone`
+    const result = zwt("sync", "--config", writeConfig([localOnly, gone]))
+    expect(result.status).not.toBe(0)
+    expect(result.stdout).toContain(`${gone} | - | not-a-repo`)
+    expect(result.stdout).toContain(`${localOnly} | main | no-remote`)
+    expect(result.stderr.includes("rev-parse")).toBe(false)
+  })
 })
