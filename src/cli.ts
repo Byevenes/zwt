@@ -397,9 +397,17 @@ const initCommand = Command.make(
       Flag.withDescription("import the includeIf gitdir identities of your git config instead of the personal starter"),
       Flag.withDefault(false)
     ),
+    name: Flag.String("name").pipe(
+      Flag.withDescription("name for the starter identity when git config has no user.name"),
+      Flag.optional
+    ),
+    email: Flag.String("email").pipe(
+      Flag.withDescription("email for the starter identity when git config has no user.email"),
+      Flag.optional
+    ),
     config: configFlag
   },
-  ({ config, importIncludeIf, yes }) =>
+  ({ config, email, importIncludeIf, name, yes }) =>
     Effect.gen(function*() {
       const file = configFile(config)
       const dry = yield* DryRun
@@ -409,16 +417,25 @@ const initCommand = Command.make(
         xdgConfigHome: process.env.XDG_CONFIG_HOME,
         yes,
         interactive: interactiveSession(),
-        importIncludeIf
+        importIncludeIf,
+        name: Option.getOrUndefined(name),
+        email: Option.getOrUndefined(email)
       })
       const verb = dry ? "would write" : "wrote"
       const line = Match.valueTags(result, {
         Declined: ({ file }) => `not written ${file}`,
-        Imported: ({ file, count }) => `${verb} ${file} (${count} ${count === 1 ? "identity" : "identities"})`,
-        Starter: ({ file, skipped }) =>
+        Imported: ({ count, file, projects, withoutBase }) =>
+          [
+            `${verb} ${file} (${count} ${count === 1 ? "identity" : "identities"})`,
+            ...(projects === 0 ? [] : [`note: ${projects} repo${projects === 1 ? "" : "s"} with another base got a [[project]] with its own base_branch`]),
+            ...withoutBase.map((match) =>
+              `note: no base_branch for ${match}: no repo there has an origin/HEAD. zwt assumes main; set base_branch if the base is another branch`
+            )
+          ].join("\n"),
+        Starter: ({ email, file, skipped }) =>
           skipped === 0
-            ? `${verb} starter ${file}`
-            : `${verb} starter ${file}
+            ? `${verb} starter ${file} (identity ${email})`
+            : `${verb} starter ${file} (identity ${email})
 note: ${skipped} includeIf ${skipped === 1 ? "identity" : "identities"} in your git config ${skipped === 1 ? "was" : "were"} not imported; re-run with --import-includeif to import them`
       })
       yield* Console.log(line)

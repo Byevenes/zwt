@@ -109,6 +109,7 @@ describe("zwt list --all and --output json (real git, temp HOME)", () => {
     const result = zwt(web, "list", "--output", "json")
     const parsed = decode(JSON.parse(result.stdout))
     expect(parsed.worktrees.map((row) => row.path).sort()).toEqual([web, webLinked].sort())
+    expect(parsed.worktrees.every((row) => row.repo === web)).toBe(true)
   })
 
   it("reports a dirty worktree in json", () => {

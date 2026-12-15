@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "@effect/vitest"
 import { Effect, FileSystem, Layer, PlatformError } from "effect"
 import { cancelChoice, initConfig, starterChoice } from "../src/commands/init.ts"
-import { gitdirToMatch, identityKeyBase, importIdentities, renderZwtToml, starterDrafts } from "../src/include-if.ts"
+import { gitdirToMatch, identityKeyBase, importIdentities, renderZwtToml, starterDraftsFor } from "../src/include-if.ts"
 import { parseConfig } from "../src/services/Config.ts"
 import { DryRunLog } from "../src/services/DryRun.ts"
 import { dryRunFileSystem } from "../src/services/FileSystem.ts"
@@ -31,6 +31,8 @@ const personalText = ["[user]", "\tname = Jane Doe", "\temail = jane@example.com
 const workText = ["[user]", "\tname = Jane Doe", "\temail = jane.doe@example.com"].join("\n")
 const extraText = ["[includeIf \"gitdir:~/personal/notes/\"]", "\tpath = ~/.config/git/notes"].join("\n")
 const notesText = ["[user]", "\tname = Jane Notes", "\temail = jane@example.com"].join("\n")
+
+const globalJane = { name: "Global Jane", email: "global@example.com" }
 
 const tree = {
   [gitconfig]: gitconfigText,
@@ -142,8 +144,8 @@ describe("includeIf import", () => {
       expect(config.identity.jane?.email).toBe("jane@example.com")
       expect(config.identity["jane-doe"]?.email).toBe("jane.doe@example.com")
       expect(config.profile?.map((profile) => profile.match)).toEqual(["~/personal/**", "~/personal/notes/**", "~/work/**"])
-      const starter = yield* parseConfig(file, renderZwtToml(starterDrafts))
-      expect(starter.identity.personal?.email).toBe("jane@example.com")
+      const starter = yield* parseConfig(file, renderZwtToml(starterDraftsFor(globalJane)))
+      expect(starter.identity.personal?.email).toBe("global@example.com")
       expect(starter.profile?.[0]?.match).toBe("~/personal/**")
     }))
 })
@@ -162,7 +164,7 @@ describe("zwt init", () => {
     return Effect.gen(function*() {
       const result = yield* init()
       expect(result).toMatchObject({ _tag: "Starter", file, skipped: 2 })
-      expect(files.writes[0]?.data).toBe(renderZwtToml(starterDrafts))
+      expect(files.writes[0]?.data).toBe(renderZwtToml(starterDraftsFor(globalJane)))
       expect(files.writes[0]?.data).not.toContain("jane.doe@example.com")
     }).pipe(Effect.provide(run(files, Prompt.scripted({}))))
   })
@@ -187,7 +189,7 @@ describe("zwt init", () => {
   })
 
   it.effect("overwriting a file with no includeIf identity asks once", () => {
-    const files = memory({ [gitconfig]: "[user]\n\temail = global@example.com\n", [file]: "version = 1\n" })
+    const files = memory({ [gitconfig]: "[user]\n\tname = Global Jane\n\temail = global@example.com\n", [file]: "version = 1\n" })
     const prompt = counting({ confirm: true })
     return Effect.gen(function*() {
       const result = yield* init({ interactive: true })
@@ -232,14 +234,64 @@ describe("zwt init", () => {
   })
 
   it.effect("writes the personal starter when no includeIf identity exists", () => {
-    const files = memory({ [gitconfig]: "[user]\n\temail = global@example.com\n" })
+    const files = memory({ [gitconfig]: "[user]\n\tname = Global Jane\n\temail = global@example.com\n" })
     return Effect.gen(function*() {
       const result = yield* init()
       expect(result).toMatchObject({ _tag: "Starter", file, skipped: 0 })
-      expect(files.writes[0]?.data).toBe(renderZwtToml(starterDrafts))
+      expect(files.writes[0]?.data).toBe(renderZwtToml(starterDraftsFor(globalJane)))
       expect(yield* parseConfig(file, files.writes[0]?.data ?? "")).toMatchObject({
-        identity: { personal: { email: "jane@example.com" } }
+        identity: { personal: { name: "Global Jane", email: "global@example.com" } }
       })
+    }).pipe(Effect.provide(run(files)))
+  })
+
+  it.effect("the starter identity is the global git user, never a placeholder", () => {
+    const files = memory({ [gitconfig]: "[user]\n\tname = Real Dev\n\temail = real.dev@example.org\n" })
+    return Effect.gen(function*() {
+      const result = yield* init()
+      expect(result).toMatchObject({ _tag: "Starter", email: "real.dev@example.org" })
+      const written = files.writes[0]?.data ?? ""
+      expect(written).toContain('name = "Real Dev"')
+      expect(written).toContain('email = "real.dev@example.org"')
+      expect(written).not.toContain("Jane Doe")
+      expect(written).not.toContain("jane@example.com")
+    }).pipe(Effect.provide(run(files)))
+  })
+
+  it.effect("writes nothing and names the missing git setting when git has no user", () => {
+    const cases = [
+      { text: "", missing: "user.name" },
+      { text: "[user]\n\tname = Real Dev\n", missing: "user.email" },
+      { text: "[user]\n\temail = real.dev@example.org\n", missing: "user.name" },
+      { text: "[user]\n\tname = Real Dev\n\temail = not-an-email\n", missing: "a valid user.email" }
+    ]
+    return Effect.gen(function*() {
+      for (const item of cases) {
+        const files = memory(item.text.length === 0 ? {} : { [gitconfig]: item.text })
+        const error = yield* Effect.flip(init()).pipe(Effect.provide(run(files)))
+        expect(error._tag).toBe("StarterIdentityMissing")
+        if (error._tag === "StarterIdentityMissing") {
+          expect(error.message).toContain(`git config has no ${item.missing}`)
+          expect(error.fix).toContain("--name and --email")
+        }
+        expect(files.writes).toEqual([])
+      }
+    })
+  })
+
+  it.effect("--name and --email give the starter identity and win over git", () => {
+    const files = memory({ [gitconfig]: "[user]\n\tname = Git Dev\n\temail = git.dev@example.org\n" })
+    return Effect.gen(function*() {
+      yield* initConfig({ file, home, xdgConfigHome: undefined, yes: false, interactive: false, name: "Flag Dev", email: "flag.dev@example.org" })
+      expect(files.writes[0]?.data).toBe(renderZwtToml(starterDraftsFor({ name: "Flag Dev", email: "flag.dev@example.org" })))
+    }).pipe(Effect.provide(run(files)))
+  })
+
+  it.effect("--name and --email make the starter possible when git has no user", () => {
+    const files = memory({})
+    return Effect.gen(function*() {
+      const result = yield* initConfig({ file, home, xdgConfigHome: undefined, yes: false, interactive: false, name: "Flag Dev", email: "flag.dev@example.org" })
+      expect(result).toMatchObject({ _tag: "Starter", email: "flag.dev@example.org" })
     }).pipe(Effect.provide(run(files)))
   })
 

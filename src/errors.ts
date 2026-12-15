@@ -1,14 +1,46 @@
 import { Data } from "effect"
 
+const baseSourceNote = (source: "flag" | "project" | "profile" | "default", branch: string): string =>
+  ({
+    default: `no base_branch is set for this repo, so zwt assumed ${branch}`,
+    project: "base_branch of the [[project]] for this repo",
+    profile: "base_branch of the matching [[profile]]",
+    flag: "from --base"
+  })[source]
+
 export class BranchNotFound extends Data.TaggedError("BranchNotFound")<{
   readonly branch: string
   readonly repo: string
+  readonly source?: "flag" | "project" | "profile" | "default" | undefined
+  readonly originDefault?: string | undefined
 }> {
   override get message() {
-    return `branch "${this.branch}" does not exist in ${this.repo}`
+    const where = this.source === undefined ? undefined : baseSourceNote(this.source, this.branch)
+    return `branch "${this.branch}" does not exist in ${this.repo}${where === undefined ? "" : ` (${where})`}`
   }
   get fix() {
-    return `git -C ${this.repo} fetch origin ${this.branch}`
+    const real = this.originDefault
+    if (real !== undefined && real !== this.branch) {
+      return this.source === "flag"
+        ? `pass --base ${real} (origin/HEAD is ${real})`
+        : `set base_branch = "${real}" on the matching [[profile]] or [[project]] in zwt.toml (origin/HEAD is ${real}), or pass --base ${real}`
+    }
+    const fetch = `git -C ${this.repo} fetch origin ${this.branch}`
+    return this.source === "default"
+      ? `${fetch}; if this repo uses another base, set base_branch on the matching [[profile]] or [[project]]`
+      : fetch
+  }
+}
+
+export class StarterIdentityMissing extends Data.TaggedError("StarterIdentityMissing")<{
+  readonly file: string
+  readonly missing: string
+}> {
+  override get message() {
+    return `cannot write a starter identity into ${this.file}: git config has no ${this.missing}`
+  }
+  get fix() {
+    return "set it with git config --global user.name 'Your Name' and git config --global user.email you@example.com, or pass --name and --email to zwt init"
   }
 }
 
@@ -513,8 +545,10 @@ export type ZwtError =
   | ConfigUnreadable
   | ConfigWriteFailed
   | InvalidDepth
+  | StarterIdentityMissing
 
 const zwtTags = new Set<string>([
+  "StarterIdentityMissing",
   "InvalidDepth",
   "BranchNotFound",
   "IdentityMismatch",

@@ -290,7 +290,7 @@ describe("zwt new with a fake Git layer", () => {
     const config = Layer.succeed(Config, {
       load: () => parseConfig("valid.toml", source),
       upsertProject: (file, entry) => Effect.sync(() => {
-        saved.push({ file, identity: entry.identity, path: entry.path })
+        for (const item of "path" in entry ? [entry] : entry) {saved.push({ file, identity: item.identity, path: item.path })}
       })
     })
     const prompt = Layer.succeed(Prompt, {

@@ -179,7 +179,7 @@ describe("clear errors instead of misleading ones (C14, C15, I10, ID08)", () => 
     const readOnly = join(root, "ro")
     mkdirSync(readOnly)
     chmodSync(readOnly, 0o555)
-    const result = zwt(["init", "--config", join(readOnly, "zwt.toml")])
+    const result = zwt(["init", "--name", "Jane Doe", "--email", "jane@example.com", "--config", join(readOnly, "zwt.toml")])
     expect(result.status).toBe(1)
     expect(result.stderr).toContain("could not write")
     expect(noTrace(result.stdout + result.stderr)).toBe(true)

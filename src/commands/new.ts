@@ -19,6 +19,8 @@ import {
   resolveIdentityKey,
   resolveNew
 } from "../resolve.ts"
+import { originDefaultBranch } from "../default-branch.ts"
+import { resolveBaseSource } from "../resolve.ts"
 import type { BranchNameError, Identity, NewFlags } from "../resolve.ts"
 import { Config } from "../services/Config.ts"
 import type { ZwtConfig } from "../services/Config.ts"
@@ -195,7 +197,12 @@ export const newWorktree = (options: {
       if (yield* git.refExists(`refs/remotes/origin/${plan.base}`, repoRoot)) {base = `origin/${plan.base}`}
     }
     if (base === plan.base && !(yield* git.refExists(plan.base, repoRoot))) {
-      return yield* new BranchNotFound({ branch: plan.base, repo: repoRoot })
+      return yield* new BranchNotFound({
+        branch: plan.base,
+        repo: repoRoot,
+        source: Option.isSome(flags.base) ? "flag" : resolveBaseSource({ config: loaded, repoRoot, home }),
+        originDefault: originDefaultBranch(repoRoot)
+      })
     }
 
     const branchRef = `refs/heads/${plan.branch}`

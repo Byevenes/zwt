@@ -105,11 +105,97 @@ describe("zwt init end to end (temp HOME)", () => {
     expect(readFileSync(gitconfig, "utf8")).toContain("global@example.com")
   })
 
+  it("the starter takes name and email from the global git config", () => {
+    const starter = join(root, "from-git.toml")
+    const result = zwt("init", "--config", starter)
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain(`wrote starter ${starter} (identity global@example.com)`)
+    const written = readFileSync(starter, "utf8")
+    expect(written).toContain('name = "Global Jane"')
+    expect(written).toContain('email = "global@example.com"')
+    expect(written).not.toContain("Jane Doe")
+  })
+
+  it("without a git user nor --name and --email it writes nothing and says how to fix it", () => {
+    const bare = join(root, "no-user-home")
+    mkdirSync(bare, { recursive: true })
+    const starter = join(root, "no-user.toml")
+    const run = (...extra: Array<string>) =>
+      spawnSync(process.execPath, [main, "init", "--config", starter, ...extra], {
+        cwd: root,
+        env: { ...runEnv, HOME: bare, XDG_CONFIG_HOME: join(bare, ".config"), XDG_STATE_HOME: join(bare, ".local", "state") },
+        encoding: "utf8"
+      })
+    const refused = run()
+    expect(refused.status).not.toBe(0)
+    expect(refused.stderr).toContain("git config has no user.name")
+    expect(refused.stderr).toContain("--name and --email")
+    expect(() => readFileSync(starter, "utf8")).toThrow()
+    const given = run("--name", "Flag Dev", "--email", "flag.dev@example.org")
+    expect(given.status).toBe(0)
+    expect(readFileSync(starter, "utf8")).toContain('email = "flag.dev@example.org"')
+  })
+
+  it("--import-includeif writes the base_branch each folder's repos really use", () => {
+    const baseHome = join(root, "base-home")
+    const clients = join(root, "clients")
+    const git = (cwd: string, ...args: Array<string>) => spawnSync("git", args, { cwd, env: { ...runEnv, HOME: baseHome }, encoding: "utf8" })
+    const remoteWith = (name: string, branch: string) => {
+      const bare = join(root, `remote-${name}.git`)
+      git(root, "init", "-q", "--bare", "-b", branch, bare)
+      const seed = join(root, `seed-${name}`)
+      git(root, "init", "-q", "-b", branch, seed)
+      git(seed, "-c", "user.name=Jane", "-c", "user.email=jane@example.com", "commit", "-q", "--allow-empty", "-m", "init")
+      git(seed, "push", "-q", bare, branch)
+      return bare
+    }
+    const clone = (name: string, branch: string, dest: string) => {
+      mkdirSync(join(dest, ".."), { recursive: true })
+      expect(git(root, "clone", "-q", remoteWith(name, branch), dest).status).toBe(0)
+    }
+    mkdirSync(join(baseHome, ".config"), { recursive: true })
+    for (const folder of ["acme", "empty"]) {mkdirSync(join(clients, folder), { recursive: true })}
+    clone("api", "develop", join(clients, "acme", "api"))
+    clone("web", "develop", join(clients, "acme", "web"))
+    clone("ui", "uat", join(clients, "acme", "ui"))
+    writeFileSync(join(baseHome, ".gitconfig"), [
+      "[user]",
+      "\tname = Global Jane",
+      "\temail = global@example.com",
+      `[includeIf "gitdir:${clients}/acme/"]`,
+      `\tpath = ${join(baseHome, "acme.gitconfig")}`,
+      `[includeIf "gitdir:${clients}/empty/"]`,
+      `\tpath = ${join(baseHome, "empty.gitconfig")}`
+    ].join("\n"))
+    writeFileSync(join(baseHome, "acme.gitconfig"), "[user]\n\tname = Acme Dev\n\temail = dev@acme.example\n")
+    writeFileSync(join(baseHome, "empty.gitconfig"), "[user]\n\tname = Empty Dev\n\temail = dev@empty.example\n")
+    const target = join(root, "base-out", "zwt.toml")
+    const result = spawnSync(process.execPath, [main, "init", "--import-includeif", "--config", target], {
+      cwd: root,
+      env: { ...runEnv, HOME: baseHome, XDG_CONFIG_HOME: join(baseHome, ".config") },
+      encoding: "utf8"
+    })
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain("(2 identities)")
+    expect(result.stdout).toContain("note: 1 repo with another base got a [[project]]")
+    expect(result.stdout).toContain(`note: no base_branch for ${clients}/empty/**`)
+    const written = readFileSync(target, "utf8")
+    const acme = written.slice(written.indexOf(`match = "${clients}/acme/**"`), written.indexOf("[[profile]]", written.indexOf("acme/**")))
+    expect(acme).toContain('base_branch = "develop"')
+    expect(written).toContain(`path = "${join(clients, "acme", "ui")}"`)
+    expect(written).toContain('base_branch = "uat"')
+    expect(written).not.toContain('base_branch = "main"')
+    const empty = written.slice(written.indexOf(`match = "${clients}/empty/**"`), written.indexOf("[[project]]"))
+    expect(empty).not.toContain("base_branch")
+    const check = spawnSync(process.execPath, [main, "config", "check", "--config", target], { cwd: root, env: { ...runEnv, HOME: baseHome }, encoding: "utf8" })
+    expect(check.status).toBe(0)
+  })
+
   it("writes a starter when git has no includeIf identity", () => {
     const emptyHome = join(root, "empty-home")
     mkdirSync(emptyHome, { recursive: true })
     const starter = join(root, "starter.toml")
-    const result = spawnSync(process.execPath, [main, "init", "--config", starter], {
+    const result = spawnSync(process.execPath, [main, "init", "--config", starter, "--name", "Starter Dev", "--email", "starter.dev@example.org"], {
       cwd: root,
       env: {
         ...runEnv,
@@ -124,7 +210,8 @@ describe("zwt init end to end (temp HOME)", () => {
     const check = zwt("config", "check", "--config", starter)
     expect(check.status).toBe(0)
     expect(check.stdout).toContain("1 identities, 1 profiles")
-    expect(readFileSync(starter, "utf8")).toContain("jane@example.com")
+    expect(readFileSync(starter, "utf8")).toContain("starter.dev@example.org")
+    expect(readFileSync(starter, "utf8")).not.toContain("jane@example.com")
     expect(readFileSync(starter, "utf8")).toContain("~/personal/**")
   })
 
@@ -133,7 +220,7 @@ describe("zwt init end to end (temp HOME)", () => {
     writeFileSync(configPath, "version = 0\n")
     const result = zwt("init", "--yes", "--config", configPath)
     expect(result.status).toBe(0)
-    expect(readFileSync(configPath, "utf8")).toContain("jane@example.com")
+    expect(readFileSync(configPath, "utf8")).toContain("global@example.com")
     expect(readFileSync(configPath, "utf8")).not.toContain("version = 0")
     expect(readFileSync(gitconfig, "utf8")).toBe(before)
   })

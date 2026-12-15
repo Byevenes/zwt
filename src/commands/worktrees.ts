@@ -13,7 +13,16 @@ import {
   WorktreeUnmerged
 } from "../errors.ts"
 import { configuredRepos } from "../repos.ts"
-import { canonicalPath, caseVariant, isValidSlug, resolveBase, resolvePrefix, resolveWorktreePath } from "../resolve.ts"
+import { originDefaultBranch } from "../default-branch.ts"
+import {
+  canonicalPath,
+  caseVariant,
+  isValidSlug,
+  resolveBase,
+  resolveBaseSource,
+  resolvePrefix,
+  resolveWorktreePath
+} from "../resolve.ts"
 import { Config } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
 import type { GitShape, WorktreeEntry, WorktreeHead } from "../services/Git.ts"
@@ -315,7 +324,14 @@ const loadRepo = (options: { readonly cwd: string; readonly home: string; readon
     const main = yield* mainCheckoutOf(git, here)
     const config = yield* (yield* Config).load(options.configFile)
     const base = resolveBase({ config, repoRoot: main, home: options.home })
-    if (!(yield* git.refExists(base, main))) {return yield* new BranchNotFound({ branch: base, repo: main })}
+    if (!(yield* git.refExists(base, main))) {
+      return yield* new BranchNotFound({
+        branch: base,
+        repo: main,
+        source: resolveBaseSource({ config, repoRoot: main, home: options.home }),
+        originDefault: originDefaultBranch(main)
+      })
+    }
     const listed = yield* git.listWorktrees(main)
     const inspected: Array<Inspected> = []
     for (const worktree of listed) {
@@ -400,8 +416,10 @@ export const listScoped = (options: {
         Effect.catchIf((error) => error.exitCode === 128, () => Effect.succeed(false))
       )
     if (inRepo) {
+      const git = yield* Git
+      const main = trimSlash(yield* mainCheckoutOf(git, trimSlash(yield* git.repoRoot(options.cwd))))
       const rows = yield* listWorktrees(options)
-      return { scope: "repo" as const, rows: rows.map((row): RepoWorktreeRow => ({ ...row, repo: "" })) }
+      return { scope: "repo" as const, rows: rows.map((row): RepoWorktreeRow => ({ ...row, repo: main })) }
     }
     return { scope: "all" as const, rows: yield* listAllWorktrees(options) }
   })

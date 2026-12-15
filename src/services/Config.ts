@@ -338,7 +338,10 @@ const readConfigText = (fs: FileSystem.FileSystem, file: string): Effect.Effect<
 
 export class Config extends Context.Service<Config, {
   readonly load: (file: string) => Effect.Effect<ZwtConfig, ConfigInvalid | ConfigNotFound | ConfigUnreadable>
-  readonly upsertProject: (file: string, entry: ProjectMapping) => Effect.Effect<void, ConfigInvalid | ConfigNotFound | ConfigUnreadable>
+  readonly upsertProject: (
+    file: string,
+    entry: ProjectMapping | ReadonlyArray<ProjectMapping>
+  ) => Effect.Effect<void, ConfigInvalid | ConfigNotFound | ConfigUnreadable>
 }>()("zwt/Config") {
   static readonly live = Layer.effect(
     Config,
@@ -350,7 +353,8 @@ export class Config extends Context.Service<Config, {
           Effect.gen(function*() {
             const source = yield* readConfigText(fs, file)
             yield* parseConfig(file, source)
-            const next = upsertProjectToml(source, entry)
+            const entries = "path" in entry ? [entry] : entry
+            const next = entries.reduce((text, item) => upsertProjectToml(text, item), source)
             yield* parseConfig(file, next)
             yield* fs.writeFileString(file, next).pipe(Effect.orDie)
           })

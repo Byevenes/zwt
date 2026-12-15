@@ -216,6 +216,16 @@ export const resolveBase = (options: {
   return pick(project?.base_branch, profile?.base_branch) ?? defaults.base_branch
 }
 
+/** Where `resolveBase` got its answer: the `[[project]]`, the deepest `[[profile]]`, or the built-in default. */
+export const resolveBaseSource = (options: {
+  readonly config: ZwtConfig
+  readonly repoRoot: string
+  readonly home: string
+}): "project" | "profile" | "default" => {
+  const { profile, project } = matchesFor(options.config, trimSlash(options.repoRoot), options.home)
+  return project?.base_branch !== undefined ? "project" : profile?.base_branch !== undefined ? "profile" : "default"
+}
+
 /** Deepest matching profile's prefix, or none. The project table has no prefix. */
 export const resolvePrefix = (options: {
   readonly config: ZwtConfig

@@ -226,8 +226,10 @@ export const importProjects = (options: {
         skipped.push(repo)
         continue
       }
-      yield* service.upsertProject(configFile, { path: repo, identity, home })
       added.push({ path: repo, identity })
+    }
+    if (added.length > 0) {
+      yield* service.upsertProject(configFile, added.map((entry) => ({ path: entry.path, identity: entry.identity, home })))
     }
     return { added, known, skipped } satisfies ImportResult
   })

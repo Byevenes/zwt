@@ -187,6 +187,7 @@ describe("zwt project list / show / import (real git, temp HOME)", () => {
     expect(dry.status).toBe(0)
     expect(dry.stdout).toContain(`would add ${web} (identity work)`)
     expect(dry.stdout).toContain(`would add ${loose} (identity work)`)
+    expect(dry.stdout.match(/\[fs\] write/g)).toHaveLength(1)
     expect(text()).toBe(`${baseConfig}\n`)
     const first = zwt("project", "import", client)
     expect(first.status).toBe(0)
