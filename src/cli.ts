@@ -7,10 +7,11 @@ import { initConfig } from "./commands/init.ts"
 import { finishOpen, launchInWorktree, prepareOpen } from "./commands/launch.ts"
 import { showLog } from "./commands/log.ts"
 import { newWorktree } from "./commands/new.ts"
+import { addProject, importProjects, listProjects, removeProject, renderAdd, renderImport, renderProjectRows, renderRemove, showProject } from "./commands/project.ts"
 import type { LaunchKind } from "./resolve.ts"
 import { runStatus } from "./commands/status.ts"
 import { renderSyncTable, syncFailure, syncRepos } from "./commands/sync.ts"
-import { listWorktrees, pruneMerged, removeWorktreeBySlug, renderList, renderPrune, renderRemoval } from "./commands/worktrees.ts"
+import { listScoped, pruneMerged, removeWorktreeBySlug, renderList, renderListAll, renderListJson, renderPrune, renderRemoval } from "./commands/worktrees.ts"
 import type { RemovalVerbs } from "./commands/worktrees.ts"
 import { ActionLog } from "./services/ActionLog.ts"
 import { Config, defaultConfigPath } from "./services/Config.ts"
@@ -299,15 +300,34 @@ const removalVerbs = (dry: boolean): RemovalVerbs => ({
   deleted: dry ? "would delete branch" : "deleted branch"
 })
 
-const listCommand = Command.make("list", { config: configFlag }, ({ config }) =>
-  Effect.gen(function*() {
-    const rows = yield* listWorktrees({
-      cwd: process.cwd(),
-      home: process.env.HOME ?? "~",
-      configFile: configFile(config)
-    })
-    yield* Console.log(renderList(rows))
-  }).pipe(reportPlan)).pipe(
+const listCommand = Command.make(
+  "list",
+  {
+    all: Flag.Boolean("all").pipe(
+      Flag.withDescription("list worktrees of every configured repo; also the default outside a repo"),
+      Flag.withDefault(false)
+    ),
+    output: Flag.Literals("output", ["text", "json"]).pipe(
+      Flag.withDescription("report format"),
+      Flag.withDefault("text" as const)
+    ),
+    config: configFlag
+  },
+  ({ all, config, output }) =>
+    Effect.gen(function*() {
+      const listed = yield* listScoped({
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~",
+        configFile: configFile(config),
+        all
+      })
+      if (output === "json") {
+        yield* Console.log(renderListJson(listed.rows))
+        return
+      }
+      yield* Console.log(listed.scope === "repo" ? renderList(listed.rows) : renderListAll(listed.rows))
+    }).pipe(reportPlan)
+).pipe(
   Command.withDescription("list worktrees with branch, merged and dirty"),
   Command.provide(services)
 )
@@ -411,6 +431,109 @@ ${result.source.trimEnd()}
   Command.provide(services)
 )
 
+const pathArgument = Argument.String("path").pipe(
+  Argument.withDescription("repo to use; default is this repo"),
+  Argument.optional
+)
+
+const outputFlag = Flag.Literals("output", ["text", "json"]).pipe(
+  Flag.withDescription("report format"),
+  Flag.withDefault("text" as const)
+)
+
+const projectList = Command.make("list", { output: outputFlag, config: configFlag }, ({ config, output }) =>
+  Effect.gen(function*() {
+    const rows = yield* listProjects({ home: process.env.HOME ?? "~", configFile: configFile(config) })
+    yield* Console.log(renderProjectRows(rows, output))
+  }).pipe(reportPlan)).pipe(
+  Command.withDescription("list the repos zwt knows: [[project]] entries and discovered profile repos"),
+  Command.provide(services)
+)
+
+const projectShow = Command.make(
+  "show",
+  { path: pathArgument, output: outputFlag, config: configFlag },
+  ({ config, output, path }) =>
+    Effect.gen(function*() {
+      yield* Console.log(
+        yield* showProject({
+          path,
+          cwd: process.cwd(),
+          home: process.env.HOME ?? "~",
+          configFile: configFile(config),
+          output
+        })
+      )
+    }).pipe(reportPlan)
+).pipe(Command.withDescription("show base, identity and worktrees folder of a repo"), Command.provide(services))
+
+const projectAdd = Command.make(
+  "add",
+  {
+    path: pathArgument,
+    identity: Flag.String("identity").pipe(
+      Flag.withDescription("identity key from zwt.toml; default is the one the profile gives"),
+      Flag.optional
+    ),
+    config: configFlag
+  },
+  ({ config, identity, path }) =>
+    Effect.gen(function*() {
+      const result = yield* addProject({
+        path,
+        identity,
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~",
+        configFile: configFile(config)
+      })
+      yield* Console.log(renderAdd(result, yield* DryRun))
+    }).pipe(reportPlan)
+).pipe(Command.withDescription("add a repo as a [[project]] entry"), Command.provide(services))
+
+const projectRemove = Command.make("remove", { path: pathArgument, config: configFlag }, ({ config, path }) =>
+  Effect.gen(function*() {
+    const result = yield* removeProject({
+      path,
+      cwd: process.cwd(),
+      home: process.env.HOME ?? "~",
+      configFile: configFile(config)
+    })
+    yield* Console.log(renderRemove(result, yield* DryRun))
+  }).pipe(reportPlan)).pipe(Command.withDescription("remove a repo's [[project]] entry"), Command.provide(services))
+
+const projectImport = Command.make(
+  "import",
+  {
+    folder: Argument.String("folder").pipe(Argument.withDescription("folder to scan for git repos")),
+    identity: Flag.String("identity").pipe(
+      Flag.withDescription("identity key for every repo found; default is the one each profile gives"),
+      Flag.optional
+    ),
+    depth: Flag.Int("depth").pipe(Flag.withDescription("folder levels to scan, 1 to 8 (default 4)"), Flag.optional),
+    config: configFlag
+  },
+  ({ config, depth, folder, identity }) =>
+    Effect.gen(function*() {
+      const result = yield* importProjects({
+        folder,
+        identity,
+        depth,
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~",
+        configFile: configFile(config)
+      })
+      yield* Console.log(renderImport(result, folder, yield* DryRun))
+    }).pipe(reportPlan)
+).pipe(
+  Command.withDescription("add a [[project]] for every git repo found under a folder"),
+  Command.provide(services)
+)
+
+const projectCommand = Command.make("project").pipe(
+  Command.withDescription("repos zwt manages"),
+  Command.withSubcommands([projectList, projectShow, projectAdd, projectRemove, projectImport])
+)
+
 const logCommand = Command.make("log", {}, () => showLog.pipe(reportPlan)).pipe(
   Command.withDescription("show recent local write actions"),
   Command.provide(services)
@@ -448,6 +571,7 @@ export const zwt = Command.make("zwt").pipe(
     listCommand,
     pruneCommand,
     rmCommand,
+    projectCommand,
     logCommand
   ]),
   Command.withGlobalFlags([DryRun])

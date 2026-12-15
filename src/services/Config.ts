@@ -291,6 +291,31 @@ export const upsertProjectToml = (source: string, entry: ProjectMapping): string
   return `${body}${body.length === 0 ? "" : "\n\n"}${block.join("\n")}\n`
 }
 
+
+/** Remove the [[project]] block whose path is `path`, or undefined when no block has it. The rest of the file is kept as written. */
+export const removeProjectToml = (source: string, path: string, home: string): string | undefined => {
+  const target = trimSlash(expandHome(path, home))
+  const normalized = source.replaceAll("\r\n", "\n")
+  const lines = normalized.endsWith("\n") ? normalized.slice(0, -1).split("\n") : normalized.split("\n")
+  const headers = lines.flatMap((line, index) => isTableHeader(line) ? [index] : [])
+
+  for (let h = 0; h < headers.length; h++) {
+    const start = headers[h]
+    if (start === undefined || lines[start]?.trim() !== "[[project]]") {continue}
+    const end = headers[h + 1] ?? lines.length
+    let pathValue: string | undefined
+    for (let i = start + 1; i < end && pathValue === undefined; i++) {
+      pathValue = readAssignment(lines[i] ?? "", "path")
+    }
+    if (pathValue === undefined || trimSlash(expandHome(pathValue, home)) !== target) {continue}
+    const wasLast = end === lines.length
+    lines.splice(start, end - start)
+    while (wasLast && lines.length > 0 && lines.at(-1)?.trim() === "") {lines.pop()}
+    return lines.length === 0 ? "" : `${lines.join("\n")}\n`
+  }
+  return undefined
+}
+
 export const defaultConfigPath = (env: Readonly<Record<string, string | undefined>>): string => {
   const base = env.XDG_CONFIG_HOME || `${env.HOME ?? "~"}/.config`
   return `${base}/zwt/zwt.toml`

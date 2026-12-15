@@ -1,4 +1,4 @@
-import { Effect, FileSystem, Option } from "effect"
+import { Console, Effect, FileSystem, Option } from "effect"
 import {
   AmbiguousWorktree,
   BranchNotFound,
@@ -12,6 +12,7 @@ import {
   WorktreeMissing,
   WorktreeUnmerged
 } from "../errors.ts"
+import { configuredRepos } from "../repos.ts"
 import { canonicalPath, caseVariant, isValidSlug, resolveBase, resolvePrefix, resolveWorktreePath } from "../resolve.ts"
 import { Config } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
@@ -354,6 +355,79 @@ export const listWorktrees = (options: { readonly cwd: string; readonly home: st
     const loaded = yield* loadRepo(options)
     return loaded.inspected.map(toRow)
   })
+
+
+export interface RepoWorktreeRow extends WorktreeRow {
+  readonly repo: string
+}
+
+/**
+ * Every worktree of every configured repo: the same repos as `status --all`, each listed once.
+ * A repo whose base branch is missing is skipped with a warning, so one bad entry does not hide the rest.
+ */
+export const listAllWorktrees = (options: { readonly home: string; readonly configFile: string }) =>
+  Effect.gen(function*() {
+    const git = yield* Git
+    const config = yield* (yield* Config).load(options.configFile)
+    const seen = new Set<string>()
+    const rows: Array<RepoWorktreeRow> = []
+    for (const found of yield* configuredRepos(config, options.home)) {
+      if (found._tag === "Absent") {continue}
+      const common = trimSlash(yield* git.commonDir(found.repo))
+      if (seen.has(common)) {continue}
+      seen.add(common)
+      const listed = yield* listWorktrees({ cwd: found.repo, home: options.home, configFile: options.configFile }).pipe(
+        Effect.catchTag("BranchNotFound", (error) =>
+          Console.error(`warning: ${error.message}; skipped ${found.repo}`).pipe(Effect.as([] as ReadonlyArray<WorktreeRow>)))
+      )
+      for (const row of listed) {rows.push({ ...row, repo: found.repo })}
+    }
+    return rows
+  })
+
+/** Inside a repo, that repo's worktrees; outside any repo, or with `all`, the worktrees of every configured repo. */
+export const listScoped = (options: {
+  readonly cwd: string
+  readonly home: string
+  readonly configFile: string
+  readonly all: boolean
+}) =>
+  Effect.gen(function*() {
+    const inRepo = options.all
+      ? false
+      : yield* (yield* Git).repoRoot(options.cwd).pipe(
+        Effect.as(true),
+        Effect.catchIf((error) => error.exitCode === 128, () => Effect.succeed(false))
+      )
+    if (inRepo) {
+      const rows = yield* listWorktrees(options)
+      return { scope: "repo" as const, rows: rows.map((row): RepoWorktreeRow => ({ ...row, repo: "" })) }
+    }
+    return { scope: "all" as const, rows: yield* listAllWorktrees(options) }
+  })
+
+export const renderListAll = (rows: ReadonlyArray<RepoWorktreeRow>): string => {
+  const header = "repo | path | branch | merged | dirty"
+  if (rows.length === 0) {return `${header}\nno worktrees`}
+  return [header, ...rows.map((row) => `${row.repo} | ${row.path} | ${row.branch} | ${row.merged} | ${row.dirty}`)].join("\n")
+}
+
+export const renderListJson = (rows: ReadonlyArray<RepoWorktreeRow>): string =>
+  JSON.stringify(
+    {
+      version: 1,
+      worktrees: rows.map((row) => ({
+        repo: row.repo,
+        path: row.path,
+        branch: row.branch,
+        merged: row.merged === "yes",
+        dirty: row.dirty === "yes",
+        missing: row.dirty === "missing"
+      }))
+    },
+    null,
+    2
+  )
 
 export const pruneMerged = (options: {
   readonly cwd: string

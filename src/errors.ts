@@ -450,6 +450,19 @@ export class ConfigWriteFailed extends Data.TaggedError("ConfigWriteFailed")<{
   }
 }
 
+
+/** `zwt project import --depth` outside the walk limits. */
+export class InvalidDepth extends Data.TaggedError("InvalidDepth")<{
+  readonly value: number
+}> {
+  override get message() {
+    return `invalid depth ${this.value}: use a whole number from 1 to 8`
+  }
+  get fix() {
+    return `zwt project import <folder> --depth 4`
+  }
+}
+
 export class ActionLogUnreadable extends Data.TaggedError("ActionLogUnreadable")<{
   readonly file: string
   readonly detail: string
@@ -499,8 +512,10 @@ export type ZwtError =
   | CaseCollision
   | ConfigUnreadable
   | ConfigWriteFailed
+  | InvalidDepth
 
 const zwtTags = new Set<string>([
+  "InvalidDepth",
   "BranchNotFound",
   "IdentityMismatch",
   "ConfigInvalid",
