@@ -237,7 +237,7 @@ export class WorktreeNotFound extends Data.TaggedError("WorktreeNotFound")<{
   }
 }
 
-export type LaunchCommandKey = "open_command" | "agent_command"
+export type LaunchCommandKey = "open_command" | "agent_command" | "post_create"
 
 export class CommandUnset extends Data.TaggedError("CommandUnset")<{
   readonly key: LaunchCommandKey
@@ -274,6 +274,32 @@ export class CommandFailed extends Data.TaggedError("CommandFailed")<{
   }
   get fix() {
     return `run it by hand to inspect it: ${this.command}`
+  }
+}
+
+export class PostCreateFailed extends Data.TaggedError("PostCreateFailed")<{
+  readonly command: string
+  readonly exitCode: number
+  readonly worktree: string
+}> {
+  override get message() {
+    return `${this.command} failed (exit ${this.exitCode})`
+  }
+  get fix() {
+    return `run it by hand in ${this.worktree}: ${this.command}`
+  }
+}
+
+export class CopyFailed extends Data.TaggedError("CopyFailed")<{
+  readonly relative: string
+  readonly errno: string
+  readonly worktree: string
+}> {
+  override get message() {
+    return `copy ${this.relative} failed (${this.errno})`
+  }
+  get fix() {
+    return `copy ${this.relative} by hand into ${this.worktree}`
   }
 }
 
@@ -467,6 +493,8 @@ export type ZwtError =
   | CommandUnset
   | CommandNotFound
   | CommandFailed
+  | PostCreateFailed
+  | CopyFailed
   | ActionLogUnreadable
   | CaseCollision
   | ConfigUnreadable
@@ -503,6 +531,8 @@ const zwtTags = new Set<string>([
   "CommandUnset",
   "CommandNotFound",
   "CommandFailed",
+  "PostCreateFailed",
+  "CopyFailed",
   "ActionLogUnreadable",
   "CaseCollision",
   "ConfigUnreadable",

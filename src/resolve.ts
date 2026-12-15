@@ -400,9 +400,13 @@ export const resolveLaunchCommand = (options: {
   }
 }
 
+/** Executable plus whitespace-separated arguments. No quotes and no shell. */
+export const splitCommand = (command: string): ReadonlyArray<string> =>
+  command.trim().split(/\s+/).filter((part) => part.length > 0)
+
 /** Split on whitespace. No quotes and no shell. `open` appends the worktree path; `agent` does not. */
 export const launchArgv = (command: string, kind: LaunchKind, worktreePath: string): ReadonlyArray<string> => {
-  const argv = command.trim().split(/\s+/).filter((part) => part.length > 0)
+  const argv = splitCommand(command)
   switch (kind) {
     case "open":
       return [...argv, worktreePath]
@@ -429,6 +433,28 @@ export const formatLaunch = (kind: LaunchKind, argv: ReadonlyArray<string>, cwd:
       const exhaustive: never = kind
       return exhaustive
     }
+  }
+}
+
+export interface BootstrapPlan {
+  readonly copyFiles: ReadonlyArray<string>
+  readonly postCreate: ReadonlyArray<string>
+}
+
+/**
+ * `copy_files` and `post_create` use the same pick as the other keys.
+ * A present `[[project]]` array replaces the deepest profile, including `[]`.
+ * Absent on both copies nothing and runs nothing.
+ */
+export const resolveBootstrap = (options: {
+  readonly config: ZwtConfig
+  readonly repoRoot: string
+  readonly home: string
+}): BootstrapPlan => {
+  const { profile, project } = matchesFor(options.config, trimSlash(options.repoRoot), options.home)
+  return {
+    copyFiles: pick(project?.copy_files, profile?.copy_files) ?? [],
+    postCreate: pick(project?.post_create, profile?.post_create) ?? []
   }
 }
 

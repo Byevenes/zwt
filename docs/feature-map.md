@@ -6,7 +6,7 @@ User-facing commands, then the two global flows. The description is the command'
 | --- | --- | --- |
 | `config` | `inspect zwt configuration` | `test/config.test.ts` |
 | `config check` | `validate zwt.toml` | `test/config.test.ts`, `./dist/zwt config check --config examples/zwt.toml` |
-| `new` | `create a worktree for <slug> from the profile's base branch` | `test/new.test.ts`, `test/new.integration.test.ts`, `scripts/smoke-new.sh`, `bash scripts/smoke-new.sh dist/zwt` |
+| `new` | `create a worktree for <slug> from the profile's base branch` | `test/new.test.ts`, `test/new.integration.test.ts`, `test/bootstrap.integration.test.ts`, `test/copy-glob.test.ts`, `test/copy-glob.properties.test.ts`, `scripts/smoke-new.sh`, `bash scripts/smoke-new.sh dist/zwt` (--no-bootstrap skips copy_files and post_create) |
 | `open` | `run the profile open_command with the worktree path` | `test/open.integration.test.ts`, `test/launch.test.ts` |
 | `agent` | `run the profile agent_command in the worktree` | `test/open.integration.test.ts`, `test/launch.test.ts` |
 | `identity` | `git identity for a folder` | `test/identity.test.ts` |

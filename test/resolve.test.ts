@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "@effect/vitest"
 import { Effect, Option } from "effect"
-import { expandHome, formatLaunch, isValidSlug, launchArgv, matchingRemote, profileRoot, remoteIdentityClash, resolveBase, resolveExpectRemote, resolveIdentityKey, resolveLaunchCommand, resolveNew, resolvePrefix, resolveWorktreePath } from "../src/resolve.ts"
+import { expandHome, formatLaunch, isValidSlug, launchArgv, matchingRemote, profileRoot, remoteIdentityClash, resolveBase, resolveBootstrap, resolveExpectRemote, resolveIdentityKey, resolveLaunchCommand, resolveNew, resolvePrefix, resolveWorktreePath } from "../src/resolve.ts"
 import { parseConfig } from "../src/services/Config.ts"
 import type { ZwtConfig } from "../src/services/Config.ts"
 
@@ -527,4 +527,57 @@ describe("[[remote]] identity", () => {
       flags: { identity: Option.none() }
     })).toBe("personal")
   })
+})
+
+const bootstrapPickSource = (body: string) =>
+  [
+    "version = 1",
+    "[identity.personal]",
+    'name = "Ada"',
+    'email = "ada@example.com"',
+    "[[profile]]",
+    'match = "~/work/**"',
+    'identity = "personal"',
+    'copy_files = [".env"]',
+    'post_create = ["tool"]',
+    "[[profile]]",
+    'match = "~/work/acme/**"',
+    'identity = "personal"',
+    'copy_files = ["apps/web/.env"]',
+    'post_create = ["deeper"]',
+    body
+  ].join("\n")
+
+describe("resolveBootstrap", () => {
+  it.effect("a present project array replaces the deepest profile, and an empty array still wins", () =>
+    Effect.gen(function*() {
+      const profileOnly = yield* parseConfig("profile.toml", bootstrapPickSource(""))
+      expect(resolveBootstrap({ config: profileOnly, repoRoot: "/home/jane/work/other", home })).toEqual({
+        copyFiles: [".env"],
+        postCreate: ["tool"]
+      })
+      expect(resolveBootstrap({ config: profileOnly, repoRoot: "/home/jane/work/acme/web", home })).toEqual({
+        copyFiles: ["apps/web/.env"],
+        postCreate: ["deeper"]
+      })
+      const replaced = yield* parseConfig("project.toml", bootstrapPickSource([
+        "[[project]]",
+        'path = "~/work/acme/web"',
+        "copy_files = []",
+        'post_create = ["proj"]'
+      ].join("\n")))
+      expect(resolveBootstrap({ config: replaced, repoRoot: "/home/jane/work/acme/web", home })).toEqual({
+        copyFiles: [],
+        postCreate: ["proj"]
+      })
+      const absentKey = yield* parseConfig("absent.toml", bootstrapPickSource([
+        "[[project]]",
+        'path = "~/work/acme/web"',
+        'base_branch = "main"'
+      ].join("\n")))
+      expect(resolveBootstrap({ config: absentKey, repoRoot: "/home/jane/work/acme/web", home })).toEqual({
+        copyFiles: ["apps/web/.env"],
+        postCreate: ["deeper"]
+      })
+    }))
 })

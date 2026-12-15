@@ -1,4 +1,5 @@
 import { Console, Effect, FileSystem, Option } from "effect"
+import { applyBootstrap } from "./bootstrap.ts"
 import { applyWorktreeIdentity } from "./identity.ts"
 import {
   BranchNotFound,
@@ -139,6 +140,8 @@ export const newWorktree = (options: {
   readonly flags: NewFlags
   readonly interactive: boolean
   readonly strict: boolean
+  readonly noBootstrap?: boolean
+  readonly planOnly?: boolean
 }) =>
   Effect.gen(function*() {
     const { configFile, cwd, flags, home, interactive, slug, strict } = options
@@ -203,6 +206,15 @@ export const newWorktree = (options: {
     yield* applyWorktreeIdentity({ git, repoRoot, worktreePath: plan.worktreePath, identity: selected.identity })
     /** Exists returns above and stays a no-op. Only a worktree this call just created updates exclude. */
     yield* ensureScratchExcluded(repoRoot, plan.scratchDir)
+    yield* applyBootstrap({
+      config: loaded,
+      repoRoot,
+      home,
+      worktree: plan.worktreePath,
+      configFile,
+      noBootstrap: options.noBootstrap === true,
+      planOnly: options.planOnly === true
+    })
     return {
       _tag: "Created",
       path: plan.worktreePath,

@@ -4,6 +4,7 @@ import * as SchemaIssue from "effect/SchemaIssue"
 import { parse as parseToml, TomlError } from "smol-toml"
 import { ConfigInvalid, ConfigNotFound, ConfigUnreadable } from "../errors.ts"
 import type { ConfigIssue } from "../errors.ts"
+import { copyPatternIssue } from "../copy-glob.ts"
 import { compileTicketPattern, expandHome } from "../resolve.ts"
 
 const tokenPatterns: ReadonlyArray<RegExp> = [
@@ -28,6 +29,8 @@ const Email = Text.check(Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, { messag
 const CommandText = Text.check(
   Schema.makeFilter((value: string) => value.trim().length > 0 ? true : "must name an executable")
 )
+
+const CopyPattern = Text.check(Schema.makeFilter((value: string) => copyPatternIssue(value) ?? true))
 
 const Identity = Schema.Struct({ name: Text, email: Email })
 
@@ -76,6 +79,8 @@ const Profile = Schema.Struct({
   guards: Schema.optionalKey(Schema.Array(Schema.Literals(["pre-commit", "pre-push"]))),
   open_command: Schema.optionalKey(CommandText),
   agent_command: Schema.optionalKey(CommandText),
+  copy_files: Schema.optionalKey(Schema.Array(CopyPattern)),
+  post_create: Schema.optionalKey(Schema.Array(CommandText)),
   worktrees_dir: Schema.optionalKey(Text)
 })
 
@@ -84,7 +89,9 @@ const Project = Schema.Struct({
   identity: Schema.optionalKey(Text),
   base_branch: Schema.optionalKey(Text),
   email: Schema.optionalKey(Email),
-  worktrees_dir: Schema.optionalKey(Text)
+  worktrees_dir: Schema.optionalKey(Text),
+  copy_files: Schema.optionalKey(Schema.Array(CopyPattern)),
+  post_create: Schema.optionalKey(Schema.Array(CommandText))
 })
 
 /**

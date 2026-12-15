@@ -86,6 +86,8 @@ When that profile sets `branch_template`, the template names the branch. `{prefi
 
 When an identity resolves, `zwt new` enables `extensions.worktreeConfig` in the repo's local git config if needed, then sets `user.name` and `user.email` with `git config --worktree` inside the new worktree and checks that the effective email matches. It does not change `--global` git config. `includeIf` is not written.
 
+When this call creates the worktree, `zwt new` copies each file named by `copy_files` from the main checkout and then runs each `post_create` command in the new worktree. A `[[project]]` array replaces the profile array. An empty array still replaces it. If the key is absent on both, zwt copies nothing and runs nothing. A `copy_files` entry is a relative path. `*` and `?` match inside one path segment. The copy reads regular files only. It skips a symlink, skips `.git`, and skips a destination that already exists, including a file git already tracks. That is why a tracked file stays as the checkout wrote it. The line on stdout is `copied <relative>`, or `would copy <relative>` with `--dry-run`. The action log records `copy <relative>` and does not record the file bytes. `post_create` is an executable plus arguments separated by spaces, not a shell command. Commands run in order, in the new worktree, with the terminal attached. The first failure stops the rest, keeps the worktree, and exits non-zero with that command and its exit code. `--dry-run` prints `would run <command>` and does not start a process, create the file, or create a parent directory. `--no-bootstrap` skips the copy and the commands. A second `zwt new` for a slug that already exists does neither. See [ADR 0010](docs/adr/0010-bootstrap-copy-files-and-post-create.md).
+
 If nothing resolves and stdin is a terminal (and `CI` is unset), `zwt new` asks you to pick a configured identity and whether to save that choice as a `[[project]]` entry. Otherwise it stops. The error says the selector was skipped in non-interactive mode and names `zwt identity set`.
 
 Before creating a worktree, `zwt new` reads `origin`. When that URL contains a `[[remote]]` pattern whose identity is not the one this folder will use, it prints a warning and continues. `--strict` exits non-zero and does not create the worktree. No origin, or no matching pattern, prints nothing. `pattern` is a case-sensitive substring, not a glob (`*` is literal). The longest match wins. An existing worktree is still reported as-is. `expect_remote` on a profile is a separate check: it only asks whether the URL contains a substring.
@@ -174,6 +176,8 @@ expect_remote = "gitlab.com:acme/"
 guards = ["pre-commit", "pre-push"]   # offered, installed only with confirmation
 open_command = "editor"               # worktree path is appended; not a shell line
 agent_command = "agent"               # working directory is the worktree
+copy_files = [".env", ".env.*", "apps/web/.env.local"] # * and ? match inside one path segment
+post_create = ["bun install"]         # argv in the new worktree; not a shell line
 
 [[remote]]
 pattern = "github.com/other-org/"      # substring of the origin URL; longest match wins
@@ -183,12 +187,13 @@ identity = "external"
 path = "~/work/acme/backend/api"
 base_branch = "main"                  # overrides the profile
 email = "jane.ext@example.com"        # external email for this project only
+copy_files = []                       # a present array replaces the profile, including empty
 ```
 
 Precedence: `--flag` > `[[project]]` > most specific `[[profile]]` > global defaults.
 
 ```
-zwt new <slug> [--base <ref>] [--prefix <p>] [--email <addr>] [--identity <name>] [--strict] [--open] [--dry-run]
+zwt new <slug> [--base <ref>] [--prefix <p>] [--email <addr>] [--identity <name>] [--strict] [--open] [--no-bootstrap] [--dry-run]
 zwt open <slug> | zwt agent <slug>
 zwt identity list | set <name> [path] | check [path]
 zwt doctor [path] [--all] [--output text|json]

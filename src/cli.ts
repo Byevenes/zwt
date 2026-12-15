@@ -15,7 +15,7 @@ import type { RemovalVerbs } from "./commands/worktrees.ts"
 import { ActionLog } from "./services/ActionLog.ts"
 import { Config, defaultConfigPath } from "./services/Config.ts"
 import { DryRunLog, renderPlan } from "./services/DryRun.ts"
-import { dryRunFileSystem, loggingFileSystem } from "./services/FileSystem.ts"
+import { dryRunFileSystem, FileCopy, loggingFileSystem } from "./services/FileSystem.ts"
 import { Git } from "./services/Git.ts"
 import { Launch } from "./services/Launch.ts"
 import { Prompt } from "./services/Prompt.ts"
@@ -24,12 +24,12 @@ export const DryRun = GlobalFlag.Setting("dry-run")({
   flag: Flag.Boolean("dry-run").pipe(Flag.withDescription("print planned writes instead of running them"), Flag.withDefault(false))
 })
 
-const liveServices = Layer.mergeAll(Git.logging, Config.live, Prompt.live, Launch.live, DryRunLog.layer).pipe(
+const liveServices = Layer.mergeAll(Git.logging, Config.live, Prompt.live, Launch.live, DryRunLog.layer, FileCopy.live).pipe(
   Layer.provideMerge(loggingFileSystem),
   Layer.provideMerge(ActionLog.live)
 )
 
-const dryRunServices = Layer.mergeAll(Git.dryRun, Config.live, Prompt.live, Launch.dryRun).pipe(
+const dryRunServices = Layer.mergeAll(Git.dryRun, Config.live, Prompt.live, Launch.dryRun, FileCopy.dryRun).pipe(
   Layer.provideMerge(dryRunFileSystem),
   Layer.provideMerge(DryRunLog.layer),
   Layer.provideMerge(ActionLog.live)
@@ -122,10 +122,15 @@ const newCommand = Command.make(
       Flag.withDescription("run the profile open_command in the worktree"),
       Flag.withDefault(false)
     ),
+    noBootstrap: Flag.Boolean("no-bootstrap").pipe(
+      Flag.withDescription("skip copy_files and post_create"),
+      Flag.withDefault(false)
+    ),
     config: configFlag
   },
-  ({ base, config, email, identity, open, prefix, slug, strict }) =>
+  ({ base, config, email, identity, noBootstrap, open, prefix, slug, strict }) =>
     Effect.gen(function*() {
+      const dry = yield* DryRun
       const cwd = process.cwd()
       const home = process.env.HOME ?? "~"
       const file = configFile(config)
@@ -137,16 +142,18 @@ const newCommand = Command.make(
         configFile: file,
         interactive: interactiveSession(),
         flags: { base, prefix, email, identity },
-        strict
+        strict,
+        noBootstrap,
+        planOnly: dry
       })
       yield* Console.log(
         result._tag === "Exists"
           ? `exists ${result.path} (branch ${result.branch})`
-          : `${(yield* DryRun) ? "would create" : "created"} ${result.path}\n  branch ${result.branch} from ${result.base}, identity ${result.email}`
+          : `${dry ? "would create" : "created"} ${result.path}\n  branch ${result.branch} from ${result.base}, identity ${result.email}`
       )
       if (!open) {return}
       yield* finishOpen({ cwd, home, configFile: file, worktreePath: result.path })
-      yield* Console.log(`${launchVerb("open", yield* DryRun)} ${result.path}`)
+      yield* Console.log(`${launchVerb("open", dry)} ${result.path}`)
     }).pipe(reportPlan)
 ).pipe(Command.withDescription("create a worktree for <slug> from the profile's base branch"), Command.provide(services))
 

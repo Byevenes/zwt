@@ -273,6 +273,67 @@ describe("[[project]] update", () => {
   })
 })
 
+const bootstrapSource = (body: string) =>
+  [
+    "version = 1",
+    "[identity.personal]",
+    'name = "Ada"',
+    'email = "ada@example.com"',
+    "[[profile]]",
+    'match = "~/work/**"',
+    'identity = "personal"',
+    body,
+    "[[project]]",
+    'path = "~/work/acme/web"',
+    'identity = "personal"',
+    body
+  ].join("\n")
+
+describe("copy_files and post_create", () => {
+  it.effect("accepts a one-segment glob and a command on a profile and a project", () =>
+    Effect.gen(function*() {
+      const accepted = [
+        'copy_files = [".env", ".env.*", "?", "*/.env", "apps/web/.env.local", "foo..bar", ".gitignore"]',
+        'post_create = ["tool --flag"]'
+      ].join("\n")
+      const config = yield* parseConfig("boot.toml", bootstrapSource(accepted))
+      const patterns = [".env", ".env.*", "?", "*/.env", "apps/web/.env.local", "foo..bar", ".gitignore"]
+      expect(config.profile?.[0]?.copy_files).toEqual(patterns)
+      expect(config.project?.[0]?.copy_files).toEqual(patterns)
+      expect(config.profile?.[0]?.post_create).toEqual(["tool --flag"])
+      expect(config.project?.[0]?.post_create).toEqual(["tool --flag"])
+      const empty = yield* parseConfig("empty.toml", bootstrapSource("copy_files = []\npost_create = []"))
+      expect(empty.profile?.[0]?.copy_files).toEqual([])
+      expect(empty.project?.[0]?.copy_files).toEqual([])
+      expect(empty.profile?.[0]?.post_create).toEqual([])
+    }))
+
+  it.effect("rejects a copy_files pattern that can leave the checkout", () =>
+    Effect.gen(function*() {
+      const cases = [
+        ["", "empty"],
+        ["/tmp/x", "absolute"],
+        ["~", "~"],
+        ["~/x", "~"],
+        [String.raw`a\b`, "backslash"],
+        ["../x", ".."],
+        ["a/../b", ".."],
+        ["**", "**"],
+        ["a/**/b", "**"],
+        [".git", ".git"],
+        [".git/config", ".git"]
+      ] as const
+      for (const [pattern, needle] of cases) {
+        const error = yield* Effect.flip(parseConfig("bad.toml", bootstrapSource(`copy_files = [${JSON.stringify(pattern)}]`)))
+        const issue = error.issues.find((item) => item.path === "profile[0].copy_files[0]")
+        expect(issue?.message.toLowerCase()).toContain(needle)
+      }
+      const blank = yield* Effect.flip(parseConfig("blank.toml", bootstrapSource('post_create = ["   "]')))
+      const command = blank.issues.find((item) => item.path === "profile[0].post_create[0]")
+      expect(command?.message).toMatch(/executable/)
+    }))
+})
+
 describe("Config service", () => {
   it.effect("loads through the FileSystem service", () =>
     Effect.gen(function*() {
