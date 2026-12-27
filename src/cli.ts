@@ -2,6 +2,7 @@ import { Console, Effect, Layer, Match, Option } from "effect"
 import { Argument, Command, Flag, GlobalFlag } from "effect/cli"
 import pkg from "../package.json" with { type: "json" }
 import { runDoctor } from "./commands/doctor.ts"
+import { installGuard } from "./commands/guard.ts"
 import { checkIdentity, interactiveSession, listIdentities, setIdentity } from "./commands/identity.ts"
 import { initConfig } from "./commands/init.ts"
 import { finishOpen, launchInWorktree, prepareOpen } from "./commands/launch.ts"
@@ -228,6 +229,32 @@ const identityCheck = Command.make(
 const identityCommand = Command.make("identity").pipe(
   Command.withDescription("git identity for a folder"),
   Command.withSubcommands([identityList, identitySet, identityCheck])
+)
+
+const guardInstall = Command.make(
+  "install",
+  {
+    path: Argument.String("path").pipe(Argument.withDescription("repo to use; default is this repo"), Argument.optional),
+    config: configFlag
+  },
+  ({ config, path }) =>
+    Effect.gen(function*() {
+      const result = yield* installGuard({
+        path,
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~",
+        configFile: configFile(config)
+      })
+      yield* Console.log(`${(yield* DryRun) ? "would install" : "installed"} ${result.hook}`)
+    }).pipe(reportPlan)
+).pipe(
+  Command.withDescription("install a local pre-commit hook that refuses a mismatched author email"),
+  Command.provide(services)
+)
+
+const guardCommand = Command.make("guard").pipe(
+  Command.withDescription("commit-time identity guard"),
+  Command.withSubcommands([guardInstall])
 )
 
 const doctorCommand = Command.make(
@@ -581,6 +608,7 @@ export const zwt = Command.make("zwt").pipe(
     openCommand,
     agentCommand,
     identityCommand,
+    guardCommand,
     doctorCommand,
     syncCommand,
     statusCommand,

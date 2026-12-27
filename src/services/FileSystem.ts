@@ -18,6 +18,7 @@ export const dryRunFileSystem = Layer.effect(
       writeFileString: (path: string) => plan(`write ${path}`),
       writeFile: (path: string) => plan(`write ${path}`),
       makeDirectory: (path: string) => plan(`mkdir ${path}`),
+      chmod: (path: string) => plan(`chmod ${path}`),
       remove: (path: string) => plan(`remove ${path}`)
     }
   })
@@ -40,6 +41,7 @@ export const loggingFileSystem = Layer.effect(
         tracked(`write ${args[0]}`, fs.writeFileString(...args)),
       writeFile: (...args: Parameters<typeof fs.writeFile>) => tracked(`write ${args[0]}`, fs.writeFile(...args)),
       makeDirectory: (...args: Parameters<typeof fs.makeDirectory>) => tracked(`mkdir ${args[0]}`, fs.makeDirectory(...args)),
+      chmod: (...args: Parameters<typeof fs.chmod>) => tracked(`chmod ${args[0]}`, fs.chmod(...args)),
       remove: (...args: Parameters<typeof fs.remove>) => tracked(`remove ${args[0]}`, fs.remove(...args))
     }
   })

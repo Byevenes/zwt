@@ -4,7 +4,7 @@ A small CLI for git worktrees. One command creates a worktree with the right bra
 
 Built with TypeScript + [Effect](https://effect.website), compiled with Bun to a single binary.
 
-> **Status: experimental / in development.** Implemented today: `zwt config check`, `zwt new <slug>`, `zwt open <slug>`, `zwt agent <slug>`, `zwt identity list|set|check`, `zwt doctor`, `zwt sync`, `zwt status`, `zwt init`, `zwt list` (also `--all` and `--output json`), `zwt project list|show|add|remove|import`, `zwt prune --merged`, `zwt rm <slug>`, and `zwt log`. The backlog lives in the issues.
+> **Status: experimental / in development.** Implemented today: `zwt config check`, `zwt new <slug>`, `zwt open <slug>`, `zwt agent <slug>`, `zwt identity list|set|check`, `zwt guard install`, `zwt doctor`, `zwt sync`, `zwt status`, `zwt init`, `zwt list` (also `--all` and `--output json`), `zwt project list|show|add|remove|import`, `zwt prune --merged`, `zwt rm <slug>`, and `zwt log`. The backlog lives in the issues.
 
 ## Install
 
@@ -110,6 +110,8 @@ Every command with an example and its real output: [docs/commands.md](docs/comma
 ./dist/zwt identity set personal    # asks before writing a [[project]] entry
 ./dist/zwt identity check
 ./dist/zwt --dry-run identity set personal   # prints the [[project]] entry it would add, even without a terminal
+./dist/zwt guard install            # local pre-commit hook that refuses a mismatched author email
+./dist/zwt --dry-run guard install  # prints the hook write and does not create the file
 ./dist/zwt doctor                   # ok / warn / fail for this repo
 ./dist/zwt doctor --all             # one row per configured repo
 ./dist/zwt doctor --output json
@@ -154,6 +156,8 @@ If nothing resolves and stdin is a terminal (and `CI` is unset), `zwt new` asks 
 
 Before creating a worktree, `zwt new` reads `origin`. When that URL contains a `[[remote]]` pattern whose identity is not the one this folder will use, it prints a warning and continues. `--strict` exits non-zero and does not create the worktree. No origin, or no matching pattern, prints nothing. `pattern` is a case-sensitive substring, not a glob (`*` is literal). The longest match wins. An existing worktree is still reported as-is. `expect_remote` on a profile is a separate check: it only asks whether the URL contains a substring.
 
+`zwt guard install` writes a POSIX `pre-commit` hook into the directory `git rev-parse --git-path hooks` names. zwt resolves the expected email from `zwt.toml` at install time and bakes it into the hook. On commit the hook reads `git var GIT_AUTHOR_IDENT` and exits 1 when that email differs. The hook does not call `zwt` or `bun`. Re-running install refreshes a hook that already contains `# zwt-identity-guard`. An existing `pre-commit` without that marker is not overwritten. `--dry-run` prints the planned write and leaves the file alone.
+
 `zwt identity check` prints the effective email, the file git read it from (`git config --show-origin`), and the email zwt expected for that repo. When the identity sets `ssh_key`, it also prints the effective and expected `core.sshCommand`. In the main checkout, an unset email, or an email that comes from outside the repo (global config or an include), prints a `note:` and exits zero ([ADR 0003](docs/adr/0003-main-checkout-identity-warns.md), [ADR 0005](docs/adr/0005-main-checkout-inherited-email-warns.md)); an email set in the repo's own config that differs, or any mismatch inside a linked worktree, fails. The same main-checkout rule applies to `core.sshCommand`.
 
 `zwt doctor` prints ok, warn, or fail for the effective email, the origin URL when the deepest profile sets `expect_remote`, whether that origin matches a `[[remote]]` that requires a different identity, `core.hooksPath`, and `core.sshCommand`. A fail exits non-zero and names a fix command. Warn alone exits zero. An unset email in the main checkout is a warn, because zwt only writes identity into the worktrees it creates ([ADR 0003](docs/adr/0003-main-checkout-identity-warns.md)). So is a different email that the main checkout takes from outside the repo, such as the global `user.email` ([ADR 0005](docs/adr/0005-main-checkout-inherited-email-warns.md)). A different email set in the repo's own config, or any wrong or unset email inside a linked worktree, is a fail. It does not write git config, files, hooks, or `zwt.toml`. `--all` uses the same checks for every `[[project]]` path and each `[[profile]]` match root that is itself a git toplevel. A profile with `discover = true` also adds every main checkout found below its root, up to `discover_depth` folder levels (default 4, at most 8). A folder with a `.git` directory is a repo and is not entered. Linked worktrees, hidden folders and `node_modules` are skipped. `zwt status --all` and `zwt sync` visit the same list ([ADR 0011](docs/adr/0011-repo-discovery.md)). Unset `core.hooksPath` is ok. A set value is a warning. A `[[remote]]` identity mismatch is a failure. No origin, or an origin that matches no pattern, is ok. Base-branch freshness, bare-repo sanity, `includeIf`, and installing local hooks are not part of this command.
@@ -194,7 +198,7 @@ An invalid config is rejected with the offending line and a suggested fix. A con
 
 - **Profiles by folder.** A profile matches a folder (`~/work/acme/**`) and sets the base branch, branch prefix, optional branch template, and git identity for every repo under it.
 - **Identity outside worktrees.** `zwt` applies identity with worktree-local git config. Writing an `includeIf "gitdir:"` snippet is still planned. `zwt doctor` compares the effective email and does not write includeIf.
-- **Local guards, never versioned files.** Optional pre-commit/pre-push guards are not installed by `zwt doctor`. `info/exclude` entries are installed only in `.git/`, only after confirmation, by `zwt new`.
+- **Local guards, never versioned files.** `zwt guard install` writes a local `pre-commit` hook. `zwt doctor` does not install hooks. `info/exclude` entries are installed only in `.git/`, only after confirmation, by `zwt new`.
 - **Not in `zwt doctor` yet.** Base-branch freshness (`zwt sync` fast-forwards the base; doctor does not report it), bare-repo sanity, and installing local hooks.
 - **Portable.** One XDG config file, no secrets, so it moves to the next job or machine.
 - **Filters you can add.** Runtime version and further checks, later.
@@ -263,6 +267,7 @@ Precedence: `--flag` > `[[project]]` > most specific `[[profile]]` > global defa
 zwt new <slug> [--base <ref>] [--prefix <p>] [--email <addr>] [--identity <name>] [--strict] [--open] [--no-bootstrap] [--dry-run]
 zwt open <slug> | zwt agent <slug>
 zwt identity list | set <name> [path] | check [path]
+zwt guard install [path]
 zwt doctor [path] [--all] [--output text|json]
 zwt sync
 zwt status [path] [--all] [--output text|json]
