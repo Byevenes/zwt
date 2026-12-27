@@ -3,6 +3,7 @@ import { describe, expect, it } from "@effect/vitest"
 import { Effect, FileSystem, Layer, Option } from "effect"
 import { TestConsole } from "effect/testing"
 import { checkIdentity, listIdentities, setIdentity } from "../src/commands/identity.ts"
+import { GitCommandFailed } from "../src/errors.ts"
 import { Git } from "../src/services/Git.ts"
 import { Config } from "../src/services/Config.ts"
 import { DryRunLog } from "../src/services/DryRun.ts"
@@ -46,6 +47,174 @@ describe("zwt identity", () => {
       expect(text).toContain("origin: /repo/.git/worktrees/web/config.worktree")
       expect(text).toContain("expected: jane.doe@example.com")
     }).pipe(Effect.provide(Layer.mergeAll(fake.layer, configLayer, TestConsole.layer)))
+  })
+
+  it.effect("lists the ssh_key path when it is set", () => {
+    const sshSource = source.replace(
+      'email = "jane.doe@example.com"',
+      'email = "jane.doe@example.com"\nssh_key = "~/.ssh/id_acme"'
+    )
+    const config = Config.live.pipe(Layer.provide(FileSystem.layerNoop({ readFileString: () => Effect.succeed(sshSource) })))
+    return Effect.gen(function*() {
+      yield* listIdentities("/cfg/zwt.toml")
+      const logs = yield* TestConsole.logLines
+      expect(String(logs[0])).toContain("~/.ssh/id_acme")
+      expect(String(logs[0])).not.toContain("BEGIN")
+    }).pipe(Effect.provide(Layer.merge(config, TestConsole.layer)))
+  })
+
+  it.effect("check prints effective and expected core.sshCommand when ssh_key is set", () => {
+    const dummyKey = "/home/jane/.ssh/id_acme_missing"
+    const command = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+    const sshSource = source.replace(
+      'email = "jane.doe@example.com"',
+      `email = "jane.doe@example.com"\nssh_key = "${dummyKey}"`
+    )
+    const config = Config.live.pipe(Layer.provide(FileSystem.layerNoop({ readFileString: () => Effect.succeed(sshSource) })))
+    const fake = Git.fake({
+      "rev-parse --show-toplevel": repo,
+      "config --get user.email": "jane.doe@example.com",
+      "config --show-origin --get user.email": "file:/repo/.git/worktrees/web/config.worktree\tjane.doe@example.com",
+      "config --get core.sshCommand": command
+    })
+    return Effect.gen(function*() {
+      yield* checkIdentity({ path: Option.none(), cwd: repo, home: "/home/jane", configFile: "/cfg/zwt.toml" })
+      const text = (yield* TestConsole.logLines).map(String).join("\n")
+      expect(text).toContain("effective: jane.doe@example.com")
+      expect(text).toContain(`effective ssh: ${command}`)
+      expect(text).toContain(`expected ssh: ${command}`)
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, TestConsole.layer)))
+  })
+
+  it.effect("check fails when a linked worktree has the wrong core.sshCommand", () => {
+    const dummyKey = "/home/jane/.ssh/id_acme_missing"
+    const command = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+    const wrong = "ssh -i '/other/key' -o IdentitiesOnly=yes"
+    const sshSource = source.replace(
+      'email = "jane.doe@example.com"',
+      `email = "jane.doe@example.com"\nssh_key = "${dummyKey}"`
+    )
+    const config = Config.live.pipe(Layer.provide(FileSystem.layerNoop({ readFileString: () => Effect.succeed(sshSource) })))
+    const fake = Git.fake({
+      "rev-parse --show-toplevel": repo,
+      "config --get user.email": "jane.doe@example.com",
+      "config --show-origin --get user.email": "file:/repo/.git/worktrees/web/config.worktree\tjane.doe@example.com",
+      "config --get core.sshCommand": wrong,
+      "config --show-origin --get core.sshCommand": `file:/repo/.git/worktrees/web/config.worktree\t${wrong}`,
+      "rev-parse --path-format=absolute --git-common-dir": "/home/jane/work/acme/elsewhere/.git"
+    })
+    return Effect.gen(function*() {
+      const error = yield* Effect.flip(checkIdentity({
+        path: Option.none(),
+        cwd: repo,
+        home: "/home/jane",
+        configFile: "/cfg/zwt.toml"
+      }))
+      expect(error._tag).toBe("SshCommandMismatch")
+      if (error._tag === "SshCommandMismatch") {
+        expect(error.fix).toContain("config --worktree core.sshCommand")
+        expect(error.fix).toContain("this SSH command should apply")
+        expect(error.fix.includes("this email should apply")).toBe(false)
+        expect(error.expected).toBe(command)
+        expect(error.actual).toBe(wrong)
+      }
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, TestConsole.layer)))
+  })
+
+  it.effect("check notes an unset core.sshCommand in the main checkout and exits zero", () => {
+    const dummyKey = "/home/jane/.ssh/id_acme_missing"
+    const command = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+    const sshSource = source.replace(
+      'email = "jane.doe@example.com"',
+      `email = "jane.doe@example.com"\nssh_key = "${dummyKey}"`
+    )
+    const config = Config.live.pipe(Layer.provide(FileSystem.layerNoop({ readFileString: () => Effect.succeed(sshSource) })))
+    const fake = Git.fake({
+      "rev-parse --show-toplevel": repo,
+      "config --get user.email": "jane.doe@example.com",
+      "config --show-origin --get user.email": `file:${repo}/.git/config\tjane.doe@example.com`,
+      "config --get core.sshCommand": new GitCommandFailed({
+        args: ["config", "--get", "core.sshCommand"],
+        exitCode: 1,
+        stderr: ""
+      }),
+      "config --show-origin --get core.sshCommand": new GitCommandFailed({
+        args: ["config", "--show-origin", "--get", "core.sshCommand"],
+        exitCode: 1,
+        stderr: ""
+      }),
+      "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git`
+    })
+    return Effect.gen(function*() {
+      yield* checkIdentity({ path: Option.none(), cwd: repo, home: "/home/jane", configFile: "/cfg/zwt.toml" })
+      const text = (yield* TestConsole.logLines).map(String).join("\n")
+      expect(text).toContain("effective ssh: (unset)")
+      expect(text).toContain(`expected ssh: ${command}`)
+      expect(text).toContain("note: main checkout has no SSH command")
+      expect(text).toContain("this SSH command should apply")
+      expect(text.includes("this email should apply")).toBe(false)
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, TestConsole.layer)))
+  })
+
+  it.effect("check notes a core.sshCommand inherited from outside the repo and exits zero", () => {
+    const dummyKey = "/home/jane/.ssh/id_acme_missing"
+    const command = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+    const inherited = "ssh -i '/other/key' -o IdentitiesOnly=yes"
+    const sshSource = source.replace(
+      'email = "jane.doe@example.com"',
+      `email = "jane.doe@example.com"\nssh_key = "${dummyKey}"`
+    )
+    const config = Config.live.pipe(Layer.provide(FileSystem.layerNoop({ readFileString: () => Effect.succeed(sshSource) })))
+    const fake = Git.fake({
+      "rev-parse --show-toplevel": repo,
+      "config --get user.email": "jane.doe@example.com",
+      "config --show-origin --get user.email": `file:${repo}/.git/config\tjane.doe@example.com`,
+      "config --get core.sshCommand": inherited,
+      "config --show-origin --get core.sshCommand": `file:/home/jane/.gitconfig\t${inherited}`,
+      "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git`
+    })
+    return Effect.gen(function*() {
+      yield* checkIdentity({ path: Option.none(), cwd: repo, home: "/home/jane", configFile: "/cfg/zwt.toml" })
+      const text = (yield* TestConsole.logLines).map(String).join("\n")
+      expect(text).toContain(`effective ssh: ${inherited}`)
+      expect(text).toContain(`expected ssh: ${command}`)
+      expect(text).toContain("note: main checkout uses SSH command")
+      expect(text).toContain("/home/jane/.gitconfig")
+      expect(text).toContain("this SSH command should apply")
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, TestConsole.layer)))
+  })
+
+  it.effect("check fails a wrong core.sshCommand set in the main checkout repo config", () => {
+    const dummyKey = "/home/jane/.ssh/id_acme_missing"
+    const command = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+    const wrong = "ssh -i '/other/key' -o IdentitiesOnly=yes"
+    const sshSource = source.replace(
+      'email = "jane.doe@example.com"',
+      `email = "jane.doe@example.com"\nssh_key = "${dummyKey}"`
+    )
+    const config = Config.live.pipe(Layer.provide(FileSystem.layerNoop({ readFileString: () => Effect.succeed(sshSource) })))
+    const fake = Git.fake({
+      "rev-parse --show-toplevel": repo,
+      "config --get user.email": "jane.doe@example.com",
+      "config --show-origin --get user.email": `file:${repo}/.git/config\tjane.doe@example.com`,
+      "config --get core.sshCommand": wrong,
+      "config --show-origin --get core.sshCommand": `file:${repo}/.git/config\t${wrong}`,
+      "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git`
+    })
+    return Effect.gen(function*() {
+      const error = yield* Effect.flip(checkIdentity({
+        path: Option.none(),
+        cwd: repo,
+        home: "/home/jane",
+        configFile: "/cfg/zwt.toml"
+      }))
+      expect(error._tag).toBe("SshCommandMismatch")
+      if (error._tag === "SshCommandMismatch") {
+        expect(error.actual).toBe(wrong)
+        expect(error.expected).toBe(command)
+        expect(error.fix).toContain("this SSH command should apply")
+      }
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, TestConsole.layer)))
   })
 
   it.effect("check fails with IdentityMismatch and an includeIf hint when the email differs", () => {

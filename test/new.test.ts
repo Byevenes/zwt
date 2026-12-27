@@ -515,6 +515,79 @@ describe("zwt new with a fake Git layer", () => {
     }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), excludeRecorder().layer, idleBootstrap)))
   })
 
+  it.effect("writes worktree core.sshCommand when the identity has ssh_key", () => {
+    const dummyKey = "/home/jane/.ssh/id_acme_missing"
+    const command = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+    const sshSource = source.replace(
+      'email = "jane.doe@example.com"',
+      `email = "jane.doe@example.com"\nssh_key = "${dummyKey}"`
+    )
+    const config = Layer.succeed(Config, {
+      load: () => parseConfig("ssh.toml", sshSource),
+      upsertProject: () => Effect.die("not saved")
+    })
+    const fake = Git.fake({
+      ...baseResponses,
+      [`config --worktree core.sshCommand ${command}`]: "",
+      "config --get core.sshCommand": command,
+      "config --show-origin --get core.sshCommand":
+        `file:/home/jane/work/acme/worktrees/web/login/.git/config.worktree\t${command}`
+    })
+    return Effect.gen(function*() {
+      expect((yield* newWorktree(options()))._tag).toBe("Created")
+      expect(fake.calls.map((call) => call.join(" "))).toContain(`config --worktree core.sshCommand ${command}`)
+      expect(fake.calls.some((call) => call.includes("--global"))).toBe(false)
+    }).pipe(Effect.provide(Layer.mergeAll(fake.layer, config, Prompt.scripted({}), excludeRecorder().layer, idleBootstrap)))
+  })
+
+  it.effect("does not write core.sshCommand when the identity has no ssh_key", () => {
+    const fake = Git.fake(baseResponses)
+    return Effect.gen(function*() {
+      expect((yield* newWorktree(options()))._tag).toBe("Created")
+      expect(fake.calls.some((call) => call.includes("core.sshCommand"))).toBe(false)
+    }).pipe(Effect.provide(runtime(fake)))
+  })
+
+  it.effect("passes ssh_key through an interactive identity pick", () => {
+    const dummyKey = "/home/jane/.ssh/id_acme_missing"
+    const command = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+    const sshSource = source.replace(
+      'email = "jane@example.com"',
+      `email = "jane@example.com"\nssh_key = "${dummyKey}"`
+    )
+    const config = Layer.succeed(Config, {
+      load: () => parseConfig("ssh.toml", sshSource),
+      upsertProject: () => Effect.die("save was declined")
+    })
+    const fake = Git.fake({
+      ...baseResponses,
+      "rev-parse --show-toplevel": "/srv/tool",
+      "rev-parse --path-format=absolute --git-common-dir": "/srv/tool/.git",
+      "remote": "",
+      "rev-parse --verify --quiet main^{commit}": "abc",
+      ...absent("login"),
+      "worktree add -b login /srv/worktrees/tool/login main": "",
+      "config --worktree user.email jane@example.com": "",
+      "config --get user.email": "jane@example.com",
+      "config --show-origin --get user.email": "file:/srv/worktrees/tool/login/.git/config.worktree\tjane@example.com",
+      [`config --worktree core.sshCommand ${command}`]: "",
+      "config --get core.sshCommand": command,
+      "config --show-origin --get core.sshCommand":
+        `file:/srv/worktrees/tool/login/.git/config.worktree\t${command}`
+    })
+    return Effect.gen(function*() {
+      const result = yield* newWorktree({ ...options(), cwd: "/srv/tool", interactive: true })
+      expect(result).toMatchObject({ _tag: "Created", email: "jane@example.com" })
+      expect(fake.calls.map((call) => call.join(" "))).toContain(`config --worktree core.sshCommand ${command}`)
+    }).pipe(Effect.provide(Layer.mergeAll(
+      fake.layer,
+      config,
+      Prompt.scripted({ select: "personal", confirm: false }),
+      excludeRecorder().layer,
+      idleBootstrap
+    )))
+  })
+
   it.effect("does not create a worktree when the template renders an empty branch", () => {
     const fake = Git.fake({ "rev-parse --show-toplevel": repo, "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git` })
     const config = Layer.succeed(Config, {

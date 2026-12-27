@@ -62,6 +62,7 @@ export interface NewFlags {
 export interface Identity {
   readonly name: string
   readonly email: string
+  readonly sshKey?: string
 }
 
 /** A resolved identity, an unknown `--identity` name, or nothing to apply. */
@@ -125,7 +126,10 @@ export const resolveIdentity = (options: {
   const named = identityKey === undefined ? undefined : config.identity[identityKey]
   if (named !== undefined) {
     const email = flagIdentity !== undefined ? (flagEmail ?? named.email) : pick(flagEmail, project?.email, named.email)
-    return { _tag: "Resolved", identity: { name: named.name, email: email ?? named.email } }
+    const identity: Identity = named.ssh_key === undefined
+      ? { name: named.name, email: email ?? named.email }
+      : { name: named.name, email: email ?? named.email, sshKey: named.ssh_key }
+    return { _tag: "Resolved", identity }
   }
   if (flagEmail !== undefined) {return { _tag: "Resolved", identity: { name: mailboxName(flagEmail), email: flagEmail } }}
   return { _tag: "Unresolved" }

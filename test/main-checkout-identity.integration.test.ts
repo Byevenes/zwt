@@ -95,3 +95,71 @@ describe("identity in the main checkout (docs/adr/0003)", () => {
     }
   })
 })
+
+const dummyKey = join(home, ".ssh", "id_acme_missing")
+const expectedSsh = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+const sshConfigPath = join(root, "ssh.toml")
+const inheritedSsh = "ssh -i '/other/key' -o IdentitiesOnly=yes"
+
+describe("SSH command in the main checkout (docs/adr/0003, 0005)", () => {
+  beforeAll(() => {
+    git(repo, "config", "user.name", "Jane Doe")
+    git(repo, "config", "user.email", "jane@example.com")
+    writeFileSync(
+      sshConfigPath,
+      [
+        "version = 1",
+        "[identity.personal]",
+        'name = "Jane Doe"',
+        'email = "jane@example.com"',
+        `ssh_key = "${dummyKey}"`,
+        "[[project]]",
+        `path = "${git(repo, "rev-parse", "--show-toplevel")}"`,
+        'identity = "personal"'
+      ].join("\n")
+    )
+  })
+
+  it("doctor warns and identity check notes when the main checkout has no SSH command", () => {
+    const doctor = zwt(repo, "doctor", "--config", sshConfigPath)
+    expect(doctor.status).toBe(0)
+    expect(doctor.stdout).toContain("sshCommand warn")
+    expect(doctor.stdout).toContain("main checkout has no SSH command")
+    expect(doctor.stdout).toContain(expectedSsh)
+    expect(doctor.stdout).not.toContain("fix:")
+    const check = zwt(repo, "identity", "check", "--config", sshConfigPath)
+    expect(check.status).toBe(0)
+    expect(check.stdout).toContain("effective ssh: (unset)")
+    expect(check.stdout).toContain(`expected ssh: ${expectedSsh}`)
+    expect(check.stdout).toContain("note: main checkout has no SSH command")
+  })
+
+  it("doctor warns and identity check notes when core.sshCommand is inherited from outside the repo", () => {
+    writeFileSync(join(home, ".gitconfig"), `[core]\n\tsshCommand = ${inheritedSsh}\n`)
+    try {
+      const doctor = zwt(repo, "doctor", "--config", sshConfigPath)
+      expect(doctor.status).toBe(0)
+      expect(doctor.stdout).toContain("sshCommand warn")
+      expect(doctor.stdout).toContain(inheritedSsh)
+      expect(doctor.stdout).toContain("outside this repo")
+      const check = zwt(repo, "identity", "check", "--config", sshConfigPath)
+      expect(check.status).toBe(0)
+      expect(check.stdout).toContain(`effective ssh: ${inheritedSsh}`)
+      expect(check.stdout).toContain("note: main checkout uses SSH command")
+    } finally {
+      rmSync(join(home, ".gitconfig"), { force: true })
+    }
+  })
+
+  it("a wrong core.sshCommand in the repo's own config still fails", () => {
+    git(repo, "config", "core.sshCommand", inheritedSsh)
+    try {
+      const doctor = zwt(repo, "doctor", "--config", sshConfigPath)
+      expect(doctor.status).toBe(1)
+      expect(doctor.stdout).toContain("sshCommand fail")
+      expect(zwt(repo, "identity", "check", "--config", sshConfigPath).status).toBe(1)
+    } finally {
+      git(repo, "config", "--unset", "core.sshCommand")
+    }
+  })
+})

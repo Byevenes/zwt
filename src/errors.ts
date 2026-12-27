@@ -1,4 +1,5 @@
 import { Data } from "effect"
+import { posixQuote } from "./ssh-command.ts"
 
 const baseSourceNote = (source: "flag" | "project" | "profile" | "default", branch: string): string =>
   ({
@@ -55,6 +56,21 @@ export class IdentityMismatch extends Data.TaggedError("IdentityMismatch")<{
   }
   get fix() {
     const write = `git -C ${this.repo} config --worktree user.email ${this.expected}`
+    return this.hint === undefined ? write : `${write}. ${this.hint}`
+  }
+}
+
+export class SshCommandMismatch extends Data.TaggedError("SshCommandMismatch")<{
+  readonly repo: string
+  readonly expected: string
+  readonly actual: string
+  readonly hint?: string | undefined
+}> {
+  override get message() {
+    return `${this.repo} uses SSH command ${this.actual}, expected ${this.expected}`
+  }
+  get fix() {
+    const write = `git -C ${this.repo} config --worktree core.sshCommand ${posixQuote(this.expected)}`
     return this.hint === undefined ? write : `${write}. ${this.hint}`
   }
 }
@@ -510,6 +526,7 @@ export class ActionLogUnreadable extends Data.TaggedError("ActionLogUnreadable")
 export type ZwtError =
   | BranchNotFound
   | IdentityMismatch
+  | SshCommandMismatch
   | ConfigInvalid
   | ConfigNotFound
   | GitCommandFailed
@@ -552,6 +569,7 @@ const zwtTags = new Set<string>([
   "InvalidDepth",
   "BranchNotFound",
   "IdentityMismatch",
+  "SshCommandMismatch",
   "ConfigInvalid",
   "ConfigNotFound",
   "GitCommandFailed",

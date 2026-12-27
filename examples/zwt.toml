@@ -9,6 +9,7 @@ email = "jane@example.com"
 [identity.work]
 name = "Jane Doe"
 email = "jane.doe@example.com"
+ssh_key = "~/.ssh/id_acme"
 
 [identity.external]
 name = "Jane Doe"

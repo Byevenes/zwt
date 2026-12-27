@@ -26,6 +26,7 @@ beforeAll(() => {
   mkdirSync(home, { recursive: true })
   mkdirSync(repo, { recursive: true })
   git(root, "init", "-q", "-b", "main", repo)
+  git(repo, "-c", "user.name=Setup", "-c", "user.email=setup@example.com", "commit", "-q", "--allow-empty", "-m", "init")
   const toplevel = git(repo, "rev-parse", "--show-toplevel")
   writeFileSync(
     configPath,
@@ -83,7 +84,7 @@ describe("zwt doctor end to end (real git, temp HOME)", () => {
     expect(parsed.repo).toBe(git(repo, "rev-parse", "--show-toplevel"))
     expect(parsed.currentEmail).toBe("jane@example.com")
     expect(parsed.expectedEmail).toBe("jane@example.com")
-    expect(parsed.checks.map((check) => check.name)).toEqual(["identity", "expect_remote", "remote_identity", "hooksPath"])
+    expect(parsed.checks.map((check) => check.name)).toEqual(["identity", "expect_remote", "remote_identity", "hooksPath", "sshCommand"])
     expect(parsed.checks[0]?.status).toBe("ok")
     expect(parsed.checks[1]?.status).toBe("ok")
   })
@@ -121,5 +122,37 @@ describe("zwt doctor end to end (real git, temp HOME)", () => {
     const check = repos[0]?.checks.find((item) => item.name === "remote_identity")
     expect(check?.status).toBe("fail")
     expect(check?.fix).toContain(`zwt identity set external ${toplevel}`)
+  })
+
+  it("fails a linked worktree whose core.sshCommand does not match ssh_key", () => {
+    git(repo, "config", "user.email", "jane@example.com")
+    git(repo, "config", "extensions.worktreeConfig", "true")
+    const linked = join(root, "linked")
+    git(repo, "worktree", "add", "-q", "-b", "ssh", linked)
+    const dummyKey = join(home, ".ssh", "id_acme_missing")
+    const file = join(root, "ssh.toml")
+    writeFileSync(
+      file,
+      [
+        "version = 1",
+        "[identity.personal]",
+        'name = "Jane Doe"',
+        'email = "jane@example.com"',
+        `ssh_key = "${dummyKey}"`,
+        "[[project]]",
+        `path = "${git(repo, "rev-parse", "--show-toplevel")}"`,
+        'identity = "personal"'
+      ].join("\n")
+    )
+    git(linked, "config", "--worktree", "user.name", "Jane Doe")
+    git(linked, "config", "--worktree", "user.email", "jane@example.com")
+    const result = spawnSync(process.execPath, [main, "doctor", "--config", file], {
+      cwd: linked,
+      env: runEnv,
+      encoding: "utf8"
+    })
+    expect(result.status).not.toBe(0)
+    expect(result.stdout).toContain("sshCommand fail")
+    expect(result.stdout).toContain("config --worktree core.sshCommand")
   })
 })

@@ -1,7 +1,7 @@
 import { resolve as resolvePath } from "node:path"
 import { Console, Effect, Option } from "effect"
-import { DoctorFailed, IdentityMismatch, IdentityUnresolved, NotARepository, OriginMissing, RemoteIdentityMismatch, RemoteMismatch, UnknownIdentity } from "../errors.ts"
-import { includeIfHint, mainCheckoutNote, resolveForCheckout } from "./identity.ts"
+import { DoctorFailed, IdentityMismatch, IdentityUnresolved, NotARepository, OriginMissing, RemoteIdentityMismatch, RemoteMismatch, SshCommandMismatch, UnknownIdentity } from "../errors.ts"
+import { expectedSshCommand, includeIfHint, includeIfSshHint, mainCheckoutNote, mainCheckoutSshNote, resolveForCheckout } from "./identity.ts"
 import { configuredRepos } from "../repos.ts"
 import { expandHome, matchingRemote, remoteIdentityClash, resolveExpectRemote, resolveIdentityKey } from "../resolve.ts"
 import type { IdentityResolution } from "../resolve.ts"
@@ -18,7 +18,7 @@ const normalizeFolder = (path: string, cwd: string, home: string) => trimSlash(r
 export type CheckStatus = "ok" | "warn" | "fail"
 
 export interface Check {
-  readonly name: "identity" | "expect_remote" | "remote_identity" | "hooksPath" | "repository"
+  readonly name: "identity" | "expect_remote" | "remote_identity" | "hooksPath" | "sshCommand" | "repository"
   readonly status: CheckStatus
   readonly detail: string
   readonly fix?: string
@@ -113,6 +113,25 @@ const hooksCheck = (hooksPath: Option.Option<string>): Check =>
     onSome: (value) => ({ name: "hooksPath", status: "warn", detail: value })
   })
 
+const sshCommandCheck = (options: {
+  readonly repo: string
+  readonly expected: string | undefined
+  readonly actual: string
+  readonly mainCheckoutNote: string | undefined
+}): Check => {
+  const shown = options.actual.length === 0 ? "(unset)" : options.actual
+  if (options.expected === undefined) {return { name: "sshCommand", status: "ok", detail: shown }}
+  if (options.actual === options.expected) {return { name: "sshCommand", status: "ok", detail: `matches ${options.expected}` }}
+  if (options.mainCheckoutNote !== undefined) {return { name: "sshCommand", status: "warn", detail: options.mainCheckoutNote }}
+  const error = new SshCommandMismatch({
+    repo: options.repo,
+    expected: options.expected,
+    actual: shown,
+    hint: includeIfSshHint
+  })
+  return fail("sshCommand", error.message, error.fix)
+}
+
 const auditRepo = (options: {
   readonly repo: string
   readonly config: ZwtConfig
@@ -128,6 +147,8 @@ const auditRepo = (options: {
     const hasRemoteRules = (config.remote?.length ?? 0) > 0
     const origin = expectedRemote === undefined && !hasRemoteRules ? Option.none<string>() : yield* git.originUrl(repo)
     const hooksPath = yield* git.configGet("core.hooksPath", repo)
+    const actualSsh = Option.getOrElse(yield* git.configGet("core.sshCommand", repo), () => "")
+    const expectedSsh = resolution._tag === "Resolved" ? expectedSshCommand(resolution.identity, home) : undefined
     const identityKey = resolution._tag === "Resolved"
       ? resolveIdentityKey({ config, repoRoot: owner, home, flags: blankFlags })
       : undefined
@@ -137,6 +158,12 @@ const auditRepo = (options: {
     const note = resolution._tag === "Resolved"
       ? yield* mainCheckoutNote({ git, repo, actual, expected: resolution.identity.email, originFile })
       : undefined
+    const sshOriginFile = git.configShowOrigin("core.sshCommand", repo).pipe(
+      Effect.map((shown) => Option.match(shown, { onNone: () => "(unset)", onSome: (origin) => origin.file }))
+    )
+    const sshNote = expectedSsh === undefined
+      ? undefined
+      : yield* mainCheckoutSshNote({ git, repo, actual: actualSsh, expected: expectedSsh, originFile: sshOriginFile })
     const checks = [
       identityCheck({ repo, file: configFile, resolution, actual, mainCheckoutNote: note }),
       remoteCheck(repo, expectedRemote, origin),
@@ -147,7 +174,8 @@ const auditRepo = (options: {
         identityKey,
         email: resolution._tag === "Resolved" ? resolution.identity.email : undefined
       }),
-      hooksCheck(hooksPath)
+      hooksCheck(hooksPath),
+      sshCommandCheck({ repo, expected: expectedSsh, actual: actualSsh, mainCheckoutNote: sshNote })
     ]
     return {
       repo,
