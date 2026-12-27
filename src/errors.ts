@@ -245,6 +245,17 @@ export class OverwriteRefused extends Data.TaggedError("OverwriteRefused")<{
   }
 }
 
+export class ForeignPreCommitHook extends Data.TaggedError("ForeignPreCommitHook")<{
+  readonly hook: string
+}> {
+  override get message() {
+    return `refusing to overwrite existing pre-commit hook ${this.hook}`
+  }
+  get fix() {
+    return `move or remove ${this.hook}, then re-run: zwt guard install`
+  }
+}
+
 export class TicketKeyNotFound extends Data.TaggedError("TicketKeyNotFound")<{
   readonly slug: string
   readonly pattern: string
@@ -542,6 +553,7 @@ export type ZwtError =
   | TicketKeyNotFound
   | EmptyBranchName
   | OverwriteRefused
+  | ForeignPreCommitHook
   | SyncFailed
   | PruneNeedsMerged
   | WorktreeDirty
@@ -585,6 +597,7 @@ const zwtTags = new Set<string>([
   "TicketKeyNotFound",
   "EmptyBranchName",
   "OverwriteRefused",
+  "ForeignPreCommitHook",
   "SyncFailed",
   "PruneNeedsMerged",
   "WorktreeDirty",

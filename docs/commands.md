@@ -168,6 +168,19 @@ repo | base | status | detail
 
 An up-to-date repo prints `up-to-date` and its hash. A repo that is not configured is not in the table, and an empty table exits 0.
 
+## guard
+
+`zwt guard install` writes a local POSIX `pre-commit` hook that refuses a commit whose author email is not the one `zwt.toml` expects. Optional `[path]` defaults to the current repo. `--config` points at another `zwt.toml`.
+
+The hook file is `git rev-parse --git-path hooks` plus `/pre-commit`. zwt resolves the expected email at install time and writes it into the hook. The hook does not call `zwt` or `bun`. On commit it reads `git var GIT_AUTHOR_IDENT` and exits 1 when the address differs.
+
+```sh
+zwt guard install
+zwt --dry-run guard install
+```
+
+A live run prints `installed` and the hook path. `--dry-run` prints `would install` and the planned `mkdir`, `write`, and `chmod`, and does not create or change the file. A second install refreshes a hook that already contains `# zwt-identity-guard`. A different existing `pre-commit` exits 1, names that file, and leaves it unchanged. A repo no profile matches exits 1 with `no git identity for ...`.
+
 ## doctor
 
 Audits the effective email, `expect_remote`, `[[remote]]`, `core.hooksPath` and `core.sshCommand`. `--all` covers every configured repo, `--output json` prints the checks.

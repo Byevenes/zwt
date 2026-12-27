@@ -7,6 +7,7 @@ import { Git } from "../src/services/Git.ts"
 const forbiddenWrites = FileSystem.layerNoop({
   writeFileString: () => Effect.die("real write during dry-run"),
   makeDirectory: () => Effect.die("real mkdir during dry-run"),
+  chmod: () => Effect.die("real chmod during dry-run"),
   readFileString: () => Effect.succeed("read passes through")
 })
 
@@ -22,13 +23,15 @@ describe("dry-run layers", () => {
       yield* (yield* Git).addWorktree({ cwd: "/repo", path: "/wt/feat-x", branch: "feat/x", base: "main" })
       yield* fs.makeDirectory("/wt")
       yield* fs.writeFileString("/repo/.git/info/exclude", ".scratch/\n")
+      yield* fs.chmod("/repo/.git/hooks/pre-commit", 0o755)
       expect(yield* fs.readFileString("/any")).toBe("read passes through")
 
       const planned = yield* (yield* DryRunLog).planned
       expect(planned).toEqual([
         { kind: "git", description: "git -C /repo worktree add -b feat/x /wt/feat-x main" },
         { kind: "fs", description: "mkdir /wt" },
-        { kind: "fs", description: "write /repo/.git/info/exclude" }
+        { kind: "fs", description: "write /repo/.git/info/exclude" },
+        { kind: "fs", description: "chmod /repo/.git/hooks/pre-commit" }
       ])
       expect(renderPlan(planned)).toContain("[git] git -C /repo worktree add")
     }).pipe(Effect.provide(dryRun)))

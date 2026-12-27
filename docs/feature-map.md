@@ -13,6 +13,8 @@ User-facing commands, then the two global flows. The description is the command'
 | `identity list` | `list configured identities` | `test/identity.test.ts` |
 | `identity set` | `map a folder to an identity` | `test/identity.test.ts` |
 | `identity check` | `print effective, origin and expected email and SSH command` | `test/identity.test.ts` |
+| `guard` | `commit-time identity guard` | `test/guard.test.ts` |
+| `guard install` | `install a local pre-commit hook that refuses a mismatched author email` | `test/guard.test.ts`, `test/guard.integration.test.ts` |
 | `doctor` | `audit identity, origin, hooks path and SSH command` | `test/doctor.test.ts`, `test/doctor.integration.test.ts`, `scripts/smoke-doctor.sh` |
 | `sync` | `fetch and fast-forward the base branch of every configured repo` | `test/sync.test.ts`, `test/sync.integration.test.ts` |
 | `status` | `show branch, ahead/behind base, dirty state, and days since activity` | `test/status.test.ts`, `test/status.integration.test.ts` |
