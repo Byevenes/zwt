@@ -18,7 +18,7 @@ const lint = (name: string) =>
       "zwt/no-line-comments",
       "--deny-warnings",
       "-c",
-      join(root, "oxlint.config.ts"),
+      join(root, ".oxlintrc.json"),
       fixture(name)
     ],
     { encoding: "utf8", cwd: root }

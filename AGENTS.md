@@ -18,6 +18,6 @@ A new user-facing command needs a row in [`docs/feature-map.md`](docs/feature-ma
 
 - Architecture decisions: [`docs/adr/`](docs/adr/).
 - Language and runtime: TypeScript + Effect 4, one Bun binary, hooks stay POSIX `sh` ([ADR 0001](docs/adr/0001-language.md)).
-- Lint: `@cloudflare/oxlint-config` plus Effect anti-slop rules in `oxlint.config.ts` (`no-service-constructor-imports`, `no-manual-effect-error-tag`, `prefer-effect-match`). Do not invent a manual Effect error tag or import a service constructor when a Layer already exists.
+- Lint: `.oxlintrc.json` spells out the `@cloudflare/oxlint-config` rules plus the Effect anti-slop rules (`no-service-constructor-imports`, `no-manual-effect-error-tag`, `prefer-effect-match`). Do not invent a manual Effect error tag or import a service constructor when a Layer already exists.
 - Every command must support `--dry-run` and be idempotent. Tests use temporary repos only.
 - No real organization names, paths, emails or IDs in issues, code or fixtures: use `acme` and `example.com`. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
