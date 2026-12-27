@@ -74,7 +74,7 @@ would add ~/work/acme/frontends/repos/app-frontend (identity dev)
 
 ## new
 
-Creates a worktree for a slug from the base branch of the matching profile, and sets the git identity inside that worktree only.
+Creates a worktree for a slug from the base branch of the matching profile, and sets the git identity inside that worktree only. When the identity sets `ssh_key`, it also writes `core.sshCommand` with `--worktree`.
 
 ```sh
 cd ~/personal/toy
@@ -170,7 +170,7 @@ An up-to-date repo prints `up-to-date` and its hash. A repo that is not configur
 
 ## doctor
 
-Audits the effective email, `expect_remote`, `[[remote]]` and `core.hooksPath`. `--all` covers every configured repo, `--output json` prints the checks.
+Audits the effective email, `expect_remote`, `[[remote]]`, `core.hooksPath` and `core.sshCommand`. `--all` covers every configured repo, `--output json` prints the checks.
 
 ```sh
 zwt doctor
@@ -181,6 +181,7 @@ identity ok matches dev@dummy.invalid
 expect_remote ok no expect_remote
 remote_identity ok no [[remote]]
 hooksPath ok git default
+sshCommand ok (unset)
 ```
 
 A repo no profile matches exits 1:

@@ -177,7 +177,10 @@ export const newWorktree = (options: {
         names: Object.keys(loaded.identity),
         lookup: (name) => {
           const found = loaded.identity[name]
-          return found === undefined ? undefined : { name: found.name, email: found.email }
+          if (found === undefined) {return undefined}
+          return found.ssh_key === undefined
+            ? { name: found.name, email: found.email }
+            : { name: found.name, email: found.email, sshKey: found.ssh_key }
         }
       })
 
@@ -210,7 +213,7 @@ export const newWorktree = (options: {
     yield* git.addWorktree({ cwd: repoRoot, path: plan.worktreePath, branch: plan.branch, base }).pipe(
       Effect.tapError(() => branchExisted ? Effect.void : dropUnusedBranch({ git, repoRoot, branch: plan.branch, base }))
     )
-    yield* applyWorktreeIdentity({ git, repoRoot, worktreePath: plan.worktreePath, identity: selected.identity })
+    yield* applyWorktreeIdentity({ git, repoRoot, worktreePath: plan.worktreePath, identity: selected.identity, home })
     /** Exists returns above and stays a no-op. Only a worktree this call just created updates exclude. */
     yield* ensureScratchExcluded(repoRoot, plan.scratchDir)
     yield* applyBootstrap({

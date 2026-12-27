@@ -32,7 +32,9 @@ const CommandText = Text.check(
 
 const CopyPattern = Text.check(Schema.makeFilter((value: string) => copyPatternIssue(value) ?? true))
 
-const Identity = Schema.Struct({ name: Text, email: Email })
+const SshKey = Text.check(Schema.makeFilter((value: string) => value.length > 0 ? true : "must not be empty"))
+
+const Identity = Schema.Struct({ name: Text, email: Email, ssh_key: Schema.optionalKey(SshKey) })
 
 const ticketPatternMessage = (value: string): string | undefined => {
   if (value.length === 0) {return "must be a non-empty regular expression"}

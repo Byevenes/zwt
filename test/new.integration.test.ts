@@ -93,6 +93,70 @@ describe("zwt new end to end (real git, temp HOME)", () => {
     expect(check.stdout).toContain("config.worktree")
   })
 
+  it("sets core.sshCommand from a dummy key path that does not exist", () => {
+    const dummyKey = join(home, ".ssh", "id_acme_missing")
+    expect(existsSync(dummyKey)).toBe(false)
+    const configPath = join(root, "ssh.toml")
+    writeFileSync(
+      configPath,
+      [
+        "version = 1",
+        "[identity.work]",
+        'name = "Jane Doe"',
+        'email = "jane@example.com"',
+        `ssh_key = "${dummyKey}"`,
+        "[[profile]]",
+        'match = "~/work/acme/**"',
+        'identity = "work"',
+        'base_branch = "develop"',
+        'branch_prefix = "feature/"'
+      ].join("\n")
+    )
+    const slug = "sshkey"
+    const path = join(home, "work", "acme", "worktrees", "web", slug)
+    const created = zwt("new", slug, "--config", configPath)
+    expect(created.stderr).toBe("")
+    expect(created.status).toBe(0)
+    expect(existsSync(dummyKey)).toBe(false)
+    expect(git(path, "config", "--worktree", "--get", "core.sshCommand")).toBe(
+      `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+    )
+    const check = spawnSync(process.execPath, [main, "identity", "check", "--config", configPath], {
+      cwd: path,
+      env: runEnv,
+      encoding: "utf8"
+    })
+    expect(check.status).toBe(0)
+    expect(check.stdout).toContain(`ssh -i '${dummyKey}' -o IdentitiesOnly=yes`)
+    expect(check.stdout).not.toContain("BEGIN")
+  })
+
+  it("dry-run plans the core.sshCommand write and does not create the key file", () => {
+    const dummyKey = join(home, ".ssh", "id_acme_missing")
+    const configPath = join(root, "ssh-dry.toml")
+    writeFileSync(
+      configPath,
+      [
+        "version = 1",
+        "[identity.work]",
+        'name = "Jane Doe"',
+        'email = "jane@example.com"',
+        `ssh_key = "${dummyKey}"`,
+        "[[profile]]",
+        'match = "~/work/acme/**"',
+        'identity = "work"',
+        'base_branch = "develop"',
+        'branch_prefix = "feature/"'
+      ].join("\n")
+    )
+    const result = zwt("--dry-run", "new", "sshdry", "--config", configPath)
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain("config --worktree core.sshCommand")
+    expect(result.stdout).toContain(dummyKey)
+    expect(existsSync(join(home, "work", "acme", "worktrees", "web", "sshdry"))).toBe(false)
+    expect(existsSync(dummyKey)).toBe(false)
+  })
+
   it("fails clearly when the base branch exists nowhere", () => {
     const result = zwt("new", "x", "--base", "nope")
     expect(result.status).toBe(1)

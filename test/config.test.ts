@@ -173,6 +173,50 @@ describe("zwt.toml schema", () => {
       expect(config.profile?.[0]?.agent_command).toBeUndefined()
     }))
 
+  it.effect("parses an identity with and without ssh_key", () =>
+    Effect.gen(function*() {
+      const without = yield* parseConfig("ssh.toml", [
+        "version = 1",
+        "[identity.personal]",
+        'name = "Jane Doe"',
+        'email = "jane@example.com"'
+      ].join("\n"))
+      expect(without.identity.personal).toEqual({ name: "Jane Doe", email: "jane@example.com" })
+      const withKey = yield* parseConfig("ssh.toml", [
+        "version = 1",
+        "[identity.work]",
+        'name = "Jane Doe"',
+        'email = "jane.doe@example.com"',
+        'ssh_key = "~/.ssh/id_acme"'
+      ].join("\n"))
+      expect(withKey.identity.work).toEqual({
+        name: "Jane Doe",
+        email: "jane.doe@example.com",
+        ssh_key: "~/.ssh/id_acme"
+      })
+    }))
+
+  it.effect("rejects an empty ssh_key and a token-like ssh_key", () =>
+    Effect.gen(function*() {
+      const empty = yield* Effect.flip(parseConfig("ssh.toml", [
+        "version = 1",
+        "[identity.work]",
+        'name = "Jane Doe"',
+        'email = "jane.doe@example.com"',
+        'ssh_key = ""'
+      ].join("\n")))
+      expect(empty.issues[0]?.path).toBe("identity.work.ssh_key")
+      const token = yield* Effect.flip(parseConfig("ssh.toml", [
+        "version = 1",
+        "[identity.work]",
+        'name = "Jane Doe"',
+        'email = "jane.doe@example.com"',
+        `ssh_key = "ghp_${"a".repeat(36)}"`
+      ].join("\n")))
+      expect(token.issues[0]?.path).toBe("identity.work.ssh_key")
+      expect(token.issues[0]?.message).toMatch(/secret token/)
+    }))
+
   it.effect("accepts a profile ticket pattern and branch template", () =>
     Effect.gen(function*() {
       const source = [

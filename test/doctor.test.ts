@@ -22,13 +22,15 @@ const notes = "/home/jane/personal/notes"
 const home = "/home/jane"
 const configFile = "/cfg/zwt.toml"
 const hooksUnset = new GitCommandFailed({ args: ["config", "--get", "core.hooksPath"], exitCode: 1, stderr: "" })
+const sshUnsetExisting = new GitCommandFailed({ args: ["config", "--get", "core.sshCommand"], exitCode: 1, stderr: "" })
 const notRepo = new GitCommandFailed({ args: ["rev-parse", "--show-toplevel"], exitCode: 128, stderr: "fatal: not a git repository" })
 
 const matching = {
   "rev-parse --show-toplevel": repo,
   "config --get user.email": "jane.doe@example.com",
   "remote get-url origin": "git@gitlab.com:acme/web.git",
-  "config --get core.hooksPath": hooksUnset
+  "config --get core.hooksPath": hooksUnset,
+  "config --get core.sshCommand": sshUnsetExisting
 }
 
 const isWrite = (call: ReadonlyArray<string>) =>
@@ -89,7 +91,8 @@ describe("zwt doctor", () => {
           "identity ok matches jane.doe@example.com",
           "expect_remote ok origin contains gitlab.com:acme/",
           "remote_identity ok no [[remote]]",
-          "hooksPath ok git default"
+          "hooksPath ok git default",
+          "sshCommand ok (unset)"
         ].join("\n")
       )
       expect(yield* (yield* DryRunLog).planned).toEqual([])
@@ -159,7 +162,8 @@ describe("zwt doctor", () => {
     const fake = Git.fake({
       "rev-parse --show-toplevel": outside,
       "config --get user.email": "jane@example.com",
-      "config --get core.hooksPath": hooksUnset
+      "config --get core.hooksPath": hooksUnset,
+      "config --get core.sshCommand": sshUnsetExisting
     })
     return Effect.gen(function*() {
       const error = yield* Effect.flip(doctor({ cwd: outside }))
@@ -178,7 +182,8 @@ describe("zwt doctor", () => {
     const fake = Git.fake({
       "rev-parse --show-toplevel": notes,
       "config --get user.email": "jane@example.com",
-      "config --get core.hooksPath": hooksUnset
+      "config --get core.hooksPath": hooksUnset,
+      "config --get core.sshCommand": sshUnsetExisting
     })
     return Effect.gen(function*() {
       yield* doctor({ cwd: notes })
@@ -215,7 +220,8 @@ describe("zwt doctor", () => {
       [`${repo}\0rev-parse --show-toplevel`]: repo,
       [`${repo}\0config --get user.email`]: "jane.doe@example.com",
       [`${repo}\0remote get-url origin`]: "git@gitlab.com:acme/web.git",
-      [`${repo}\0config --get core.hooksPath`]: hooksUnset
+      [`${repo}\0config --get core.hooksPath`]: hooksUnset,
+      [`${repo}\0config --get core.sshCommand`]: sshUnsetExisting
     })
     return Effect.gen(function*() {
       yield* doctor({ path: Option.some("~/work/acme/web"), cwd: "/tmp" })
@@ -233,7 +239,7 @@ describe("zwt doctor", () => {
       expect(parsed.currentEmail).toBe("other@example.com")
       expect(parsed.expectedEmail).toBe("jane.doe@example.com")
       expect(parsed.status).toBe("fail")
-      expect(parsed.checks.map((check) => check.name)).toEqual(["identity", "expect_remote", "remote_identity", "hooksPath"])
+      expect(parsed.checks.map((check) => check.name)).toEqual(["identity", "expect_remote", "remote_identity", "hooksPath", "sshCommand"])
       const identity = parsed.checks[0]
       expect(identity?.status).toBe("fail")
       expect(identity?.fix).toContain("config --worktree user.email")
@@ -248,7 +254,8 @@ describe("zwt doctor", () => {
       "rev-parse --show-toplevel": notes,
       "config --get user.email": "jane@example.com",
       "remote get-url origin": "https://github.com/other-org/notes.git",
-      "config --get core.hooksPath": hooksUnset
+      "config --get core.hooksPath": hooksUnset,
+      "config --get core.sshCommand": sshUnsetExisting
     })
     return Effect.gen(function*() {
       const error = yield* Effect.flip(doctor({ cwd: notes }))
@@ -275,7 +282,8 @@ describe("zwt doctor", () => {
         exitCode: 2,
         stderr: "error: No such remote 'origin'"
       }),
-      "config --get core.hooksPath": hooksUnset
+      "config --get core.hooksPath": hooksUnset,
+      "config --get core.sshCommand": sshUnsetExisting
     })
     return Effect.gen(function*() {
       yield* doctor({ cwd: notes })
@@ -288,7 +296,8 @@ describe("zwt doctor", () => {
       "rev-parse --show-toplevel": notes,
       "config --get user.email": "jane@example.com",
       "remote get-url origin": "git@gitlab.com:acme/notes.git",
-      "config --get core.hooksPath": hooksUnset
+      "config --get core.hooksPath": hooksUnset,
+      "config --get core.sshCommand": sshUnsetExisting
     })
     return Effect.gen(function*() {
       yield* doctor({ cwd: notes })
@@ -309,7 +318,8 @@ describe("zwt doctor", () => {
       "rev-parse --show-toplevel": notes,
       "config --get user.email": "jane@example.com",
       "remote get-url origin": "https://github.com/other-org/notes.git",
-      "config --get core.hooksPath": hooksUnset
+      "config --get core.hooksPath": hooksUnset,
+      "config --get core.sshCommand": sshUnsetExisting
     })
     return Effect.gen(function*() {
       yield* doctor({ cwd: notes })
@@ -355,10 +365,13 @@ const allResponses = {
   [key("/home/jane/repo", "config --get user.email")]: "jane.doe@example.com",
   [key("/home/jane/repo", "remote get-url origin")]: "git@gitlab.com:acme/repo.git",
   [key("/home/jane/repo", "config --get core.hooksPath")]: hooksUnset,
+  [key("/home/jane/repo", "config --get core.sshCommand")]: sshUnsetExisting,
   [key("/home/jane/nested/app", "config --get user.email")]: "jane@example.com",
   [key("/home/jane/nested/app", "config --get core.hooksPath")]: hooksUnset,
+  [key("/home/jane/nested/app", "config --get core.sshCommand")]: sshUnsetExisting,
   [key("/home/jane/solo", "config --get user.email")]: "jane@example.com",
-  [key("/home/jane/solo", "config --get core.hooksPath")]: hooksUnset
+  [key("/home/jane/solo", "config --get core.hooksPath")]: hooksUnset,
+  [key("/home/jane/solo", "config --get core.sshCommand")]: sshUnsetExisting
 }
 
 describe("zwt doctor --all", () => {
@@ -436,7 +449,8 @@ describe("zwt doctor --all", () => {
       [key(notes, "rev-parse --show-toplevel")]: notes,
       [key(notes, "config --get user.email")]: "jane@example.com",
       [key(notes, "remote get-url origin")]: "https://github.com/other-org/notes.git",
-      [key(notes, "config --get core.hooksPath")]: hooksUnset
+      [key(notes, "config --get core.hooksPath")]: hooksUnset,
+      [key(notes, "config --get core.sshCommand")]: sshUnsetExisting
     })
     return Effect.gen(function*() {
       const error = yield* Effect.flip(doctor({ all: true }))
@@ -453,7 +467,8 @@ describe("zwt doctor --all", () => {
       [key(notes, "rev-parse --show-toplevel")]: notes,
       [key(notes, "config --get user.email")]: "jane@example.com",
       [key(notes, "remote get-url origin")]: "https://github.com/other-org/notes.git",
-      [key(notes, "config --get core.hooksPath")]: hooksUnset
+      [key(notes, "config --get core.hooksPath")]: hooksUnset,
+      [key(notes, "config --get core.sshCommand")]: sshUnsetExisting
     })
     return Effect.gen(function*() {
       yield* Effect.flip(doctor({ all: true, output: "json" }))
@@ -487,5 +502,145 @@ describe("zwt doctor --all", () => {
       expect(error._tag).toBe("GitCommandFailed")
       expect(logged(yield* TestConsole.logLines)).toBe("")
     }).pipe(Effect.provide(provide(fake, broken)))
+  })
+})
+
+const dummyKey = "/home/jane/.ssh/id_acme_missing"
+const expectedSsh = `ssh -i '${dummyKey}' -o IdentitiesOnly=yes`
+const sshUnset = new GitCommandFailed({ args: ["config", "--get", "core.sshCommand"], exitCode: 1, stderr: "" })
+const sshConfig = {
+  version: 1 as const,
+  identity: {
+    work: { name: "Jane Doe", email: "jane.doe@example.com", ssh_key: dummyKey }
+  },
+  profile: [{ match: "/home/jane/work/acme/**", identity: "work", expect_remote: "gitlab.com:acme/" }]
+} satisfies ZwtConfig
+const sshLayer = Layer.succeed(Config, {
+  load: () => Effect.succeed(sshConfig),
+  upsertProject: () => Effect.die("doctor must not write config")
+})
+
+describe("zwt doctor sshCommand", () => {
+  it.effect("passes when the effective core.sshCommand matches the identity", () => {
+    const fake = Git.fake({
+      ...matching,
+      "config --get core.sshCommand": expectedSsh
+    })
+    return Effect.gen(function*() {
+      yield* doctor()
+      expect(logged(yield* TestConsole.logLines)).toContain(`sshCommand ok matches ${expectedSsh}`)
+      expect(fake.calls.some(isWrite)).toBe(false)
+    }).pipe(Effect.provide(provide(fake, sshLayer)))
+  })
+
+  it.effect("fails a mismatched core.sshCommand inside a linked worktree", () => {
+    const fake = Git.fake({
+      ...matching,
+      "config --get core.sshCommand": "ssh -i '/other/key' -o IdentitiesOnly=yes",
+      "rev-parse --path-format=absolute --git-common-dir": "/home/jane/work/acme/elsewhere/.git"
+    })
+    return Effect.gen(function*() {
+      const error = yield* Effect.flip(doctor())
+      expect(error._tag).toBe("DoctorFailed")
+      const text = logged(yield* TestConsole.logLines)
+      expect(text).toContain("sshCommand fail")
+      expect(text).toContain("config --worktree core.sshCommand")
+      expect(text).toContain("this SSH command should apply")
+      expect(text.includes("this email should apply")).toBe(false)
+      expect(fake.calls.some(isWrite)).toBe(false)
+    }).pipe(Effect.provide(provide(fake, sshLayer)))
+  })
+
+  it.effect("fails an unset core.sshCommand inside a linked worktree", () => {
+    const fake = Git.fake({
+      ...matching,
+      "config --get core.sshCommand": sshUnset,
+      "rev-parse --path-format=absolute --git-common-dir": "/home/jane/work/acme/elsewhere/.git"
+    })
+    return Effect.gen(function*() {
+      const error = yield* Effect.flip(doctor())
+      expect(error._tag).toBe("DoctorFailed")
+      expect(logged(yield* TestConsole.logLines)).toContain("sshCommand fail")
+    }).pipe(Effect.provide(provide(fake, sshLayer)))
+  })
+
+  it.effect("reports ok when the identity has no ssh_key", () => {
+    const fake = Git.fake({
+      ...matching,
+      "config --get core.sshCommand": sshUnset
+    })
+    return Effect.gen(function*() {
+      yield* doctor()
+      expect(logged(yield* TestConsole.logLines)).toContain("sshCommand ok (unset)")
+    }).pipe(Effect.provide(provide(fake)))
+  })
+
+  it.effect("reports ok with the current core.sshCommand when the identity has no ssh_key", () => {
+    const custom = "ssh -i '/home/jane/.ssh/id_custom' -o IdentitiesOnly=yes"
+    const fake = Git.fake({
+      ...matching,
+      "config --get core.sshCommand": custom
+    })
+    return Effect.gen(function*() {
+      yield* doctor()
+      expect(logged(yield* TestConsole.logLines)).toContain(`sshCommand ok ${custom}`)
+    }).pipe(Effect.provide(provide(fake)))
+  })
+
+  it.effect("warns, without a fix, when the main checkout has no SSH command", () => {
+    const fake = Git.fake({
+      ...matching,
+      "config --get core.sshCommand": sshUnset,
+      "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git`
+    })
+    return Effect.gen(function*() {
+      yield* doctor()
+      const text = logged(yield* TestConsole.logLines)
+      expect(text).toContain("sshCommand warn main checkout has no SSH command")
+      expect(text).toContain(`expected ${expectedSsh}`)
+      expect(text).toContain("this SSH command should apply")
+      expect(text.includes("this email should apply")).toBe(false)
+      expect(text).not.toContain("fix:")
+      expect(fake.calls.some(isWrite)).toBe(false)
+    }).pipe(Effect.provide(provide(fake, sshLayer)))
+  })
+
+  it.effect("warns when the main checkout inherits core.sshCommand from outside the repo", () => {
+    const inherited = "ssh -i '/other/key' -o IdentitiesOnly=yes"
+    const fake = Git.fake({
+      ...matching,
+      "config --get core.sshCommand": inherited,
+      "config --show-origin --get core.sshCommand": `file:/home/jane/.gitconfig\t${inherited}`,
+      "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git`
+    })
+    return Effect.gen(function*() {
+      yield* doctor()
+      const text = logged(yield* TestConsole.logLines)
+      expect(text).toContain("sshCommand warn")
+      expect(text).toContain(inherited)
+      expect(text).toContain("/home/jane/.gitconfig")
+      expect(text).toContain("outside this repo")
+      expect(text).toContain("this SSH command should apply")
+      expect(text).not.toContain("fix:")
+      expect(fake.calls.some(isWrite)).toBe(false)
+    }).pipe(Effect.provide(provide(fake, sshLayer)))
+  })
+
+  it.effect("fails a wrong core.sshCommand set in the main checkout repo config", () => {
+    const wrong = "ssh -i '/other/key' -o IdentitiesOnly=yes"
+    const fake = Git.fake({
+      ...matching,
+      "config --get core.sshCommand": wrong,
+      "config --show-origin --get core.sshCommand": `file:${repo}/.git/config\t${wrong}`,
+      "rev-parse --path-format=absolute --git-common-dir": `${repo}/.git`
+    })
+    return Effect.gen(function*() {
+      const error = yield* Effect.flip(doctor())
+      expect(error._tag).toBe("DoctorFailed")
+      const text = logged(yield* TestConsole.logLines)
+      expect(text).toContain("sshCommand fail")
+      expect(text).toContain("config --worktree core.sshCommand")
+      expect(text).toContain("this SSH command should apply")
+    }).pipe(Effect.provide(provide(fake, sshLayer)))
   })
 })

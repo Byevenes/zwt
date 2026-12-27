@@ -169,6 +169,38 @@ describe("resolveNew precedence: flag > project > profile > defaults", () => {
       expect(emailOnly.identity).toEqual({ _tag: "Resolved", identity: { name: "only", email: "only@example.com" } })
     }))
 
+  it.effect("copies ssh_key from the named identity and keeps it when --email overrides", () =>
+    Effect.gen(function*() {
+      const config = yield* parseConfig(
+        "ssh.toml",
+        source.replace('email = "jane.doe@example.com"', 'email = "jane.doe@example.com"\nssh_key = "~/.ssh/id_acme"')
+      )
+      const named = resolveNew({ config, repoRoot: "/home/jane/work/acme/web", slug: "login", home, flags: none })
+      expect(named.identity).toEqual({
+        _tag: "Resolved",
+        identity: { name: "Jane Doe", email: "jane.doe@example.com", sshKey: "~/.ssh/id_acme" }
+      })
+      const overridden = resolveNew({
+        config,
+        repoRoot: "/home/jane/work/acme/web",
+        slug: "login",
+        home,
+        flags: { ...none, email: Option.some("flag@example.com") }
+      })
+      expect(overridden.identity).toEqual({
+        _tag: "Resolved",
+        identity: { name: "Jane Doe", email: "flag@example.com", sshKey: "~/.ssh/id_acme" }
+      })
+      const emailOnly = resolveNew({
+        config,
+        repoRoot: "/srv/other/tool",
+        slug: "x",
+        home,
+        flags: { ...none, email: Option.some("only@example.com") }
+      })
+      expect(emailOnly.identity).toEqual({ _tag: "Resolved", identity: { name: "only", email: "only@example.com" } })
+    }))
+
   it.effect("expect_remote comes from the deepest profile only", () =>
     Effect.gen(function*() {
       const config = yield* parseConfig("valid.toml", source)

@@ -223,7 +223,7 @@ const identityCheck = Command.make(
       home: process.env.HOME ?? "~",
       configFile: configFile(config)
     }).pipe(reportPlan)
-).pipe(Command.withDescription("print effective, origin and expected email"), Command.provide(services))
+).pipe(Command.withDescription("print effective, origin and expected email and SSH command"), Command.provide(services))
 
 const identityCommand = Command.make("identity").pipe(
   Command.withDescription("git identity for a folder"),
@@ -250,7 +250,7 @@ const doctorCommand = Command.make(
       home: process.env.HOME ?? "~",
       configFile: configFile(config)
     }).pipe(reportPlan)
-).pipe(Command.withDescription("audit identity, origin and hooks path"), Command.provide(services))
+).pipe(Command.withDescription("audit identity, origin, hooks path and SSH command"), Command.provide(services))
 
 const syncCommand = Command.make("sync", { config: configFlag }, ({ config }) =>
   Effect.gen(function*() {
