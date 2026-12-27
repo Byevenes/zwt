@@ -93,7 +93,11 @@ export class ConfigInvalid extends Data.TaggedError("ConfigInvalid")<{
     return [`invalid config ${this.file}`, ...lines].join("\n")
   }
   get fix() {
-    return `edit ${this.file} and run: zwt config check`
+    const check = `edit ${this.file} and run: zwt config check`
+    const shell = this.issues.some((issue) => issue.path.includes("post_create") && issue.message.includes("shell"))
+    return shell
+      ? `${check}; post_create does not run in a shell: split into separate post_create entries, or wrap the commands in a script`
+      : check
   }
 }
 

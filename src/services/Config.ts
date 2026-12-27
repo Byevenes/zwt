@@ -30,6 +30,19 @@ const CommandText = Text.check(
   Schema.makeFilter((value: string) => value.trim().length > 0 ? true : "must name an executable")
 )
 
+const postCreateShellOperators = ["&&", "||", "|", ">", "<", ";"] as const
+
+const postCreateShellIssue = (value: string): string | undefined => {
+  const found = postCreateShellOperators.find((operator) => value.includes(operator))
+  return found === undefined
+    ? undefined
+    : `must not contain shell operator ${found}; post_create does not run in a shell`
+}
+
+const PostCreateCommand = CommandText.check(
+  Schema.makeFilter((value: string) => postCreateShellIssue(value) ?? true)
+)
+
 const CopyPattern = Text.check(Schema.makeFilter((value: string) => copyPatternIssue(value) ?? true))
 
 const SshKey = Text.check(Schema.makeFilter((value: string) => value.length > 0 ? true : "must not be empty"))
@@ -87,7 +100,7 @@ const Profile = Schema.Struct({
   open_command: Schema.optionalKey(CommandText),
   agent_command: Schema.optionalKey(CommandText),
   copy_files: Schema.optionalKey(Schema.Array(CopyPattern)),
-  post_create: Schema.optionalKey(Schema.Array(CommandText)),
+  post_create: Schema.optionalKey(Schema.Array(PostCreateCommand)),
   worktrees_dir: Schema.optionalKey(Text),
   discover: Schema.optionalKey(Schema.Boolean),
   discover_depth: Schema.optionalKey(DiscoverDepth)
@@ -100,7 +113,7 @@ const Project = Schema.Struct({
   email: Schema.optionalKey(Email),
   worktrees_dir: Schema.optionalKey(Text),
   copy_files: Schema.optionalKey(Schema.Array(CopyPattern)),
-  post_create: Schema.optionalKey(Schema.Array(CommandText))
+  post_create: Schema.optionalKey(Schema.Array(PostCreateCommand))
 })
 
 /**

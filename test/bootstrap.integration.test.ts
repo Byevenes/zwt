@@ -72,7 +72,7 @@ const assertNoSecrets = (text: string) => {
 
 const copyBody = [
   'copy_files = [".env", ".env.*", "apps/web/.env", "apps/web/keep.env"]',
-  'post_create = ["zwt-mark marker-name && echo pwned"]'
+  'post_create = ["zwt-mark marker-name"]'
 ].join("\n")
 
 beforeAll(() => {
@@ -152,7 +152,7 @@ describe("zwt new bootstrap", () => {
     expect(existsSync(join(tree, "pwned"))).toBe(false)
     expect(existsSync(join(repo, "pwned"))).toBe(false)
     expect(realpathSync(readFileSync(join(tree, "post-create-cwd"), "utf8").trim())).toBe(realpathSync(tree))
-    expect(readFileSync(join(tree, "post-create-argc"), "utf8").trim()).toBe("4")
+    expect(readFileSync(join(tree, "post-create-argc"), "utf8").trim()).toBe("1")
     expect(readFileSync(join(tree, "post-create-arg1"), "utf8").trim()).toBe("marker-name")
     const copies = logEntries().filter((entry) => entry.command.startsWith("copy "))
     expect(copies.map((entry) => entry.command).sort()).toEqual([
@@ -181,7 +181,7 @@ describe("zwt new bootstrap", () => {
     expect(result.stdout).toContain("would copy apps/web/.env")
     expect(result.stdout).not.toContain("would copy apps/web/keep.env")
     expect(result.stdout).not.toContain("copied ")
-    expect(result.stdout).toContain("would run zwt-mark marker-name && echo pwned")
+    expect(result.stdout).toContain("would run zwt-mark marker-name")
     expect(result.stdout).toContain("[fs] copy .env")
     expect(existsSync(tree)).toBe(false)
     expect(logEntries().length).toBe(before)

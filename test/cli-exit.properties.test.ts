@@ -59,6 +59,18 @@ describe("exit codes (the properties Bombadil checks, run on every command)", ()
     expect(result.text).not.toMatch(/Defect|Unhandled|\n\s+at .*\(/)
   }, runs)
 
+  it("--wizard with empty stdin prints Wizard cancelled and exits 1", () => {
+    const result = spawnSync(process.execPath, [main, "--wizard"], {
+      cwd: sandbox,
+      env,
+      encoding: "utf8",
+      input: "",
+      timeout: 10_000
+    })
+    expect(result.status).toBe(1)
+    expect(`${result.stdout}\n${result.stderr}`).toContain("Wizard cancelled.")
+  })
+
   it.prop("a config path that does not exist is a typed error: exit 1, the path, a fix hint, no defect", {
     dirs: word(lower, { min: 1, max: 5 }),
     file: word(lower, { min: 1, max: 5 })
