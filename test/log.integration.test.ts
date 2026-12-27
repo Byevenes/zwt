@@ -55,6 +55,11 @@ describe("zwt log", () => {
     expect(missing.stderr).toBe("")
     expect(existsSync(logFile)).toBe(false)
 
+    const withConfig = zwt(["log", "--config", configPath])
+    expect(withConfig.status).toBe(0)
+    expect(withConfig.stdout.trim()).toBe("no actions")
+    expect(withConfig.stderr).toBe("")
+
     const dry = zwt(["--dry-run", "new", "planned", "--config", configPath])
     expect(dry.status).toBe(0)
     expect(dry.stdout).toContain("would create")

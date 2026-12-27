@@ -578,7 +578,7 @@ const projectCommand = Command.make("project").pipe(
   Command.withSubcommands([projectList, projectShow, projectAdd, projectRemove, projectImport])
 )
 
-const logCommand = Command.make("log", {}, () => showLog.pipe(reportPlan)).pipe(
+const logCommand = Command.make("log", { config: configFlag }, () => showLog.pipe(reportPlan)).pipe(
   Command.withDescription("show recent local write actions"),
   Command.provide(services)
 )

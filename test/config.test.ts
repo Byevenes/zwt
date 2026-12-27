@@ -386,6 +386,29 @@ describe("copy_files and post_create", () => {
       const command = blank.issues.find((item) => item.path === "profile[0].post_create[0]")
       expect(command?.message).toMatch(/executable/)
     }))
+
+  it.effect("accepts bun install and touch .bootstrapped in post_create", () =>
+    Effect.gen(function*() {
+      const config = yield* parseConfig(
+        "ok.toml",
+        bootstrapSource('post_create = ["bun install", "touch .bootstrapped"]')
+      )
+      expect(config.profile?.[0]?.post_create).toEqual(["bun install", "touch .bootstrapped"])
+      expect(config.project?.[0]?.post_create).toEqual(["bun install", "touch .bootstrapped"])
+    }))
+
+  it.effect("rejects shell operators in post_create", () =>
+    Effect.gen(function*() {
+      const operators = ["&&", "||", "|", ">", "<", ";"] as const
+      for (const operator of operators) {
+        const error = yield* Effect.flip(
+          parseConfig("shell.toml", bootstrapSource(`post_create = [${JSON.stringify(`echo hi ${operator} echo bye`)}]`))
+        )
+        const issue = error.issues.find((item) => item.path === "profile[0].post_create[0]")
+        expect(issue?.message.toLowerCase()).toContain("shell")
+        expect(error.fix.toLowerCase()).toContain("shell")
+      }
+    }))
 })
 
 describe("Config service", () => {
