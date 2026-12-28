@@ -87,6 +87,7 @@ describe("zwt doctor end to end (real git, temp HOME)", () => {
     expect(parsed.checks.map((check) => check.name)).toEqual(["identity", "expect_remote", "remote_identity", "hooksPath", "sshCommand"])
     expect(parsed.checks[0]?.status).toBe("ok")
     expect(parsed.checks[1]?.status).toBe("ok")
+    expect(parsed.schemaVersion).toBe(1)
   })
 
   it("fails when origin matches a [[remote]] that requires another identity", () => {

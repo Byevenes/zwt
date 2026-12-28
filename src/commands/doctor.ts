@@ -1,5 +1,5 @@
 import { resolve as resolvePath } from "node:path"
-import { Console, Effect, Option } from "effect"
+import { Console, Effect, Option, Schema } from "effect"
 import { DoctorFailed, IdentityMismatch, IdentityUnresolved, NotARepository, OriginMissing, RemoteIdentityMismatch, RemoteMismatch, SshCommandMismatch, UnknownIdentity } from "../errors.ts"
 import { expectedSshCommand, includeIfHint, includeIfSshHint, mainCheckoutNote, mainCheckoutSshNote, resolveForCheckout } from "./identity.ts"
 import { configuredRepos } from "../repos.ts"
@@ -206,6 +206,41 @@ const collectRepos = (config: ZwtConfig, home: string, file: string) =>
     return reports
   })
 
+/**
+ * JSON documents for `zwt doctor --output json`.
+ * schemaVersion names the shape. It changes only when a field is removed or changes meaning,
+ * so a reader pinned to 1 can ignore fields it does not know.
+ */
+const CheckStatusSchema = Schema.Literals(["ok", "warn", "fail"])
+
+export const DoctorCheckSchema = Schema.Struct({
+  name: Schema.Literals(["identity", "expect_remote", "remote_identity", "hooksPath", "sshCommand", "repository"]),
+  status: CheckStatusSchema,
+  detail: Schema.String,
+  fix: Schema.optionalKey(Schema.String)
+})
+
+const repoFields = {
+  repo: Schema.String,
+  currentEmail: Schema.String,
+  expectedEmail: Schema.String,
+  status: CheckStatusSchema,
+  checks: Schema.Array(DoctorCheckSchema)
+}
+
+export const DoctorRepoSchema = Schema.Struct({
+  schemaVersion: Schema.Literal(1),
+  ...repoFields
+})
+
+export const DoctorAllSchema = Schema.Struct({
+  schemaVersion: Schema.Literal(1),
+  repos: Schema.Array(Schema.Struct(repoFields))
+})
+
+const encodeRepo = Schema.encodeSync(DoctorRepoSchema)
+const encodeAll = Schema.encodeSync(DoctorAllSchema)
+
 const renderCheck = (check: Check) => {
   const line = `${check.name} ${check.status} ${check.detail}`
   return check.fix === undefined ? line : `${line}\n  fix: ${check.fix}`
@@ -226,7 +261,16 @@ const checkJson = (check: Check) =>
     ? { name: check.name, status: check.status, detail: check.detail }
     : { name: check.name, status: check.status, detail: check.detail, fix: check.fix }
 
+const repoEntryJson = (report: RepoReport) => ({
+  repo: report.repo,
+  currentEmail: report.currentEmail,
+  expectedEmail: report.expectedEmail,
+  status: report.status,
+  checks: report.checks.map(checkJson)
+})
+
 const repoJson = (report: RepoReport) => ({
+  schemaVersion: 1 as const,
   repo: report.repo,
   currentEmail: report.currentEmail,
   expectedEmail: report.expectedEmail,
@@ -235,10 +279,14 @@ const repoJson = (report: RepoReport) => ({
 })
 
 const renderReports = (reports: ReadonlyArray<RepoReport>, output: "text" | "json", all: boolean): string => {
-  if (all) {return output === "json" ? JSON.stringify({ repos: reports.map(repoJson) }, null, 2) : renderTable(reports)}
+  if (all) {
+    return output === "json"
+      ? JSON.stringify(encodeAll({ schemaVersion: 1, repos: reports.map(repoEntryJson) }), null, 2)
+      : renderTable(reports)
+  }
   const report = reports[0]
   if (report === undefined) {return ""}
-  return output === "json" ? JSON.stringify(repoJson(report), null, 2) : report.checks.map(renderCheck).join("\n")
+  return output === "json" ? JSON.stringify(encodeRepo(repoJson(report)), null, 2) : report.checks.map(renderCheck).join("\n")
 }
 
 const publish = (reports: ReadonlyArray<RepoReport>, output: "text" | "json", all: boolean) =>

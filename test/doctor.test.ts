@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, FileSystem, Layer, Option } from "effect"
+import { Effect, FileSystem, Layer, Option, Schema } from "effect"
 import { TestConsole } from "effect/testing"
-import { runDoctor } from "../src/commands/doctor.ts"
+import { DoctorAllSchema, DoctorRepoSchema, runDoctor } from "../src/commands/doctor.ts"
 import { GitCommandFailed } from "../src/errors.ts"
 import { Config } from "../src/services/Config.ts"
 import type { ZwtConfig } from "../src/services/Config.ts"
 import { DryRunLog } from "../src/services/DryRun.ts"
 import { Git } from "../src/services/Git.ts"
-import { doctorRepo, doctorRepos } from "./doctor-json.ts"
+import { doctorAll, doctorRepo, doctorRepos } from "./doctor-json.ts"
 
 const source = readFileSync(new URL("./fixtures/valid.toml", import.meta.url), "utf8")
 const configLayer = Config.live.pipe(
@@ -229,6 +229,26 @@ describe("zwt doctor", () => {
     }).pipe(Effect.provide(provide(fake)))
   })
 
+  it.effect("versions the json of one repo with schemaVersion 1 and keeps the report fields", () => {
+    const fake = Git.fake({ ...matching, "config --get user.email": "other@example.com" })
+    return Effect.gen(function*() {
+      yield* Effect.flip(doctor({ output: "json" }))
+      const parsed = doctorRepo(logged(yield* TestConsole.logLines))
+      expect(parsed.schemaVersion).toBe(1)
+      expect(Object.keys(parsed)).toEqual(["schemaVersion", "repo", "currentEmail", "expectedEmail", "status", "checks"])
+      expect(parsed.checks.every((check) => typeof check.detail === "string")).toBe(true)
+      const decode = Schema.decodeUnknownSync(DoctorRepoSchema, { onExcessProperty: "error" })
+      expect(() => decode({ ...parsed, schemaVersion: 2 })).toThrow()
+      expect(() => decode({
+        repo: parsed.repo,
+        currentEmail: parsed.currentEmail,
+        expectedEmail: parsed.expectedEmail,
+        status: parsed.status,
+        checks: parsed.checks
+      })).toThrow()
+    }).pipe(Effect.provide(provide(fake)))
+  })
+
   it.effect("prints one repo as json and includes fix only on failures", () => {
     const fake = Git.fake({ ...matching, "config --get user.email": "other@example.com" })
     return Effect.gen(function*() {
@@ -403,6 +423,23 @@ describe("zwt doctor --all", () => {
     }).pipe(Effect.provide(provide(fake, allLayer)))
   })
 
+  it.effect("versions the --all json with schemaVersion 1 and leaves each repo unversioned", () => {
+    const fake = Git.fake(allResponses)
+    return Effect.gen(function*() {
+      yield* Effect.flip(doctor({ all: true, output: "json" }))
+      const parsed = doctorAll(logged(yield* TestConsole.logLines))
+      expect(parsed.schemaVersion).toBe(1)
+      expect(Object.keys(parsed)).toEqual(["schemaVersion", "repos"])
+      expect(parsed.repos.length).toBeGreaterThan(0)
+      for (const row of parsed.repos) {
+        expect(Object.keys(row)).toEqual(["repo", "currentEmail", "expectedEmail", "status", "checks"])
+      }
+      const decode = Schema.decodeUnknownSync(DoctorAllSchema, { onExcessProperty: "error" })
+      expect(() => decode({ ...parsed, schemaVersion: 2 })).toThrow()
+      expect(() => decode({ repos: parsed.repos })).toThrow()
+    }).pipe(Effect.provide(provide(fake, allLayer)))
+  })
+
   it.effect("prints the same rows as json", () => {
     const fake = Git.fake(allResponses)
     return Effect.gen(function*() {
@@ -440,7 +477,7 @@ describe("zwt doctor --all", () => {
     })
     return Effect.gen(function*() {
       yield* doctor({ all: true, output: "json" })
-      expect(JSON.parse(logged(yield* TestConsole.logLines))).toEqual({ repos: [] })
+      expect(JSON.parse(logged(yield* TestConsole.logLines))).toEqual({ schemaVersion: 1, repos: [] })
     }).pipe(Effect.provide(provide(Git.fake({}), empty)))
   })
 
