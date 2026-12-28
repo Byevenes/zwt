@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, symlinkSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
@@ -218,9 +218,12 @@ describe("zwt doctor runtime versions end to end", () => {
   it("warns when the pinned runtime is missing from PATH", () => {
     clean()
     writeFileSync(join(repo, "global.json"), "{\"sdk\":{\"version\":\"8.0.100\"}}\n")
+    const empty = join(root, "git-only-bin")
+    mkdirSync(empty, { recursive: true })
+    symlinkSync(execFileSync("/usr/bin/env", ["which", "git"], { encoding: "utf8" }).trim(), join(empty, "git"))
     const result = spawnSync(process.execPath, [main, "doctor", "--config", configPath], {
       cwd: repo,
-      env: { ...runEnv, PATH: "/usr/bin:/bin" },
+      env: { ...runEnv, PATH: empty },
       encoding: "utf8"
     })
     expect(result.status, result.stdout + result.stderr).toBe(0)
