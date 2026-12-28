@@ -256,6 +256,86 @@ error: refusing to remove dirty worktree ~/personal/worktrees/toy/demo
 
 `zwt rm demo --force --delete-branch` prints `removed ... (branch demo)` and `deleted branch demo`. A slug that is already gone prints `absent <slug>` and exits 0. A nested slug is passed whole: `zwt rm feat/TKT-101-login`.
 
+## path
+
+Prints the absolute path of the worktree for `<slug>`, the same worktree `zwt open <slug>` uses. It writes nothing, so `--dry-run` prints the same path. Stdout is only the path, which is what the `zwt cd` shell function reads.
+
+```sh
+zwt path login
+```
+
+```
+~/personal/worktrees/toy/login
+```
+
+A slug with no worktree prints nothing on stdout and exits 1:
+
+```
+error: no worktree for branch "nope" in ~/personal/toy
+  fix: zwt new nope
+```
+
+## cd
+
+A child process cannot change the directory of the shell that started it, so the `zwt` binary does not run `cd` itself. `zwt shell-init zsh` and `zwt shell-init bash` print a shell function named `zwt`. It intercepts `zwt cd <slug>`, calls `command zwt path <slug>`, and runs `cd` in the current shell only when that path is a directory. Any other `zwt` command is passed to the binary unchanged.
+
+Load it once, from `~/.zshrc`:
+
+```sh
+eval "$(zwt shell-init zsh)"
+```
+
+Or from `~/.bashrc`:
+
+```sh
+eval "$(zwt shell-init bash)"
+```
+
+Then:
+
+```sh
+zwt cd login
+pwd
+```
+
+```
+~/personal/worktrees/toy/login
+```
+
+If the slug does not exist, `zwt path` fails, the function returns that exit status, and the shell stays where it was:
+
+```
+error: no worktree for branch "nope" in ~/personal/toy
+  fix: zwt new nope
+```
+
+Calling the binary directly, without the function, exits 1 and explains how to load it:
+
+```
+zwt cd runs inside your shell, not in the zwt binary
+fix: load the shell function once, for example add this to ~/.zshrc or ~/.bashrc:
+  eval "$(zwt shell-init zsh)"    # or: eval "$(zwt shell-init bash)"
+```
+
+## shell-init
+
+Prints the function above for `zsh` or `bash`. The body is the same in both shells. Any other shell name is rejected.
+
+```sh
+zwt shell-init zsh
+```
+
+## Completion
+
+`@effect/cli` generates a completion script for the command tree, including `path`, `cd` and `shell-init`:
+
+```sh
+zwt --completions zsh > ~/.zsh/completions/_zwt
+zwt --completions bash > ~/.local/share/bash-completion/completions/zwt
+```
+
+That script completes subcommands and flags. It does not list existing worktree slugs.
+
 ## Also available
 
 `zwt identity list|set|check`, `zwt agent <slug>` and `zwt log` (recent writes, useful to audit what zwt did).

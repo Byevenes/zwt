@@ -141,6 +141,9 @@ Every command with an example and its real output: [docs/commands.md](docs/comma
 ./dist/zwt rm login                  # remove the worktree for that slug
 ./dist/zwt rm login --force          # also remove a dirty or unmerged worktree
 ./dist/zwt rm login --delete-branch
+./dist/zwt path login                 # absolute path of that worktree
+eval "$(./dist/zwt shell-init zsh)"    # adds zwt cd <slug>; use bash in ~/.bashrc
+./dist/zwt --completions zsh            # completion script for subcommands and flags
 ./dist/zwt log                       # recent writes from this machine
 ```
 
