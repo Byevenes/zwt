@@ -15,7 +15,7 @@ export class Prompt extends Context.Service<Prompt, {
       const run = <A>(prompt: CliPrompt.Prompt<A>) =>
         CliPrompt.run(prompt).pipe(Effect.provideContext(environment), Effect.orDie)
       return {
-        confirm: (message) => run(CliPrompt.Confirm({ message })),
+        confirm: (message) => run(CliPrompt.Confirm({ message, initial: false })),
         select: (message, choices) =>
           run(CliPrompt.Select({ message, choices: choices.map((value) => ({ title: value, value })) }))
       }

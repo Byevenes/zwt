@@ -41,6 +41,7 @@ export interface GitShape {
   readonly configGetLocal: (key: string, cwd: string) => Effect.Effect<Option.Option<string>, GitCommandFailed>
   readonly configShowOrigin: (key: string, cwd: string) => Effect.Effect<Option.Option<ConfigOrigin>, GitCommandFailed>
   readonly configSet: (key: string, value: string, cwd: string, scope: GitConfigScope) => Effect.Effect<void, GitCommandFailed>
+  readonly configUnset: (key: string, cwd: string, scope: GitConfigScope) => Effect.Effect<void, GitCommandFailed>
   readonly requireBranch: (branch: string, cwd: string) => Effect.Effect<void, BranchNotFound | GitCommandFailed>
   readonly repoRoot: (cwd: string) => Effect.Effect<string, GitCommandFailed>
   readonly gitPath: (path: string, cwd: string) => Effect.Effect<string, GitCommandFailed>
@@ -205,6 +206,11 @@ const fromRunner = (read: GitShape["run"], write: GitShape["run"]): GitShape => 
     ),
   configSet: (key, value, cwd, scope) =>
     write(["config", scope === "worktree" ? "--worktree" : "--local", key, value], cwd).pipe(Effect.asVoid),
+  configUnset: (key, cwd, scope) =>
+    write(["config", scope === "worktree" ? "--worktree" : "--local", "--unset-all", key], cwd).pipe(
+      Effect.asVoid,
+      Effect.catchIf((error) => error.exitCode === 5, () => Effect.void)
+    ),
   requireBranch: (branch, cwd) =>
     read(["rev-parse", "--verify", "--quiet", `${branch}^{commit}`], cwd).pipe(
       Effect.asVoid,
