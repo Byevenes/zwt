@@ -183,7 +183,7 @@ A live run prints `installed` and the hook path. `--dry-run` prints `would insta
 
 ## doctor
 
-Audits the effective email, `expect_remote`, `[[remote]]`, `core.hooksPath` and `core.sshCommand`. `--all` covers every configured repo, `--output json` prints the checks.
+Audits the effective email, `expect_remote`, `[[remote]]`, `core.hooksPath` and `core.sshCommand`. `--all` covers every configured repo, `--output json` prints the checks. Both JSON documents start with `"schemaVersion": 1`: one repo prints an object with `schemaVersion`, `repo`, `currentEmail`, `expectedEmail`, `status` and `checks`, and `--all` prints `{"schemaVersion": 1, "repos": [...]}` with the same fields per repo and no `schemaVersion` inside each row. Each check has `name`, `status`, `detail`, and `fix` only when it fails. `schemaVersion` changes only when a field is removed or changes meaning, so a reader pinned to 1 should ignore fields it does not know. The other fields are the ones printed before this version, so a reader of the unversioned output keeps working.
 
 ```sh
 zwt doctor
