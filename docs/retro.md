@@ -40,3 +40,20 @@ Para el flujo de trabajo con agentes:
 1. Las notas de aprendizaje son parte de la definición de "listo", no un paso al final.
 2. El registro de etapas se escribe en el PR mientras pasa, no se reconstruye después.
 3. Un PR tiene al menos un comentario de revisión en GitHub, aunque sea propio, para que la decisión quede escrita.
+
+## Después del MVP (#53 a #72)
+
+Entre el cierre del MVP y el 28 de diciembre de 2026 entraron el mapa de funcionalidades (#53), el lint con reglas explícitas (#55, #57, #58, #67), property tests (#61), los arreglos de la prueba real (#62, #65), layout por perfil, slug anidado, prune seguro, bootstrap y descubrimiento (#66), `ssh_key` (#68), `guard install` (#69), arreglos de DX (#70) y `doctor` con `schemaVersion` y chequeo de runtime (#71, #72).
+
+### Qué cambió respecto de la retro del MVP
+
+- **Las notas de aprendizaje se pusieron al día después, otra vez.** Ninguno de esos PRs trajo su nota. Las notas 09 a 17 se escribieron juntas al completar #20. La mejora 1 de arriba (no fusionar un slice sin su nota) sigue sin aplicarse.
+- **La verificación quedó mejor escrita.** Los PRs de arreglos de #51 nombran cada hallazgo, su test de regresión y los resultados reales de typecheck, lint y test. Ver [learn/workflow-record.md](learn/workflow-record.md).
+- **Las decisiones quedaron en ADRs.** ADR 0003 a 0014 registran el porqué de identidad en el main checkout, rutas canónicas, contención, prune, bootstrap, descubrimiento y `ssh_key`. Las notas 09 a 15 apuntan a esos ADRs.
+- **La sesión guiada sigue pendiente.** La guía para hacerla está en [learn/guided-session.md](learn/guided-session.md).
+
+### Mejoras que siguen abiertas
+
+1. Exigir la nota de aprendizaje en el mismo PR del slice.
+2. Dejar al menos un comentario de revisión en cada PR.
+3. Unificar el nombre del campo de versión JSON: `doctor` usa `schemaVersion`, y `list`, `status` y `project` usan `version`.
