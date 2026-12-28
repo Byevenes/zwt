@@ -28,3 +28,4 @@ Rejected: copying through a symlink. The link can name a path outside the checko
 1. A tracked file is already in the new worktree, so the copy skips it. zwt still does not write tracked files.
 2. A failed `post_create` keeps the worktree and any file already copied. The fix text tells the person to run that command in the worktree.
 3. `--dry-run` plans the copy and the command. It does not create the worktree, the copied file, or a parent directory.
+4. Since [ADR 0015](0015-post-create-confirmation.md), `post_create` runs only after a confirmation or `--yes`.

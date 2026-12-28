@@ -4,6 +4,7 @@ import { PostCreateFailed } from "../errors.ts"
 import { resolveBootstrap, splitCommand } from "../resolve.ts"
 import type { ZwtConfig } from "../services/Config.ts"
 import { FileCopy } from "../services/FileSystem.ts"
+import { Prompt } from "../services/Prompt.ts"
 import { Git } from "../services/Git.ts"
 import { Launch } from "../services/Launch.ts"
 
@@ -80,14 +81,39 @@ const copySelected = (options: {
     }
   })
 
+/** Show the commands, then run them only after a yes: `--yes`, or a confirmation on a terminal. */
+const approvePostCreate = (options: {
+  readonly commands: ReadonlyArray<string>
+  readonly worktree: string
+  readonly yes: boolean
+  readonly interactive: boolean
+}) =>
+  Effect.gen(function*() {
+    yield* Console.log("post_create:")
+    for (const command of options.commands) {
+      yield* Console.log(`  ${command}`)
+    }
+    if (options.yes) {return true}
+    if (!options.interactive) {
+      yield* Console.log("skipped post_create (pass --yes to run it)")
+      return false
+    }
+    if (yield* (yield* Prompt).confirm(`Run post_create in ${options.worktree}?`)) {return true}
+    yield* Console.log("skipped post_create")
+    return false
+  })
+
 const runPostCreate = (options: {
   readonly commands: ReadonlyArray<string>
   readonly worktree: string
   readonly configFile: string
   readonly planOnly: boolean
+  readonly yes: boolean
+  readonly interactive: boolean
 }) =>
   Effect.gen(function*() {
     const launch = yield* Launch
+    if (!options.planOnly && !(yield* approvePostCreate(options))) {return}
     for (const command of options.commands) {
       if (options.planOnly) {yield* Console.log(`would run ${command}`)}
       yield* launch.run({
@@ -116,6 +142,8 @@ export const applyBootstrap = (options: {
   readonly configFile: string
   readonly noBootstrap: boolean
   readonly planOnly: boolean
+  readonly yes: boolean
+  readonly interactive: boolean
 }) =>
   Effect.gen(function*() {
     if (options.noBootstrap) {return}
@@ -129,7 +157,9 @@ export const applyBootstrap = (options: {
         commands: plan.postCreate,
         worktree: options.worktree,
         configFile: options.configFile,
-        planOnly: options.planOnly
+        planOnly: options.planOnly,
+        yes: options.yes,
+        interactive: options.interactive
       })
     }
   })

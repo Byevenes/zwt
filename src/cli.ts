@@ -130,9 +130,13 @@ const newCommand = Command.make(
       Flag.withDescription("skip copy_files and post_create"),
       Flag.withDefault(false)
     ),
+    yes: Flag.Boolean("yes").pipe(
+      Flag.withDescription("run post_create without asking for confirmation"),
+      Flag.withDefault(false)
+    ),
     config: configFlag
   },
-  ({ base, config, email, identity, noBootstrap, open, prefix, slug, strict }) =>
+  ({ base, config, email, identity, noBootstrap, open, prefix, slug, strict, yes }) =>
     Effect.gen(function*() {
       const dry = yield* DryRun
       const cwd = process.cwd()
@@ -148,7 +152,8 @@ const newCommand = Command.make(
         flags: { base, prefix, email, identity },
         strict,
         noBootstrap,
-        planOnly: dry
+        planOnly: dry,
+        yes
       })
       yield* Console.log(
         result._tag === "Exists"
