@@ -8,6 +8,7 @@ import type { IdentityResolution } from "../resolve.ts"
 import { Config } from "../services/Config.ts"
 import type { ZwtConfig } from "../services/Config.ts"
 import { Git } from "../services/Git.ts"
+import { runtimeChecks } from "../runtime.ts"
 
 const trimSlash = (path: string) => path.replace(/\/+$/, "")
 
@@ -18,7 +19,7 @@ const normalizeFolder = (path: string, cwd: string, home: string) => trimSlash(r
 export type CheckStatus = "ok" | "warn" | "fail"
 
 export interface Check {
-  readonly name: "identity" | "expect_remote" | "remote_identity" | "hooksPath" | "sshCommand" | "repository"
+  readonly name: "identity" | "expect_remote" | "remote_identity" | "hooksPath" | "sshCommand" | "repository" | "runtime"
   readonly status: CheckStatus
   readonly detail: string
   readonly fix?: string
@@ -175,7 +176,8 @@ const auditRepo = (options: {
         email: resolution._tag === "Resolved" ? resolution.identity.email : undefined
       }),
       hooksCheck(hooksPath),
-      sshCommandCheck({ repo, expected: expectedSsh, actual: actualSsh, mainCheckoutNote: sshNote })
+      sshCommandCheck({ repo, expected: expectedSsh, actual: actualSsh, mainCheckoutNote: sshNote }),
+      ...(yield* runtimeChecks(repo))
     ]
     return {
       repo,
@@ -214,7 +216,7 @@ const collectRepos = (config: ZwtConfig, home: string, file: string) =>
 const CheckStatusSchema = Schema.Literals(["ok", "warn", "fail"])
 
 export const DoctorCheckSchema = Schema.Struct({
-  name: Schema.Literals(["identity", "expect_remote", "remote_identity", "hooksPath", "sshCommand", "repository"]),
+  name: Schema.Literals(["identity", "expect_remote", "remote_identity", "hooksPath", "sshCommand", "repository", "runtime"]),
   status: CheckStatusSchema,
   detail: Schema.String,
   fix: Schema.optionalKey(Schema.String)

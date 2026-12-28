@@ -157,3 +157,83 @@ describe("zwt doctor end to end (real git, temp HOME)", () => {
     expect(result.stdout).toContain("config --worktree core.sshCommand")
   })
 })
+
+const clean = () => {
+  for (const file of [".nvmrc", ".node-version", "package.json", "global.json", ".tool-versions"]) {
+    rmSync(join(repo, file), { force: true })
+  }
+}
+
+describe("zwt doctor runtime versions end to end", () => {
+  const bin = join(root, "bin")
+  const shim = (name: string, output: string) => {
+    writeFileSync(join(bin, name), "#!/bin/sh\n" + "echo " + output + "\n")
+    execFileSync("chmod", ["+x", join(bin, name)])
+  }
+  const run = (...args: Array<string>) =>
+    spawnSync(process.execPath, [main, ...args], {
+      cwd: repo,
+      env: { ...runEnv, PATH: bin + ":" + (process.env.PATH ?? "") },
+      encoding: "utf8"
+    })
+  beforeAll(() => {
+    mkdirSync(bin, { recursive: true })
+    shim("node", "v22.1.0")
+    shim("dotnet", "8.0.101 [/sdk]")
+    shim("bun", "1.1.0")
+    git(repo, "config", "user.email", "jane@example.com")
+  })
+
+  afterAll(() => clean())
+
+  it("skips runtime checks when no version file exists", () => {
+    clean()
+    const result = run("doctor", "--config", configPath)
+    expect(result.status).toBe(0)
+    expect(result.stdout).not.toContain("runtime")
+  })
+
+  it("warns and exits zero when .nvmrc asks for another node", () => {
+    clean()
+    writeFileSync(join(repo, ".nvmrc"), "20.x\n")
+    const result = run("doctor", "--config", configPath)
+    expect(result.status, result.stdout + result.stderr).toBe(0)
+    expect(result.stdout).toContain("runtime warn expected 20.x from .nvmrc, found 22.1.0")
+    const json = run("doctor", "--output", "json", "--config", configPath)
+    expect(json.status).toBe(0)
+    const parsed = doctorRepo(json.stdout)
+    expect(parsed.schemaVersion).toBe(1)
+    expect(parsed.status).toBe("warn")
+    expect(parsed.checks.at(-1)).toEqual({ name: "runtime", status: "warn", detail: "expected 20.x from .nvmrc, found 22.1.0" })
+  })
+
+  it("reports ok when .nvmrc matches the installed node", () => {
+    clean()
+    writeFileSync(join(repo, ".nvmrc"), "22\n")
+    const result = run("doctor", "--config", configPath)
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain("runtime ok node 22.1.0 matches 22 from .nvmrc")
+  })
+
+  it("warns when the pinned runtime is missing from PATH", () => {
+    clean()
+    writeFileSync(join(repo, "global.json"), "{\"sdk\":{\"version\":\"8.0.100\"}}\n")
+    const result = spawnSync(process.execPath, [main, "doctor", "--config", configPath], {
+      cwd: repo,
+      env: { ...runEnv, PATH: "/usr/bin:/bin" },
+      encoding: "utf8"
+    })
+    expect(result.status, result.stdout + result.stderr).toBe(0)
+    expect(result.stdout).toContain("runtime warn runtime dotnet not installed (expected 8.0.100 from global.json)")
+  })
+
+  it("reads global.json and .tool-versions", () => {
+    clean()
+    writeFileSync(join(repo, "global.json"), "{\"sdk\":{\"version\":\"8.0.100\"}}\n")
+    writeFileSync(join(repo, ".tool-versions"), "bun 1.0.0\n")
+    const result = run("doctor", "--config", configPath)
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain("runtime ok dotnet 8.0.101 matches 8.0.100 from global.json")
+    expect(result.stdout).toContain("runtime warn expected 1.0.0 from .tool-versions, found 1.1.0")
+  })
+})
