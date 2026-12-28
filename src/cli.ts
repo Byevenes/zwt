@@ -20,6 +20,7 @@ import { Config, defaultConfigPath } from "./services/Config.ts"
 import { DryRunLog, renderPlan } from "./services/DryRun.ts"
 import { dryRunFileSystem, FileCopy, loggingFileSystem } from "./services/FileSystem.ts"
 import { Git } from "./services/Git.ts"
+import { RuntimeVersions } from "./runtime.ts"
 import { Launch } from "./services/Launch.ts"
 import { Prompt } from "./services/Prompt.ts"
 
@@ -27,12 +28,12 @@ export const DryRun = GlobalFlag.Setting("dry-run")({
   flag: Flag.Boolean("dry-run").pipe(Flag.withDescription("print planned writes instead of running them"), Flag.withDefault(false))
 })
 
-const liveServices = Layer.mergeAll(Git.logging, Config.live, Prompt.live, Launch.live, DryRunLog.layer, FileCopy.live).pipe(
+const liveServices = Layer.mergeAll(Git.logging, Config.live, Prompt.live, Launch.live, DryRunLog.layer, FileCopy.live, RuntimeVersions.live).pipe(
   Layer.provideMerge(loggingFileSystem),
   Layer.provideMerge(ActionLog.live)
 )
 
-const dryRunServices = Layer.mergeAll(Git.dryRun, Config.live, Prompt.live, Launch.dryRun, FileCopy.dryRun).pipe(
+const dryRunServices = Layer.mergeAll(Git.dryRun, Config.live, Prompt.live, Launch.dryRun, FileCopy.dryRun, RuntimeVersions.live).pipe(
   Layer.provideMerge(dryRunFileSystem),
   Layer.provideMerge(DryRunLog.layer),
   Layer.provideMerge(ActionLog.live)

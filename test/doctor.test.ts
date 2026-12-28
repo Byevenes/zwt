@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, FileSystem, Layer, Option, Schema } from "effect"
+import { Effect, FileSystem, Layer, Option, PlatformError, Schema } from "effect"
 import { TestConsole } from "effect/testing"
 import { DoctorAllSchema, DoctorRepoSchema, runDoctor } from "../src/commands/doctor.ts"
 import { GitCommandFailed } from "../src/errors.ts"
@@ -8,6 +8,7 @@ import { Config } from "../src/services/Config.ts"
 import type { ZwtConfig } from "../src/services/Config.ts"
 import { DryRunLog } from "../src/services/DryRun.ts"
 import { Git } from "../src/services/Git.ts"
+import { RuntimeVersions } from "../src/runtime.ts"
 import { doctorAll, doctorRepo, doctorRepos } from "./doctor-json.ts"
 
 const source = readFileSync(new URL("./fixtures/valid.toml", import.meta.url), "utf8")
@@ -55,8 +56,17 @@ const remoteLayer = Layer.succeed(Config, {
   upsertProject: () => Effect.die("doctor must not write config")
 })
 
+const noRuntimeFiles = FileSystem.layerNoop({})
+
+const provideWith = (
+  fake: ReturnType<typeof Git.fake>,
+  config: Layer.Layer<Config>,
+  files: Layer.Layer<FileSystem.FileSystem>,
+  versions: Partial<Record<"node" | "dotnet" | "bun", string>>
+) => Layer.mergeAll(fake.layer, config, TestConsole.layer, DryRunLog.layer, files, RuntimeVersions.fake(versions))
+
 const provide = (fake: ReturnType<typeof Git.fake>, config: Layer.Layer<Config> = configLayer) =>
-  Layer.mergeAll(fake.layer, config, TestConsole.layer, DryRunLog.layer)
+  provideWith(fake, config, noRuntimeFiles, {})
 
 const doctor = (options: {
   readonly all?: boolean
@@ -680,4 +690,107 @@ describe("zwt doctor sshCommand", () => {
       expect(text).toContain("this SSH command should apply")
     }).pipe(Effect.provide(provide(fake, sshLayer)))
   })
+})
+
+const filesLayer = (files: Readonly<Record<string, string>>) =>
+  FileSystem.layerNoop({
+    readFileString: (path) => {
+      const contents = files[path]
+      return contents === undefined
+        ? Effect.fail(PlatformError.systemError({ _tag: "NotFound", module: "FileSystem", method: "readFileString", pathOrDescriptor: path }))
+        : Effect.succeed(contents)
+    }
+  })
+
+const runtimeDoctor = (options: {
+  readonly files: Readonly<Record<string, string>>
+  readonly versions: Partial<Record<"node" | "dotnet" | "bun", string>>
+  readonly output?: "text" | "json"
+  readonly all?: boolean
+}) => {
+  const fake = Git.fake(matching)
+  return Effect.gen(function*() {
+    yield* doctor({ output: options.output ?? "text", all: options.all ?? false })
+    return logged(yield* TestConsole.logLines)
+  }).pipe(Effect.provide(provideWith(fake, configLayer, filesLayer(options.files), options.versions)))
+}
+
+describe("zwt doctor runtime versions", () => {
+  it.effect("adds no runtime check when the repo pins no runtime", () =>
+    Effect.gen(function*() {
+      const text = yield* runtimeDoctor({ files: {}, versions: { node: "v22.1.0" } })
+      expect(text).not.toContain("runtime")
+      expect(text.split("\n")).toHaveLength(5)
+    }))
+
+  it.effect("reports ok when the installed node matches .nvmrc", () =>
+    Effect.gen(function*() {
+      const text = yield* runtimeDoctor({ files: { [repo + "/.nvmrc"]: "20\n" }, versions: { node: "v20.11.0" } })
+      expect(text).toContain("runtime ok node 20.11.0 matches 20 from .nvmrc")
+    }))
+
+  it.effect("warns with expected and found when node differs from .nvmrc, and exits zero", () =>
+    Effect.gen(function*() {
+      const text = yield* runtimeDoctor({ files: { [repo + "/.nvmrc"]: "20.x\n" }, versions: { node: "v22.1.0" } })
+      expect(text).toContain("runtime warn expected 20.x from .nvmrc, found 22.1.0")
+      expect(text).not.toContain("fix:")
+    }))
+
+  it.effect("warns when the pinned runtime is not installed", () =>
+    Effect.gen(function*() {
+      const text = yield* runtimeDoctor({ files: { [repo + "/.nvmrc"]: "20\n" }, versions: {} })
+      expect(text).toContain("runtime warn runtime node not installed (expected 20 from .nvmrc)")
+    }))
+
+  it.effect("checks .node-version, engines.node, global.json and .tool-versions", () =>
+    Effect.gen(function*() {
+      const text = yield* runtimeDoctor({
+        files: {
+          [repo + "/.node-version"]: "22\n",
+          [repo + "/package.json"]: '{"engines":{"node":">=18"}}',
+          [repo + "/global.json"]: '{"sdk":{"version":"8.0.100"}}',
+          [repo + "/.tool-versions"]: "nodejs 22.1.0\ndotnet 8.0.100\nbun 1.0.0\n"
+        },
+        versions: { node: "v22.1.0", dotnet: "8.0.101", bun: "1.2.0" }
+      })
+      expect(text).toContain("runtime ok node 22.1.0 matches 22 from .node-version")
+      expect(text).toContain("runtime ok node 22.1.0 matches >=18 from package.json")
+      expect(text).toContain("runtime ok dotnet 8.0.101 matches 8.0.100 from global.json")
+      expect(text).toContain("runtime ok node 22.1.0 matches 22.1.0 from .tool-versions")
+      expect(text).toContain("runtime warn expected 8.0.100 from .tool-versions, found 8.0.101")
+      expect(text).toContain("runtime warn expected 1.0.0 from .tool-versions, found 1.2.0")
+    }))
+
+  it.effect("skips package.json without engines.node", () =>
+    Effect.gen(function*() {
+      const text = yield* runtimeDoctor({ files: { [repo + "/package.json"]: '{"name":"acme"}' }, versions: {} })
+      expect(text).not.toContain("runtime")
+    }))
+
+  it.effect("keeps schemaVersion 1 and marks the repo warn in json when a runtime differs", () =>
+    Effect.gen(function*() {
+      const text = yield* runtimeDoctor({
+        files: { [repo + "/.nvmrc"]: "20\n" },
+        versions: { node: "v22.1.0" },
+        output: "json"
+      })
+      const parsed = doctorRepo(text)
+      expect(parsed.schemaVersion).toBe(1)
+      expect(parsed.status).toBe("warn")
+      expect(parsed.checks.map((check) => check.name)).toEqual([
+        "identity",
+        "expect_remote",
+        "remote_identity",
+        "hooksPath",
+        "sshCommand",
+        "runtime"
+      ])
+      expect(parsed.checks.at(-1)).toEqual({
+        name: "runtime",
+        status: "warn",
+        detail: "expected 20 from .nvmrc, found 22.1.0"
+      })
+      const decode = Schema.decodeUnknownSync(DoctorRepoSchema, { onExcessProperty: "error" })
+      expect(decode(JSON.parse(text)).schemaVersion).toBe(1)
+    }))
 })
