@@ -23,6 +23,8 @@ const zwt = (...args: Array<string>) =>
   spawnSync(process.execPath, [main, ...args], { cwd: repo, env: runEnv, encoding: "utf8" })
 const worktree = (slug: string) => join(home, "work", "acme", "worktrees", "web", slug)
 
+const shellAvailable = (shell: string): boolean => spawnSync(shell, ["-c", "exit 0"]).status === 0
+
 const binDir = join(root, "bin")
 
 beforeAll(() => {
@@ -76,7 +78,7 @@ describe("zwt path", () => {
 
 describe("zwt shell-init", () => {
   for (const shell of ["zsh", "bash"] as const) {
-    it(`prints a ${shell} function with valid syntax`, () => {
+    it.skipIf(!shellAvailable(shell))(`prints a ${shell} function with valid syntax`, () => {
       const result = zwt("shell-init", shell)
       expect(result.status).toBe(0)
       expect(result.stdout).toBe(renderShellInit(shell))
@@ -98,7 +100,7 @@ describe("zwt shell-init", () => {
 
 describe("zwt cd shell function", () => {
   for (const shell of ["zsh", "bash"] as const) {
-    it(`changes directory in ${shell} and stays put when the slug is missing`, () => {
+    it.skipIf(!shellAvailable(shell))(`changes directory in ${shell} and stays put when the slug is missing`, () => {
       const script = [
         `eval "$(zwt shell-init ${shell})"`,
         "zwt cd login || exit 20",
@@ -137,7 +139,7 @@ describe("zwt cd shell function", () => {
 
 describe("zwt --completions", () => {
   for (const shell of ["zsh", "bash"] as const) {
-    it(`generates a ${shell} completion script that lists path, cd and shell-init`, () => {
+    it.skipIf(!shellAvailable(shell))(`generates a ${shell} completion script that lists path, cd and shell-init`, () => {
       const result = zwt("--completions", shell)
       expect(result.status).toBe(0)
       expect(result.stdout).toContain("path")
