@@ -22,6 +22,9 @@ User-facing commands, then the two global flows. The description is the command'
 | `list` | `list worktrees with branch, merged and dirty` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts`, `test/list.integration.test.ts` (--all and --output json; outside a repo it lists every configured repo) |
 | `prune` | `remove clean worktrees merged into the base` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts` |
 | `rm` | `remove one linked worktree by slug` | `test/worktrees.test.ts`, `test/worktrees.integration.test.ts` |
+| `path` | `print the absolute path of the worktree for <slug>` | `test/cd.integration.test.ts` |
+| `cd` | `change directory to a worktree; needs the shell function from zwt shell-init` | `test/cd.integration.test.ts` |
+| `shell-init` | `print the shell function that adds zwt cd <slug>` | `test/cd.integration.test.ts` |
 | `project` | `repos zwt manages` | `test/project.test.ts`, `test/project.integration.test.ts` |
 | `project list` | `list the repos zwt knows: [[project]] entries and discovered profile repos` | `test/project.test.ts`, `test/project.integration.test.ts` |
 | `project show` | `show base, identity and worktrees folder of a repo` | `test/project.test.ts`, `test/project.integration.test.ts` |

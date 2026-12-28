@@ -8,6 +8,7 @@ import { initConfig } from "./commands/init.ts"
 import { finishOpen, launchInWorktree, prepareOpen } from "./commands/launch.ts"
 import { showLog } from "./commands/log.ts"
 import { newWorktree } from "./commands/new.ts"
+import { cdNeedsShellFunction, renderShellInit, shellKinds, worktreePathForSlug } from "./commands/path.ts"
 import { addProject, importProjects, listProjects, removeProject, renderAdd, renderImport, renderProjectRows, renderRemove, showProject } from "./commands/project.ts"
 import type { LaunchKind } from "./resolve.ts"
 import { runStatus } from "./commands/status.ts"
@@ -579,6 +580,48 @@ const projectCommand = Command.make("project").pipe(
   Command.withSubcommands([projectList, projectShow, projectAdd, projectRemove, projectImport])
 )
 
+
+const pathCommand = Command.make(
+  "path",
+  {
+    slug: Argument.String("slug").pipe(Argument.withDescription("task slug of an existing worktree")),
+    config: configFlag
+  },
+  ({ config, slug }) =>
+    worktreePathForSlug({
+      slug,
+      cwd: process.cwd(),
+      configFile: configFile(config)
+    }).pipe(Effect.flatMap((path) => Console.log(path)))
+).pipe(
+  Command.withDescription("print the absolute path of the worktree for <slug>"),
+  Command.provide(services)
+)
+
+const shellInitCommand = Command.make(
+  "shell-init",
+  {
+    shell: Argument.Literals("shell", shellKinds).pipe(
+      Argument.withDescription("shell that will load the function: zsh or bash")
+    )
+  },
+  ({ shell }) => Console.log(renderShellInit(shell).trimEnd())
+).pipe(Command.withDescription("print the shell function that adds zwt cd <slug>"))
+
+const cdCommand = Command.make(
+  "cd",
+  {
+    slug: Argument.String("slug").pipe(
+      Argument.withDescription("task slug of the worktree; needs the shell function from zwt shell-init"),
+      Argument.optional
+    )
+  },
+  () =>
+    Console.error(cdNeedsShellFunction).pipe(Effect.andThen(Effect.sync(() => {
+      process.exitCode = 1
+    })))
+).pipe(Command.withDescription("change directory to a worktree; needs the shell function from zwt shell-init"))
+
 const logCommand = Command.make("log", { config: configFlag }, () => showLog.pipe(reportPlan)).pipe(
   Command.withDescription("show recent local write actions"),
   Command.provide(services)
@@ -617,6 +660,9 @@ export const zwt = Command.make("zwt").pipe(
     listCommand,
     pruneCommand,
     rmCommand,
+    pathCommand,
+    cdCommand,
+    shellInitCommand,
     projectCommand,
     logCommand
   ]),
