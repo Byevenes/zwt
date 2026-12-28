@@ -2,7 +2,7 @@ import { Console, Effect, Layer, Match, Option } from "effect"
 import { Argument, Command, Flag, GlobalFlag } from "effect/cli"
 import pkg from "../package.json" with { type: "json" }
 import { runDoctor } from "./commands/doctor.ts"
-import { installGuard } from "./commands/guard.ts"
+import { installGuard, statusGuard, uninstallGuard } from "./commands/guard.ts"
 import { checkIdentity, interactiveSession, listIdentities, setIdentity } from "./commands/identity.ts"
 import { initConfig } from "./commands/init.ts"
 import { finishOpen, launchInWorktree, prepareOpen } from "./commands/launch.ts"
@@ -238,30 +238,143 @@ const identityCommand = Command.make("identity").pipe(
   Command.withSubcommands([identityList, identitySet, identityCheck])
 )
 
+const guardYesFlag = Flag.Boolean("yes").pipe(
+  Flag.withAlias("y"),
+  Flag.withDescription("confirm without prompting"),
+  Flag.withDefault(false)
+)
+
+const guardHookFlag = Flag.Literals("hook", ["pre-commit", "pre-push"]).pipe(
+  Flag.withDescription("limit to one hook (pre-commit or pre-push)"),
+  Flag.optional
+)
+
 const guardInstall = Command.make(
   "install",
   {
     path: Argument.String("path").pipe(Argument.withDescription("repo to use; default is this repo"), Argument.optional),
+    hook: guardHookFlag,
+    yes: guardYesFlag,
     config: configFlag
   },
-  ({ config, path }) =>
+  ({ config, hook, path, yes }) =>
     Effect.gen(function*() {
+      const dry = yield* DryRun
+      const hooks = Option.match(hook, { onNone: () => undefined, onSome: (name) => [name] })
       const result = yield* installGuard({
         path,
+        hooks,
         cwd: process.cwd(),
         home: process.env.HOME ?? "~",
-        configFile: configFile(config)
+        configFile: configFile(config),
+        interactive: interactiveSession(),
+        yes,
+        planOnly: dry
       })
-      yield* Console.log(`${(yield* DryRun) ? "would install" : "installed"} ${result.hook}`)
+      yield* Match.valueTags(result, {
+        Installed: ({ hooks }) =>
+          Effect.forEach(hooks, (entry) => {
+            const verb = dry ? "would install" : "installed"
+            const suffix = entry.chained ? " (chaining existing hook)" : ""
+            return Console.log(`${verb} ${entry.path}${suffix}`)
+          }, { discard: true }),
+        ManualSnippet: ({ snippet }) => Console.log(snippet),
+        Declined: () => Console.log("cancelled; no hooks written")
+      })
     }).pipe(reportPlan)
 ).pipe(
-  Command.withDescription("install a local pre-commit hook that refuses a mismatched author email"),
+  Command.withDescription("install local POSIX pre-commit/pre-push guards under .git/hooks"),
+  Command.provide(services)
+)
+
+const guardUninstall = Command.make(
+  "uninstall",
+  {
+    path: Argument.String("path").pipe(Argument.withDescription("repo to use; default is this repo"), Argument.optional),
+    hook: guardHookFlag,
+    yes: guardYesFlag
+  },
+  ({ hook, path, yes }) =>
+    Effect.gen(function*() {
+      const dry = yield* DryRun
+      const hooks = Option.match(hook, { onNone: () => undefined, onSome: (name) => [name] })
+      const result = yield* uninstallGuard({
+        path,
+        hooks,
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~",
+        interactive: interactiveSession(),
+        yes,
+        planOnly: dry
+      })
+      yield* Match.valueTags(result, {
+        Uninstalled: ({ removed, restored }) =>
+          Effect.gen(function*() {
+            const removeVerb = dry ? "would remove" : "removed"
+            const restoreVerb = dry ? "would restore" : "restored"
+            for (const file of removed) {yield* Console.log(`${removeVerb} ${file}`)}
+            for (const file of restored) {yield* Console.log(`${restoreVerb} ${file}`)}
+          }),
+        NothingInstalled: ({ dir }) => Console.log(`no zwt guard hooks installed in ${dir}`),
+        TrackedHooksPath: ({ hooksPath }) =>
+          Console.log(`core.hooksPath is set to ${hooksPath} (inside this repository); zwt touched nothing`),
+        Declined: () => Console.log("cancelled; no hooks removed")
+      })
+    }).pipe(reportPlan)
+).pipe(
+  Command.withDescription("remove local zwt guard hooks and restore any chained hooks"),
+  Command.provide(services)
+)
+
+const guardStatus = Command.make(
+  "status",
+  {
+    path: Argument.String("path").pipe(Argument.withDescription("repo to use; default is this repo"), Argument.optional)
+  },
+  ({ path }) =>
+    Effect.gen(function*() {
+      const status = yield* statusGuard({
+        path,
+        cwd: process.cwd(),
+        home: process.env.HOME ?? "~"
+      })
+      const hooksPathLine = Option.match(status.hooksPath, {
+        onNone: () => "git default",
+        onSome: (value) => status.trackedHooksPath ? `${value} (tracked; manual snippet only)` : value
+      })
+      yield* Console.log(`hooks path: ${hooksPathLine}`)
+      for (const entry of status.hooks) {
+        const label = Match.valueTags(entry.state, {
+          Installed: ({ byteIdentical, chained }) => {
+            const parts = ["installed"]
+            if (chained) {parts.push("chaining existing hook")}
+            if (!byteIdentical) {parts.push("modified")}
+            return parts.join(", ")
+          },
+          Foreign: () => "foreign (not managed by zwt)",
+          Absent: () => "absent"
+        })
+        yield* Console.log(`${entry.name}: ${label} (${entry.path})`)
+      }
+      if (Option.isSome(status.expectedEmail)) {
+        yield* Console.log(`expected email: ${status.expectedEmail.value}`)
+      }
+      if (Option.isSome(status.baseBranch)) {
+        yield* Console.log(`base branch: ${status.baseBranch.value}`)
+      }
+      if (Option.isSome(status.expectedRemote)) {
+        yield* Console.log(`expected remote: ${status.expectedRemote.value}`)
+      }
+      yield* Console.log(`bypass env: ${status.bypassEnv}=1`)
+    })
+).pipe(
+  Command.withDescription("show local zwt guard hook status and bypass env var"),
   Command.provide(services)
 )
 
 const guardCommand = Command.make("guard").pipe(
-  Command.withDescription("commit-time identity guard"),
-  Command.withSubcommands([guardInstall])
+  Command.withDescription("optional local pre-commit and pre-push guards"),
+  Command.withSubcommands([guardInstall, guardUninstall, guardStatus])
 )
 
 const doctorCommand = Command.make(

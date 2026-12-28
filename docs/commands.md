@@ -170,16 +170,26 @@ An up-to-date repo prints `up-to-date` and its hash. A repo that is not configur
 
 ## guard
 
-`zwt guard install` writes a local POSIX `pre-commit` hook that refuses a commit whose author email is not the one `zwt.toml` expects. Optional `[path]` defaults to the current repo. `--config` points at another `zwt.toml`.
+`zwt guard install` installs local POSIX `pre-commit` and `pre-push` hooks under the unversioned hooks directory (`git rev-parse --git-path hooks`, normally `.git/hooks`) after a `y/N` confirmation prompt (pass `--yes` / `-y` in non-interactive shells). Optional `[path]` defaults to the current repo, `--hook pre-commit|pre-push` limits the install to one hook, and `--config` points at another `zwt.toml`.
 
-The hook file is `git rev-parse --git-path hooks` plus `/pre-commit`. zwt resolves the expected email at install time and writes it into the hook. The hook does not call `zwt` or `bun`. On commit it reads `git var GIT_AUTHOR_IDENT` and exits 1 when the address differs.
+Installed hooks are byte-identical to the shipped scripts under `hooks/pre-commit.sh` and `hooks/pre-push.sh`. They are plain POSIX `sh` and run without Bun, Node, or `zwt` on `PATH`. At install time zwt writes the expected values to local git config (`zwt.guard.expectedEmail`, `zwt.guard.baseBranch`, and `zwt.guard.expectedRemote` when `expect_remote` is configured), so no tracked file is ever changed (`git status` stays clean).
+
+- **`pre-commit`** refuses commits whose `GIT_AUTHOR_IDENT` email does not match `zwt.guard.expectedEmail`.
+- **`pre-push`** refuses pushes with a mismatched author email, pushes whose remote URL does not match `zwt.guard.expectedRemote`, and direct pushes to the protected base branch (`zwt.guard.baseBranch`).
+- **Chaining:** an existing non-zwt hook is moved to `<hook>.zwt-chained` and invoked after zwt's checks pass. Re-running `zwt guard install` refreshes zwt's hook without clobbering `.zwt-chained`.
+- **Tracked `core.hooksPath` (e.g. Husky `.husky` or `.githooks`):** zwt writes nothing and prints a manual POSIX snippet instead.
+- **Bypass env var:** set `ZWT_GUARD_BYPASS=1` to bypass zwt's guard for a single command (chained repo hooks still run).
 
 ```sh
 zwt guard install
+zwt guard install --yes
 zwt --dry-run guard install
+zwt guard status
+zwt guard uninstall --yes
+ZWT_GUARD_BYPASS=1 git push origin main
 ```
 
-A live run prints `installed` and the hook path. `--dry-run` prints `would install` and the planned `mkdir`, `write`, and `chmod`, and does not create or change the file. A second install refreshes a hook that already contains `# zwt-identity-guard`. A different existing `pre-commit` exits 1, names that file, and leaves it unchanged. A repo no profile matches exits 1 with `no git identity for ...`.
+`zwt guard uninstall` removes managed zwt hooks, restores any `.zwt-chained` hook back to its original path, and unsets local `zwt.guard.*` config. `zwt guard status` prints the active `core.hooksPath`, each hook's state, configured guard values, and the bypass env var.
 
 ## doctor
 

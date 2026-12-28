@@ -240,6 +240,28 @@ export const resolvePrefix = (options: {
   return profile?.branch_prefix ?? defaults.branch_prefix
 }
 
+export type GuardHookName = "pre-commit" | "pre-push"
+
+export const defaultGuards: ReadonlyArray<GuardHookName> = ["pre-commit", "pre-push"]
+
+export const resolveGuards = (options: {
+  readonly config: ZwtConfig
+  readonly repoRoot: string
+  readonly home: string
+}): ReadonlyArray<GuardHookName> => {
+  const { profile } = matchesFor(options.config, trimSlash(options.repoRoot), options.home)
+  if (profile?.guards === undefined || profile.guards.length === 0) {return defaultGuards}
+  const seen = new Set<GuardHookName>()
+  const unique: Array<GuardHookName> = []
+  for (const name of profile.guards) {
+    if (!seen.has(name)) {
+      seen.add(name)
+      unique.push(name)
+    }
+  }
+  return unique
+}
+
 /**
  * Walk `relative` from `start`. Skip empty segments and `.`.
  * Drop a `..` whose canonical result would leave `limit`. Other segments append.
