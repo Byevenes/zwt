@@ -206,6 +206,24 @@ identity fail no git identity for ~/code/toy: no [[project]] or [[profile]] in ~
 error: 1 check failed
 ```
 
+Runtime versions are an extra `runtime` check, one per version pin found in the repo root. The pins live in a table, so adding a runtime is one table entry:
+
+| runtime | files read |
+| --- | --- |
+| `node` | `.nvmrc`, `.node-version`, `engines.node` in `package.json`, `nodejs` in `.tool-versions` |
+| `dotnet` | `sdk.version` in `global.json` (honors `sdk.rollForward`, default `latestPatch`), `dotnet` in `.tool-versions` |
+| `bun` | `bun` in `.tool-versions` |
+
+A missing file adds no check. A pin that matches the installed runtime is `ok`. A different installed version, or a runtime that is not installed, is a `warn` and exits 0:
+
+```
+runtime ok node 20.11.0 matches 20 from .nvmrc
+runtime warn expected 20.x from .nvmrc, found 22.1.0
+runtime warn runtime dotnet not installed (expected 8.0.100 from global.json)
+```
+
+Node and bun pins accept exact, partial (`20`, `20.11`), x-ranges (`20.x`), `^`, `~`, comparators and `||`. An alias such as `lts/*` is accepted without a warning. For `dotnet`, doctor lists the installed SDKs, so a `global.json` that asks for a missing SDK does not hide the SDKs that are installed, and the check is `ok` when any installed SDK satisfies the pin. Runtime checks appear in `--output json` with `"schemaVersion": 1` unchanged.
+
 In the main checkout, a global email that differs from the expected one is a `warn` and exits 0. `zwt doctor --all` prints `repo | current email | expected email | status`, one row per repo.
 
 ## prune
