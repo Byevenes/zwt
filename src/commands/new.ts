@@ -144,6 +144,7 @@ export const newWorktree = (options: {
   readonly strict: boolean
   readonly noBootstrap?: boolean
   readonly planOnly?: boolean
+  readonly yes?: boolean
 }) =>
   Effect.gen(function*() {
     const { configFile, cwd, flags, home, interactive, slug, strict } = options
@@ -223,7 +224,9 @@ export const newWorktree = (options: {
       worktree: plan.worktreePath,
       configFile,
       noBootstrap: options.noBootstrap === true,
-      planOnly: options.planOnly === true
+      planOnly: options.planOnly === true,
+      yes: options.yes === true,
+      interactive
     })
     return {
       _tag: "Created",

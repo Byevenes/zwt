@@ -96,7 +96,7 @@ created ~/work/acme/backends/worktrees/app-backend/feat/TKT-202-new
   branch feat/TKT-202-new from origin/develop, identity dev@acme.invalid
 ```
 
-Flags: `--base`, `--prefix`, `--email`, `--identity`, `--strict`, `--open`, `--no-bootstrap`. Errors seen: a folder no profile matches (`no git identity for ...`, exit 1), `--identity nope` (`unknown identity "nope"`, exit 1), no slug (`Missing required argument: slug`, exit 1).
+Flags: `--base`, `--prefix`, `--email`, `--identity`, `--strict`, `--open`, `--no-bootstrap`, `--yes` (run `post_create` without asking; on a terminal `zwt new` asks first, and without a terminal it skips `post_create` unless `--yes` is set). Errors seen: a folder no profile matches (`no git identity for ...`, exit 1), `--identity nope` (`unknown identity "nope"`, exit 1), no slug (`Missing required argument: slug`, exit 1).
 
 ## open
 

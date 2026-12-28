@@ -134,7 +134,7 @@ describe("zwt new bootstrap", () => {
 
   it("copies dotenv files, skips a symlink and an existing destination, and runs post_create in the worktree", () => {
     const config = writeConfig("copy", copyBody)
-    const result = zwt("new", "copy-env", "--config", config)
+    const result = zwt("new", "copy-env", "--yes", "--config", config)
     const tree = worktree("copy-env")
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0)
     assertNoSecrets(`${result.stdout}\n${result.stderr}`)
@@ -205,7 +205,7 @@ describe("zwt new bootstrap", () => {
       'copy_files = [".env"]',
       'post_create = ["zwt-fail", "zwt-mark"]'
     ].join("\n"))
-    const result = zwt("new", "fail-cmd", "--config", config)
+    const result = zwt("new", "fail-cmd", "--yes", "--config", config)
     const tree = worktree("fail-cmd")
     expect(result.status).not.toBe(0)
     assertNoSecrets(`${result.stdout}\n${result.stderr}`)
@@ -220,7 +220,7 @@ describe("zwt new bootstrap", () => {
 
   it("fails with a tagged fix when the post_create executable is missing", () => {
     const config = writeConfig("missing", 'post_create = ["zwt-missing-bin"]')
-    const result = zwt("new", "missing-bin", "--config", config)
+    const result = zwt("new", "missing-bin", "--yes", "--config", config)
     const tree = worktree("missing-bin")
     expect(result.status).not.toBe(0)
     assertNoSecrets(`${result.stdout}\n${result.stderr}`)
@@ -235,14 +235,14 @@ describe("zwt new bootstrap", () => {
       'copy_files = [".env"]',
       'post_create = ["zwt-append"]'
     ].join("\n"))
-    const first = zwt("new", "run-again", "--config", config)
+    const first = zwt("new", "run-again", "--yes", "--config", config)
     const tree = worktree("run-again")
     expect(first.status, `${first.stdout}\n${first.stderr}`).toBe(0)
     expect(readFileSync(join(tree, "post-create-runs"), "utf8")).toBe("ran\n")
     rmSync(join(tree, ".env"))
     writeFileSync(join(repo, ".env"), "changed-secret\n")
     const copiesBefore = logEntries().filter((entry) => entry.command.startsWith("copy ")).length
-    const second = zwt("new", "run-again", "--config", config)
+    const second = zwt("new", "run-again", "--yes", "--config", config)
     expect(second.status).toBe(0)
     expect(second.stdout).toContain(`exists ${tree}`)
     expect(second.stdout).not.toContain("copied ")
@@ -262,7 +262,7 @@ describe("zwt new bootstrap", () => {
       'copy_files = [".env.local"]',
       'post_create = ["zwt-mark marker-name"]'
     ].join("\n"))
-    const result = zwt("new", "proj-win", "--config", replaced)
+    const result = zwt("new", "proj-win", "--yes", "--config", replaced)
     const tree = worktree("proj-win")
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0)
     expect(existsSync(join(tree, ".env"))).toBe(false)
@@ -329,5 +329,85 @@ describe("zwt new bootstrap", () => {
     } finally {
       releaseLocks()
     }
+  })
+
+  it("skips post_create without --yes when there is no terminal to confirm on", () => {
+    const config = writeConfig("no-yes", 'post_create = ["zwt-append"]')
+    const result = zwt("new", "no-yes", "--config", config)
+    const tree = worktree("no-yes")
+    expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0)
+    expect(result.stdout).toContain(`created ${tree}`)
+    expect(result.stdout).toContain("post_create:\n  zwt-append")
+    expect(result.stdout).toContain("skipped post_create (pass --yes to run it)")
+    expect(existsSync(tree)).toBe(true)
+    expect(existsSync(join(tree, "post-create-runs"))).toBe(false)
+  })
+
+  it("runs post_create with --yes and shows the commands first", () => {
+    const config = writeConfig("with-yes", 'post_create = ["zwt-append"]')
+    const result = zwt("new", "with-yes", "--yes", "--config", config)
+    const tree = worktree("with-yes")
+    expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0)
+    expect(result.stdout).toContain("post_create:\n  zwt-append")
+    expect(result.stdout).not.toContain("skipped post_create")
+    expect(readFileSync(join(tree, "post-create-runs"), "utf8")).toBe("ran\n")
+  })
+
+  it("dry-run prints post_create without --yes and runs nothing", () => {
+    const config = writeConfig("dry-no-yes", 'post_create = ["zwt-append"]')
+    const result = zwt("--dry-run", "new", "dry-no-yes", "--config", config)
+    expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0)
+    expect(result.stdout).toContain("would run zwt-append")
+    expect(result.stdout).not.toContain("skipped post_create")
+    expect(existsSync(worktree("dry-no-yes"))).toBe(false)
+  })
+
+  it("runs post_create on a terminal only after the confirmation is accepted", () => {
+    const config = writeConfig("tty", 'post_create = ["zwt-append"]')
+    const driver = [
+      "import os, pty, select, sys",
+      "reply, command = sys.argv[1], sys.argv[2:]",
+      "pid, fd = pty.fork()",
+      "if pid == 0:",
+      "    os.execvp(command[0], command)",
+      "seen = b''",
+      "sent = False",
+      "while True:",
+      "    ready, _, _ = select.select([fd], [], [], 20)",
+      "    if not ready:",
+      "        break",
+      "    try:",
+      "        data = os.read(fd, 4096)",
+      "    except OSError:",
+      "        break",
+      "    if not data:",
+      "        break",
+      "    seen += data",
+      "    sys.stdout.buffer.write(data)",
+      "    sys.stdout.buffer.flush()",
+      "    if not sent and b'Run post_create' in seen:",
+      String.raw`        os.write(fd, (reply + '\r').encode())`,
+      "        sent = True",
+      "_, status = os.waitpid(pid, 0)",
+      "sys.exit(os.waitstatus_to_exitcode(status))"
+    ].join("\n")
+    const answer = (slug: string, reply: string) =>
+      spawnSync("python3", ["-c", driver, reply, process.execPath, main, "new", slug, "--config", config], {
+        cwd: repo,
+        env: { ...runEnv, CI: "" },
+        encoding: "utf8"
+      })
+    const declined = answer("tty-no", "n")
+    const declinedTree = worktree("tty-no")
+    expect(declined.status, `${declined.stdout}\n${declined.stderr}`).toBe(0)
+    expect(declined.stdout).toContain("Run post_create in")
+    expect(declined.stdout).toContain("skipped post_create")
+    expect(existsSync(declinedTree)).toBe(true)
+    expect(existsSync(join(declinedTree, "post-create-runs"))).toBe(false)
+    const accepted = answer("tty-yes", "y")
+    const acceptedTree = worktree("tty-yes")
+    expect(accepted.status, `${accepted.stdout}\n${accepted.stderr}`).toBe(0)
+    expect(accepted.stdout).toContain("Run post_create in")
+    expect(readFileSync(join(acceptedTree, "post-create-runs"), "utf8")).toBe("ran\n")
   })
 })
