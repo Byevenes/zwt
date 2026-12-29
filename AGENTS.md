@@ -16,7 +16,7 @@ A new user-facing command needs a row in [`docs/feature-map.md`](docs/feature-ma
 
 ## Decisions and conventions
 
-- Architecture decisions: [`docs/adr/`](docs/adr/).
+- Architecture decisions: [`docs/adr/`](docs/adr/). Design principles and project goals (drafts): [`docs/design-principles.md`](docs/design-principles.md), [`docs/project-goals.md`](docs/project-goals.md).
 - Language and runtime: TypeScript + Effect 4, one Bun binary, hooks stay POSIX `sh` ([ADR 0001](docs/adr/0001-language.md)).
 - Lint: `.oxlintrc.json` spells out the `@cloudflare/oxlint-config` rules plus the Effect anti-slop rules (`no-service-constructor-imports`, `no-manual-effect-error-tag`, `prefer-effect-match`). Do not invent a manual Effect error tag or import a service constructor when a Layer already exists.
 - Every command must support `--dry-run` and be idempotent. Tests use temporary repos only.
